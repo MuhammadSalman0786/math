@@ -3186,3 +3186,8 @@ html:not(.is-app) #btnGetAppMobile { display: none !important; }
 .logo img.site-logo { width: 40px; height: 40px; flex: none; border-radius: 10px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55); pointer-events: none; display: block; }
 .footer-logo-badge { background: transparent; }
 .footer-logo-badge img { width: 54px; height: 54px; border-radius: 14px; }
+
+/* Speed: MathLive (the maths box) loads at the first touch/click/key press. Until it arrives the
+   box looks the same, with its hint text shown. */
+math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+math-field.main-mathfield:not(:defined):empty::before { content: attr(placeholder); color: var(--text-muted, #94a3b8); font-size: 16px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

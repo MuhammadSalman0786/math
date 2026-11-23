@@ -341,18 +341,14 @@ function initGoogleAuthSystem() {
       googleConfigLoaded = true;
       // the login window is already open: get the Google button ready now
       if (googleClientId && !document.getElementById('authModalBackdrop')?.classList.contains('hidden')) loadGoogleSdk();
-      // the Google script (~100 KB) is loaded only when it can be needed: when the login window
-      // opens, or a few seconds after the page has finished loading
-      if (googleClientId) {
-        const later = () => setTimeout(loadGoogleSdk, 3000);
-        if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
-      }
-      else if (googleBtn) googleBtn.title = 'Google sign-in is not configured on this server yet';
+      // the Google script (~100 KB) is loaded only when it can be needed: when someone reaches for
+      // Login (see below) or the login window opens. A quick tap waits for it (googleBtn handler).
+      if (!googleClientId && googleBtn) googleBtn.title = 'Google sign-in is not configured on this server yet';
     })
     .catch(() => { googleConfigLoaded = true; });
 
   // start loading the Google script as soon as someone reaches for the Login button
-  ['pointerdown', 'mouseenter', 'focus'].forEach(ev => document.getElementById('btnOpenLogin')?.addEventListener(ev, loadGoogleSdk, { once: true, passive: true }));
+  ['pointerdown', 'mouseenter', 'focus'].forEach(ev => document.querySelectorAll('#btnOpenLogin, #btnGoogleLogin, .open-login, [data-open-login]').forEach(b => b.addEventListener(ev, loadGoogleSdk, { once: true, passive: true })));
 
   // Modal open & close
   document.getElementById('btnOpenLogin')?.addEventListener('click', () => openAuthModal('login'));
@@ -1109,7 +1105,8 @@ function setupMobileSidebar() {
 
   // Real visible screen height for the mobile menu (100vh includes the browser toolbar on phones)
   const setAppHeight = () => document.documentElement.style.setProperty('--app-height', `${window.innerHeight}px`);
-  setAppHeight();
+  // read in the next frame, not in the middle of start-up (that forced an extra layout of the whole page)
+  requestAnimationFrame(() => setTimeout(setAppHeight, 0));
   window.addEventListener('resize', setAppHeight);
   window.addEventListener('orientationchange', () => setTimeout(setAppHeight, 200));
 }
@@ -1171,14 +1168,37 @@ function renderPageMath(attempt = 0) {
     if (attempt < 50) setTimeout(() => renderPageMath(attempt + 1), 200);
     return;
   }
-  try {
-    window.renderMathInElement(document.body, {
-      delimiters: [{ left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }],
-      ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'math-field', 'input'],
-      ignoredClasses: ['history-list', 'steps-flow', 'big-answer'],
-      throwOnError: false
-    });
-  } catch (e) { /* leave text as it is */ }
+  const opts = {
+    delimiters: [{ left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }],
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'math-field', 'input'],
+    ignoredClasses: ['history-list', 'steps-flow', 'big-answer'],
+    throwOnError: false
+  };
+  const draw = (el) => { try { window.renderMathInElement(el, opts); } catch (e) { /* leave text as it is */ } };
+  // Speed: only the blocks that hold \( \) or \[ \] math are drawn, and each one only when it comes
+  // near the screen (hidden sections when they are opened). Drawing every formula on the page at
+  // start-up kept the phone busy for a long time before it could respond.
+  const blocks = new Set();
+  const skip = '.katex, .history-list, .steps-flow, .big-answer, math-field, script, noscript, style, textarea, pre, code';
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (/\\[(\[]/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT)
+  });
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!el || el.closest(skip)) continue;
+    blocks.add(el.closest('p, li, td, th, dd, h1, h2, h3, h4, summary, .desc-card-subtitle') || el);
+  }
+  if (!blocks.size) return;
+  // the KaTeX styles load without blocking the page: draw after they have arrived (no layout jump)
+  const css = document.querySelector('link[href*="katex"][href$=".css"], link[href*="katex.min.css"]');
+  const whenCss = (fn) => (css && css.rel === 'preload' ? css.addEventListener('load', fn, { once: true }) : fn());
+  whenCss(() => {
+    if (!('IntersectionObserver' in window)) { blocks.forEach(draw); return; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { io.unobserve(en.target); draw(en.target); } });
+    }, { rootMargin: '600px 0px' });
+    blocks.forEach((el) => io.observe(el));
+  });
 }
 
 // --- Universal Paste Function for MathField ---
@@ -1760,10 +1780,11 @@ function updateHistoryFade() {
   // read the sizes in the next frame, so this never forces an extra layout while the page is loading
   if (sec.__fadePending) return;
   sec.__fadePending = true;
-  requestAnimationFrame(() => {
+  // (after the frame has been drawn: layout is then already done, so reading sizes costs nothing)
+  requestAnimationFrame(() => setTimeout(() => {
     sec.__fadePending = false;
     sec.classList.toggle('more-below', sec.scrollTop + sec.clientHeight < sec.scrollHeight - 4);
-  });
+  }));
 }
 
 function renderHistoryList(items) {

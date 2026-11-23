@@ -54,6 +54,10 @@ app.get('/offline.html', (req, res, next) => { res.setHeader('X-Robots-Tag', 'no
 // The page template must not be served raw (duplicate of the home page)
 app.get('/index.html', (req, res) => res.redirect(301, '/'));
 
+// Minified CSS/JS (built by scripts/build-assets.js; falls back to the source file when out of date)
+const { minifiedMiddleware, MINIFIED_FILES } = require('./src/seo/minified');
+app.get(MINIFIED_FILES, minifiedMiddleware);
+
 // Static files (CSS, JS, images). index: false so "/" is rendered by the page handler below.
 app.use(express.static(path.join(__dirname, 'public'), {
   index: false, redirect: false,

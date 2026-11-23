@@ -14,6 +14,7 @@ const CORE_FILES = [
   '/',
   '/offline.html',
   '/css/style.css',
+  '/vendor/fa/fa.css', // icons (self-hosted, only the ones the site uses)
   '/js/app.js',
   // '/js/photo-tool.js', (photo / camera feature paused)
   '/js/lang.js',

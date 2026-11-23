@@ -16,7 +16,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="application-name" content="All Math Solver">
   <!-- speed: open the connections to the CDNs early -->
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <script>
@@ -39,18 +38,41 @@
   </script>
   <link rel="stylesheet" href="/css/style.css">
   <!-- icon and maths fonts load without blocking the first paint of the page -->
-  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="/vendor/fa/fa.css" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" onload="this.onload=null;this.rel='stylesheet'">
   <noscript>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/vendor/fa/fa.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   </noscript>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
   <!-- Google Identity Services (sign-in) is loaded on demand by app.js -->
-  <!-- MathLive (the maths input box): deferred so it never blocks the page; the server removes it on
-       pages without a calculator. html2pdf is loaded only when the PDF button is pressed (app.js). -->
-  <script defer src="https://unpkg.com/mathlive@0.111.4/mathlive.min.js" id="mathliveScript"></script>
+  <!-- MathLive (the maths input box, ~230 KB): loaded at the first touch, click, key press or scroll
+       (or 5.5 s after the page has loaded), so it never slows down the first view. The server removes
+       this block on pages without a calculator. html2pdf is loaded only when the PDF button is pressed. -->
+  <script id="mathliveLoader">
+    (function () {
+      var started = false, focusAfter = null;
+      var evs = ['pointerdown', 'touchstart', 'keydown', 'focusin', 'scroll', 'wheel', 'mousemove'];
+      function load(e) {
+        if (e && e.target && e.target.closest && e.target.closest('math-field')) focusAfter = e.target.closest('math-field');
+        if (started) return; started = true;
+        evs.forEach(function (ev) { window.removeEventListener(ev, load, true); });
+        var s = document.createElement('script');
+        s.src = 'https://unpkg.com/mathlive@0.111.4/mathlive.min.js'; s.id = 'mathliveScript';
+        s.onload = function () {
+          // the box was tapped before MathLive arrived: put the cursor in it now
+          if (focusAfter && window.customElements) customElements.whenDefined('math-field').then(function () { try { focusAfter.focus(); } catch (err) {} });
+        };
+        document.head.appendChild(s);
+      }
+      window.loadMathLive = load;
+      evs.forEach(function (ev) { window.addEventListener(ev, load, { capture: true, passive: true }); });
+      // a shared /solve link shows the question in the box straight away
+      if (location.pathname === '/solve') document.addEventListener('DOMContentLoaded', function () { load(); });
+      window.addEventListener('load', function () { setTimeout(load, 5500); });
+    })();
+  </script>
 
 </head>
 <body>
@@ -1130,18 +1152,23 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  // Google Tag Manager (Google Analytics 4): loaded right after the page has finished loading,
-  // so the analytics script (~180 KB) never slows down the first view of the page
+  // Google Tag Manager (Google Analytics 4): the analytics script (~180 KB) is loaded at the
+  // visitor's first touch, click, key press or scroll, or 6 s after the page has loaded, so it
+  // never slows down the first view of the page. Page views are still counted.
   (function () {
+    var evs = ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel', 'mousemove'];
     var loadGtm = function () {
       if (window.__gtmLoaded) return; window.__gtmLoaded = true;
+      evs.forEach(function (ev) { window.removeEventListener(ev, loadGtm, true); });
       dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
       var s = document.createElement('script'); s.async = true;
       s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-T6ML8NCM';
       document.head.appendChild(s);
     };
-    if (document.readyState === 'complete') loadGtm();
-    else window.addEventListener('load', loadGtm, { once: true });
+    evs.forEach(function (ev) { window.addEventListener(ev, loadGtm, { capture: true, passive: true }); });
+    var later = function () { setTimeout(loadGtm, 6000); };
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
   })();
 </script>
 

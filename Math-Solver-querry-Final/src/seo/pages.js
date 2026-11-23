@@ -22,7 +22,7 @@ const BUILD_DATE = (() => {
 // short content hash per file, so /css/style.css?v=<hash> can be cached for a year:
 // a new deploy changes the hash and therefore the URL
 const crypto = require('crypto');
-const ASSETS = ['/css/style.css', '/js/site-routes.js', '/js/app.js', '/js/lang.js', '/js/pwa.js'];
+const ASSETS = ['/css/style.css', '/js/site-routes.js', '/js/app.js', '/js/lang.js', '/js/pwa.js', '/vendor/fa/fa.css'];
 let assetCache = null;
 function assetVersions() {
   if (assetCache && process.env.NODE_ENV !== 'development') return assetCache;
@@ -275,13 +275,14 @@ function renderPage(req, route, opts = {}) {
   }
 
   // speed: the maths input library is only needed where there is a calculator
-  if (active !== 'sectionHome') html = html.replace(/\s*<script defer src="[^"]*mathlive[^"]*" id="mathliveScript"><\/script>/, '');
-  // calculator pages show formulas straight away: load the KaTeX styles normally there, so the
-  // formulas are laid out at their final size at once (no layout shift); other pages load them later
-  if (active === 'sectionHome') html = html.replace(/<link rel="preload" as="style" href="(https:\/\/cdn\.jsdelivr\.net\/npm\/katex[^"]+)" onload="[^"]*">/, '<link rel="stylesheet" href="$1">');
+  if (active !== 'sectionHome') html = html.replace(/\s*<script id="mathliveLoader">[\s\S]*?<\/script>/, '');
+  // a /solve page shows formulas straight away: load the KaTeX styles normally there, so they are
+  // laid out at their final size at once (no layout shift); elsewhere they load without blocking the
+  // first paint (formulas only appear after the visitor solves something)
+  if (opts.solve) html = html.replace(/<link rel="preload" as="style" href="(https:\/\/cdn\.jsdelivr\.net\/npm\/katex[^"]+)" onload="[^"]*">/, '<link rel="stylesheet" href="$1">');
   // long-cacheable, versioned URLs for the site's own CSS and JS
   const ver = assetVersions();
-  html = html.replace(/(href|src)="(\/(?:css|js)\/[a-z-]+\.(?:css|js))"/g, (m, attr, file) => (ver[file] ? `${attr}="${file}?v=${ver[file]}"` : m));
+  html = html.replace(/(href|src)="(\/(?:css|js|vendor\/fa)\/[a-z-]+\.(?:css|js))"/g, (m, attr, file) => (ver[file] ? `${attr}="${file}?v=${ver[file]}"` : m));
 
   // ---- /solve?q=...: the question in the maths box and its full solution already in the HTML
   if (opts.solve) {
