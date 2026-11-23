@@ -141,6 +141,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (data && Array.isArray(data.steps)) renderResult(data.answer || '', data.steps);
   });
   safe(applyPendingActions);
+  // links from the blog header: /#login opens the login window, /#recents opens Recents
+  safe(function openFromLink() {
+    const h = location.hash;
+    if (h !== '#login' && h !== '#recents') return;
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) {}
+    if (h === '#login' && !currentUser) openAuthModal('login');
+    if (h === '#recents' && window.matchMedia('(max-width: 768px)').matches) document.getElementById('btnToggleSidebar')?.click();
+  });
 });
 
 function setupCalculatorUI() {
