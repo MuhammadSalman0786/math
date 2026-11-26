@@ -3288,3 +3288,29 @@ math-field.main-mathfield:not(:defined):empty::before { content: attr(placeholde
   .degree-head { grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1fr) 32px; gap: 6px; }
   .degree-year { padding: 10px 8px; }
 }
+
+/* App only: Simple calculator history (button in the display's top-left corner + bottom sheet) */
+.simple-history-btn, .simple-history { display: none; }
+@media (max-width: 768px) {
+  .is-app .simple-display { position: relative; }
+  .is-app .simple-history-btn { display: inline-flex; align-items: center; gap: 6px; position: absolute; top: 0; left: 0; padding: 7px 12px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-secondary); color: var(--brand-green); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .is-app .simple-history-btn:active { transform: scale(.96); }
+  .is-app .simple-history:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 10050; }
+  .is-app .simple-history-backdrop { position: absolute; inset: 0; background: rgba(15, 23, 42, .45); opacity: 0; transition: opacity .2s; }
+  .is-app .simple-history-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 75vh; display: flex; flex-direction: column; background: var(--bg-card); border-radius: 20px 20px 0 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateY(100%); transition: transform .2s ease; box-shadow: 0 -8px 30px rgba(15, 23, 42, .18); }
+  .is-app .simple-history.open .simple-history-backdrop { opacity: 1; }
+  .is-app .simple-history.open .simple-history-sheet { transform: none; }
+  .is-app .simple-history-head { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); color: var(--text-main); }
+  .is-app .simple-history-head strong { margin-right: auto; font-size: 16px; display: inline-flex; gap: 8px; align-items: center; }
+  .is-app .simple-history-clear { border: none; background: none; color: #ef4444; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; padding: 6px 4px; }
+  .is-app .simple-history-clear[hidden] { display: none; }
+  .is-app .simple-history-x { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-main); cursor: pointer; }
+  .is-app .simple-history-list { list-style: none; margin: 0; padding: 4px 0 0; overflow-y: auto; overscroll-behavior: contain; }
+  .is-app .sh-day { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; padding: 12px 4px 4px; }
+  .is-app .sh-item { width: 100%; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 10px 6px; border: none; border-bottom: 1px solid var(--border-color); background: none; cursor: pointer; text-align: right; font: inherit; -webkit-tap-highlight-color: transparent; }
+  .is-app .sh-item:active { background: var(--bg-secondary); }
+  .is-app .sh-expr { font-size: 14px; color: var(--text-muted); word-break: break-all; }
+  .is-app .sh-res { font-size: 22px; font-weight: 700; color: var(--text-main); word-break: break-all; font-variant-numeric: tabular-nums; }
+  .is-app .sh-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 0; color: var(--text-muted); }
+  .is-app .sh-empty i { font-size: 28px; }
+}

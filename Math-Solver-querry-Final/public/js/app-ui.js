@@ -103,6 +103,7 @@
     sec.innerHTML =
       '<div class="simple-calc-card">' +
         '<div class="simple-display" aria-live="polite">' +
+          '<button type="button" class="simple-history-btn" id="btnSimpleHistory" aria-label="Simple calculator history" title="History"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> <span>History</span></button>' +
           '<div class="simple-last" id="simpleLast"></div>' +
           '<div class="simple-expr" id="simpleExpr">0</div>' +
           '<div class="simple-result" id="simpleResult"></div>' +
@@ -115,12 +116,30 @@
           }).join('') +
         '</div>' +
       '</div>' +
+      '<div class="simple-history" id="simpleHistory" hidden>' +
+        '<div class="simple-history-backdrop" data-sh-close></div>' +
+        '<div class="simple-history-sheet" role="dialog" aria-modal="true" aria-labelledby="simpleHistoryTitle">' +
+          '<div class="simple-history-head">' +
+            '<strong id="simpleHistoryTitle"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> History</strong>' +
+            '<button type="button" class="simple-history-clear" id="btnSimpleHistoryClear">Clear</button>' +
+            '<button type="button" class="simple-history-x" data-sh-close aria-label="Close history"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>' +
+          '</div>' +
+          '<ul class="simple-history-list" id="simpleHistoryList"></ul>' +
+        '</div>' +
+      '</div>' +
       '<p class="simple-hint"><i class="fa-solid fa-square-root-variable" aria-hidden="true"></i> Need equations, calculus or steps? Use <button type="button" class="simple-link" data-mode-switch="advanced">Advanced</button></p>';
     home.parentNode.insertBefore(sec, home);
     els.last = sec.querySelector('#simpleLast');
     els.expr = sec.querySelector('#simpleExpr');
     els.result = sec.querySelector('#simpleResult');
 
+    sec.querySelector('#btnSimpleHistory').addEventListener('click', openHistory);
+    sec.querySelector('#simpleHistory').addEventListener('click', function (e) {
+      if (e.target.closest('[data-sh-close]')) { closeHistory(); return; }
+      var item = e.target.closest('.sh-item');
+      if (item) useHistoryItem(Number(item.dataset.i));
+    });
+    sec.querySelector('#btnSimpleHistoryClear').addEventListener('click', function () { saveHistory([]); renderHistory(); });
     sec.querySelector('#simpleKeypad').addEventListener('click', function (e) {
       var b = e.target.closest('.sk');
       if (!b) return;
@@ -151,6 +170,7 @@
         var v = evaluate(expr);
         if (v === null) return;
         lastLine = prettyExpr(expr.replace(/[+−×÷]+$/, '')) + ' =';
+        addHistory(lastLine.replace(/ =$/, ''), v);
         expr = v < 0 ? '−' + String(-v) : String(v);
         justEvaluated = true;
       } catch (err) { showError(err.message); return; }
@@ -197,6 +217,67 @@
     }
   }
 
+  // ------------------------------------------------------------------ history (this phone only)
+  var HIST_KEY = 'ams_simple_history', HIST_MAX = 50;
+  function loadHistory() {
+    try { var h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; }
+  }
+  function saveHistory(h) { try { localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0, HIST_MAX))); } catch (e) { /* storage blocked */ } }
+  function addHistory(exprText, value) {
+    var h = loadHistory();
+    if (h[0] && h[0].e === exprText && h[0].v === value) return; // pressing = twice
+    h.unshift({ e: exprText, v: value, t: Date.now() });
+    saveHistory(h);
+  }
+  function renderHistory() {
+    var list = document.getElementById('simpleHistoryList');
+    if (!list) return;
+    var h = loadHistory();
+    document.getElementById('btnSimpleHistoryClear').hidden = !h.length;
+    if (!h.length) { list.innerHTML = '<li class="sh-empty"><i class="fa-regular fa-clock" aria-hidden="true"></i><span>No calculations yet</span></li>'; return; }
+    var day = function (t) { var d = new Date(t), now = new Date(); var y = new Date(now); y.setDate(now.getDate() - 1);
+      return d.toDateString() === now.toDateString() ? 'Today' : d.toDateString() === y.toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); };
+    var html = '', last = '';
+    h.forEach(function (it, i) {
+      var d = day(it.t);
+      if (d !== last) { html += '<li class="sh-day">' + d + '</li>'; last = d; }
+      html += '<li><button type="button" class="sh-item" data-i="' + i + '" aria-label="Use result ' + formatNumber(it.v) + '">' +
+        '<span class="sh-expr"></span><span class="sh-res"></span></button></li>';
+    });
+    list.innerHTML = html;
+    // text set separately (never as HTML)
+    list.querySelectorAll('.sh-item').forEach(function (b) {
+      var it = h[Number(b.dataset.i)];
+      b.querySelector('.sh-expr').textContent = it.e + ' =';
+      b.querySelector('.sh-res').textContent = formatNumber(it.v);
+    });
+  }
+  function openHistory() {
+    renderHistory();
+    var box = document.getElementById('simpleHistory');
+    box.hidden = false;
+    requestAnimationFrame(function () { box.classList.add('open'); });
+    document.body.style.overflow = 'hidden';
+  }
+  function closeHistory() {
+    var box = document.getElementById('simpleHistory');
+    if (!box || box.hidden) return;
+    box.classList.remove('open');
+    document.body.style.overflow = '';
+    setTimeout(function () { box.hidden = true; }, 200);
+  }
+  // tapping an entry puts its result back in the calculator, ready for the next step
+  function useHistoryItem(i) {
+    var it = loadHistory()[i];
+    if (!it) return;
+    expr = it.v < 0 ? '−' + String(-it.v) : String(it.v);
+    lastLine = it.e + ' =';
+    justEvaluated = true;
+    render();
+    closeHistory();
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeHistory(); });
+
   var errTimer = null;
   function showError(code) {
     if (!els.result) return;
@@ -225,6 +306,8 @@
   // physical / Bluetooth keyboard in simple mode
   document.addEventListener('keydown', function (e) {
     if (!root.classList.contains('simple-on') || e.ctrlKey || e.metaKey || e.altKey) return;
+    var sh = document.getElementById('simpleHistory');
+    if (sh && !sh.hidden) return;
     var t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT|MATH-FIELD)$/.test(t.tagName))) return;
     var map = { '+': '+', '-': '−', '*': '×', 'x': '×', '/': '÷', '%': '%', '.': '.', ',': '.', 'Enter': '=', '=': '=', 'Backspace': '⌫', 'Delete': 'C', 'Escape': 'C' };
@@ -263,6 +346,7 @@
 
   function setSimple(on, remember) {
     root.classList.toggle('simple-on', !!on);
+    if (!on) closeHistory();
     if (remember) store.set(on ? 'simple' : 'advanced');
     if (on) {
       // the maths keyboard belongs to the advanced solvers: close it in the simple calculator
@@ -335,7 +419,7 @@
     addMenuItem();
     // the head script already chose the starting mode (simple-on) before the first paint
     setSimple(root.classList.contains('simple-on') && !!document.getElementById('sectionSimple'), false);
-    window.AMS_SIMPLE = { evaluate: evaluate, press: press, state: function () { return { expr: expr, justEvaluated: justEvaluated }; } };
+    window.AMS_SIMPLE = { evaluate: evaluate, press: press, history: loadHistory, state: function () { return { expr: expr, justEvaluated: justEvaluated }; } };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
