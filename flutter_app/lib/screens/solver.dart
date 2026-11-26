@@ -161,11 +161,21 @@ class _SolverScreenState extends State<SolverScreen> {
     final body = Column(children: [
       Expanded(
         child: ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
-          Text(widget.induction ? 'Mathematical Induction Solver' : 'Math Solver', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: p.text)),
-          const SizedBox(height: 4),
-          Text(widget.induction ? 'Base case, hypothesis and inductive step, written out in full.' : 'Type any question and get every step explained.',
-              textAlign: TextAlign.center, style: TextStyle(color: p.muted, fontSize: 14)),
-          const SizedBox(height: 14),
+          // New Query (clears the box and the solution) where the title used to be
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                setState(() { _c.clear(); _result = null; _resultQuery = null; });
+                if (_scroll.hasClients) _scroll.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+                _focus.requestFocus();
+              },
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('New Query', style: TextStyle(fontWeight: FontWeight.w700)),
+              style: OutlinedButton.styleFrom(shape: const StadiumBorder(), side: const BorderSide(color: AppColors.brand), minimumSize: const Size(0, 38)),
+            ),
+          ),
+          const SizedBox(height: 10),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(14),
