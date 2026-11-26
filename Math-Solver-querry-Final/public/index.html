@@ -138,6 +138,13 @@
               <span class="dropdown-item-desc">Solve ax² + bx + c = 0 with steps</span>
             </div>
           </a>
+          <a href="/matrix-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="matrix">
+            <div class="dropdown-icon-box bg-violet"><i class="fa-solid fa-table-cells"></i></div>
+            <div class="dropdown-item-info">
+              <span class="dropdown-item-title">Matrix Calculator</span>
+              <span class="dropdown-item-desc">Determinant, inverse, multiply &amp; more</span>
+            </div>
+          </a>
           <a href="/lcm-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="lcm">
             <div class="dropdown-icon-box bg-emerald"><i class="fa-solid fa-layer-group"></i></div>
             <div class="dropdown-item-info">
@@ -157,6 +164,13 @@
             <div class="dropdown-item-info">
               <span class="dropdown-item-title">Percentage Calculator</span>
               <span class="dropdown-item-desc">% of a number, % change, increase</span>
+            </div>
+          </a>
+          <a href="/gpa-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="gpa">
+            <div class="dropdown-icon-box bg-blue"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="dropdown-item-info">
+              <span class="dropdown-item-title">GPA Calculator</span>
+              <span class="dropdown-item-desc">Semester GPA and CGPA from your grades</span>
             </div>
           </a>
           <a href="/proportion-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="proportion">
@@ -358,10 +372,102 @@
             </div>
           </div>
 
+          <div id="gpaInputs" class="input-view hidden">
+            <div class="gpa-options">
+              <div class="acdc-field">
+                <label class="input-label" for="gpaScale"><i class="fa-solid fa-graduation-cap"></i> Grading scale</label>
+                <select id="gpaScale" class="prop-select">
+                  <option value="4">4.0 scale (A+ and A = 4.0)</option>
+                  <option value="4.33">4.33 scale (A+ = 4.33)</option>
+                </select>
+              </div>
+              <div class="acdc-field">
+                <span class="input-label">Enter grades as</span>
+                <div class="seg-toggle" role="radiogroup" aria-label="Enter grades as">
+                  <button type="button" class="seg-btn active" data-gpa-mode="letter" role="radio" aria-checked="true">Letter (A, B+…)</button>
+                  <button type="button" class="seg-btn" data-gpa-mode="points" role="radio" aria-checked="false">Grade points</button>
+                </div>
+              </div>
+            </div>
+            <div class="gpa-head" aria-hidden="true"><span>Course (optional)</span><span>Credits</span><span>Grade</span><span></span></div>
+            <div id="gpaRows" class="gpa-rows"></div>
+            <button type="button" class="gpa-add" id="btnGpaAdd"><i class="fa-solid fa-plus"></i> Add course</button>
+            <details class="gpa-prev">
+              <summary>Add previous semesters (for CGPA)</summary>
+              <div class="percent-pair">
+                <div class="acdc-field">
+                  <label class="input-label" for="gpaPrev">Previous CGPA</label>
+                  <input type="text" id="gpaPrev" class="prop-input" placeholder="e.g. 3.25" inputmode="decimal">
+                </div>
+                <div class="acdc-field">
+                  <label class="input-label" for="gpaPrevCredits">Credits completed</label>
+                  <input type="text" id="gpaPrevCredits" class="prop-input" placeholder="e.g. 60" inputmode="decimal">
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div id="matrixInputs" class="input-view hidden">
+            <div class="acdc-field">
+              <label class="input-label" for="matrixOp"><i class="fa-solid fa-table-cells"></i> Operation</label>
+              <select id="matrixOp" class="prop-select">
+                <optgroup label="One matrix">
+                  <option value="det">Determinant, det(A)</option>
+                  <option value="inverse">Inverse, A⁻¹</option>
+                  <option value="transpose">Transpose, Aᵀ</option>
+                  <option value="rank">Rank of A</option>
+                  <option value="rref">Row reduce (RREF) of A</option>
+                  <option value="trace">Trace of A</option>
+                  <option value="eigen">Eigenvalues &amp; eigenvectors of A</option>
+                  <option value="power">Power, Aⁿ</option>
+                  <option value="scalar">Multiply by a number, k × A</option>
+                </optgroup>
+                <optgroup label="Two matrices">
+                  <option value="add">Add, A + B</option>
+                  <option value="sub">Subtract, A − B</option>
+                  <option value="mul">Multiply, A × B</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="matrix-extra" id="matrixKWrap" hidden>
+              <label class="input-label" for="matrixK">Number k</label>
+              <input type="text" id="matrixK" class="prop-input mx-small" value="2" inputmode="text" aria-label="Number k">
+            </div>
+            <div class="matrix-extra" id="matrixNWrap" hidden>
+              <label class="input-label" for="matrixN">Power n</label>
+              <input type="text" id="matrixN" class="prop-input mx-small" value="2" inputmode="numeric" aria-label="Power n">
+            </div>
+            <div class="matrix-pair">
+              <div class="matrix-block" data-mx="a">
+                <div class="matrix-block-head">
+                  <strong>Matrix A</strong>
+                  <span class="mx-size">
+                    <select class="prop-select mx-dim" data-mx-dim="rows" aria-label="Rows of matrix A"></select>
+                    <span>×</span>
+                    <select class="prop-select mx-dim" data-mx-dim="cols" aria-label="Columns of matrix A"></select>
+                  </span>
+                </div>
+                <div class="matrix-grid" id="matrixA"></div>
+              </div>
+              <div class="matrix-block" data-mx="b" id="matrixBBlock" hidden>
+                <div class="matrix-block-head">
+                  <strong>Matrix B</strong>
+                  <span class="mx-size">
+                    <select class="prop-select mx-dim" data-mx-dim="rows" aria-label="Rows of matrix B"></select>
+                    <span>×</span>
+                    <select class="prop-select mx-dim" data-mx-dim="cols" aria-label="Columns of matrix B"></select>
+                  </span>
+                </div>
+                <div class="matrix-grid" id="matrixB"></div>
+              </div>
+            </div>
+            <p class="note-text mx-note">Entries can be whole numbers, decimals or fractions such as 3/4. Empty boxes count as 0.</p>
+          </div>
+
           <div class="input-bottom-bar">
             <div class="bar-left">
-              <button class="icon-tool-btn fx-btn" id="btnToggleFx" title="Open Symbols">
-                <i class="fa-solid fa-function"></i> <em>f(x)</em> <span class="fx-text"></span>
+              <button type="button" class="icon-tool-btn fx-btn" id="btnToggleFx" title="Open the keyboard" aria-controls="symbolsDrawer" aria-expanded="false">
+                <i class="fa-solid fa-keyboard" aria-hidden="true"></i> <em id="fxBtnLabel">f(x)</em>
               </button>
               <!-- Photo / camera feature is paused for now. To turn it back on, remove this comment
                    and the one around the photo-tool.js script tag at the bottom of the page.
@@ -381,22 +487,13 @@
 
         <div class="symbols-drawer hidden" id="symbolsDrawer">
           <div class="symbols-header-mobile">
-            <span><i class="fa-solid fa-keyboard"></i> Math Symbols</span>
-            <button type="button" id="btnCloseFxDrawer" class="btn-close-sm" aria-label="Close the math symbols keyboard"><i class="fa-solid fa-xmark"></i></button>
+            <span><i class="fa-solid fa-keyboard"></i> <span id="kbTitle">Math Keyboard</span></span>
+            <button type="button" id="btnCloseFxDrawer" class="btn-close-sm" aria-label="Close the keyboard"><i class="fa-solid fa-xmark"></i></button>
           </div>
-          <div class="symbols-tabs-scroll">
-            <div class="symbols-tabs">
-              <button class="sym-tab active" data-cat="quick">Quick Access</button>
-              <button class="sym-tab" data-cat="arithmetic">Arithmetic</button>
-              <button class="sym-tab" data-cat="algebra">Algebra</button>
-              <button class="sym-tab" data-cat="trig">Trig</button>
-              <button class="sym-tab" data-cat="calculus">Calculus</button>
-              <button class="sym-tab" data-cat="linalg">Matrices</button>
-              <button class="sym-tab" data-cat="discrete">Sets & Logic</button>
-              <button class="sym-tab" data-cat="greek">Greek</button>
-            </div>
+          <div class="symbols-tabs-scroll" id="kbTabsWrap">
+            <div class="symbols-tabs" id="kbTabs"></div>
           </div>
-          <div class="symbols-grid" id="symbolsGrid"></div>
+          <div class="symbols-grid kb-sections" id="symbolsGrid"></div>
         </div>
 
         <!-- Result Card -->
@@ -565,6 +662,38 @@
             </div>
             <p class="desc-paragraph">
               Alternating Current (AC) oscillates periodically in a sinusoidal waveform. For a <strong>Full-Wave Bridge Rectifier</strong>, both polarities of the AC cycle are directed to the load, resulting in an average DC voltage of \(V_{DC} = \frac{2 \times V_{peak}}{\pi} \approx 0.6366 \times V_{peak}\). In contrast, a <strong>Half-Wave Rectifier</strong> utilizes only one half of the waveform, delivering \(V_{DC} = \frac{V_{peak}}{\pi} \approx 0.3183 \times V_{peak}\).
+            </p>
+          </div>
+
+          <div class="calc-desc-card" id="descMatrix">
+            <div class="desc-card-header">
+              <i class="fa-solid fa-table-cells desc-icon text-violet"></i>
+              <div>
+                <h3 class="desc-card-title">About the Matrix Calculator</h3>
+                <span class="desc-card-subtitle">Determinant, inverse, transpose, rank, RREF, eigenvalues and matrix arithmetic with exact fractions</span>
+              </div>
+            </div>
+            <p class="desc-paragraph">
+              A matrix is a rectangular table of numbers with \(m\) rows and \(n\) columns. Two matrices of the same size are added entry by entry, while the product \(AB\) is defined only when the number of columns of \(A\) equals the number of rows of \(B\): each entry is a row of \(A\) times a column of \(B\).
+            </p>
+            <p class="desc-paragraph">
+              For a \(2 \times 2\) matrix the <strong>determinant</strong> is \(ad - bc\) and the <strong>inverse</strong> is \(\frac{1}{ad-bc}\begin{pmatrix} d & -b \\ -c & a \end{pmatrix}\). Larger matrices are handled with cofactor expansion and <strong>Gauss–Jordan elimination</strong>; every row operation is shown, and fractions stay exact instead of turning into rounded decimals.
+            </p>
+          </div>
+
+          <div class="calc-desc-card" id="descGpa">
+            <div class="desc-card-header">
+              <i class="fa-solid fa-graduation-cap desc-icon text-blue"></i>
+              <div>
+                <h3 class="desc-card-title">About the GPA Calculator</h3>
+                <span class="desc-card-subtitle">Grade point average and cumulative GPA (CGPA) weighted by credit hours</span>
+              </div>
+            </div>
+            <p class="desc-paragraph">
+              Your <strong>GPA</strong> is a weighted average: each course's grade points are multiplied by its credit hours to give <strong>quality points</strong>, and the total quality points are divided by the total credit hours, \(\text{GPA} = \frac{\sum (\text{credits} \times \text{grade points})}{\sum \text{credits}}\).
+            </p>
+            <p class="desc-paragraph">
+              To find your <strong>CGPA</strong>, add the quality points from earlier semesters (previous CGPA × credits completed) and divide by all the credits together. Universities use different scales, so you can pick letter grades on a 4.0 or 4.33 scale, or type the grade points from your own transcript.
             </p>
           </div>
         </div>
@@ -914,9 +1043,11 @@
             <li><a href="/" class="nav-link-action" data-target="solver" data-calc="expression">Math Solver</a></li>
             <li><a href="/mathematical-induction-solver" class="nav-link-action" data-target="solver" data-calc="induction">Induction Solver</a></li>
             <li><a href="/quadratic-equation-calculator" class="nav-link-action" data-target="solver" data-calc="quadratic" title="Quadratic Equation Calculator">Quadratic Calculator</a></li>
+            <li><a href="/matrix-calculator" class="nav-link-action" data-target="solver" data-calc="matrix">Matrix Calculator</a></li>
             <li><a href="/lcm-calculator" class="nav-link-action" data-target="solver" data-calc="lcm">LCM Calculator</a></li>
             <li><a href="/gcf-calculator" class="nav-link-action" data-target="solver" data-calc="gcf">GCF / HCF Calculator</a></li>
             <li><a href="/percentage-calculator" class="nav-link-action" data-target="solver" data-calc="percentage">Percentage Calculator</a></li>
+            <li><a href="/gpa-calculator" class="nav-link-action" data-target="solver" data-calc="gpa">GPA Calculator</a></li>
             <li><a href="/proportion-calculator" class="nav-link-action" data-target="solver" data-calc="proportion">Proportion Calculator</a></li>
             <li><a href="/age-calculator" class="nav-link-action" data-target="solver" data-calc="age">Age Calculator</a></li>
             <li><a href="/ac-to-dc-calculator" class="nav-link-action" data-target="solver" data-calc="acdc">AC to DC Calculator</a></li>
@@ -995,6 +1126,9 @@
       <a href="/quadratic-equation-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="quadratic">
         <i class="fa-solid fa-superscript"></i> <span>Quadratic Equation Calculator</span>
       </a>
+      <a href="/matrix-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="matrix">
+        <i class="fa-solid fa-table-cells"></i> <span>Matrix Calculator</span>
+      </a>
       <a href="/lcm-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="lcm">
         <i class="fa-solid fa-layer-group"></i> <span>LCM Calculator</span>
       </a>
@@ -1003,6 +1137,9 @@
       </a>
       <a href="/percentage-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="percentage">
         <i class="fa-solid fa-percent"></i> <span>Percentage Calculator</span>
+      </a>
+      <a href="/gpa-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="gpa">
+        <i class="fa-solid fa-graduation-cap"></i> <span>GPA Calculator</span>
       </a>
       <a href="/proportion-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="proportion">
         <i class="fa-solid fa-divide"></i> <span>Proportion Calculator</span>

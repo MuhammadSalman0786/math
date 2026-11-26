@@ -64,6 +64,8 @@ const CALC_TEXT = {
   percentage: { h1: 'Percentage Calculator', sub: 'Work out X% of Y, what percent one number is of another, and percentage increase or decrease.', pill: '<i class="fa-solid fa-percent"></i> Percentage Calculator', panel: 'percentInputs' },
   proportion: { h1: 'Proportion Calculator & Solver', sub: 'Proportion solver: find the unknown in A/B = C/D using cross multiplication, step by step.', pill: '<i class="fa-solid fa-divide"></i> Proportion Calculator', panel: 'proportionInputs' },
   age: { h1: 'Age Calculator', sub: 'Calculate exact age, months, days, total hours and leap year milestones.', pill: '<i class="fa-solid fa-calendar-days"></i> Age Calculator', panel: 'ageInputs' },
+  matrix: { h1: 'Matrix Calculator', sub: 'Determinant, inverse, transpose, rank, RREF, eigenvalues and matrix arithmetic, with every step and exact fractions.', pill: '<i class="fa-solid fa-table-cells"></i> Matrix Calculator', panel: 'matrixInputs' },
+  gpa: { h1: 'GPA Calculator', sub: 'Work out your semester GPA and cumulative CGPA from credit hours and grades, step by step.', pill: '<i class="fa-solid fa-graduation-cap"></i> GPA Calculator', panel: 'gpaInputs' },
   acdc: { h1: 'AC to DC Voltage Calculator', sub: 'Calculate rectified DC output voltage from AC peak or RMS waveforms with diode formulas.', pill: '<i class="fa-solid fa-bolt"></i> AC to DC Calculator', panel: 'acdcInputs' }
 };
 
@@ -251,7 +253,7 @@ function renderPage(req, route, opts = {}) {
     html = html.replace(/(<h1 class="main-heading" id="dynamicCalcHeading">)[^<]*(<\/h1>)/, `$1${t.h1}$2`)
       .replace(/(<p class="sub-heading" id="dynamicCalcSubheading">)[^<]*(<\/p>)/, `$1${t.sub}$2`)
       .replace(/(<span class="active-mode-pill" id="currentModeLabel">)[\s\S]*?(<\/span>)/, `$1${t.pill}$2`);
-    ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs'].forEach(id => { html = setHidden(html, id, id !== t.panel); });
+    ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs'].forEach(id => { html = setHidden(html, id, id !== t.panel); });
     if (route.calc === 'induction') html = html.replace(/(<math-field id="mainExprInput"[^>]*placeholder=")[^"]*/, '$1e.g. 1+3+5+...+(2n-1)=n^2 or 4^n-1 is divisible by 3');
     if (route.calc === 'gcf') html = html.replace('<span id="numbersLabelText">Numbers to find the LCM of:</span>', '<span id="numbersLabelText">Numbers to find the GCF (HCF) of:</span>');
     // only this calculator's description + how-to + FAQs (no text from the other calculators)

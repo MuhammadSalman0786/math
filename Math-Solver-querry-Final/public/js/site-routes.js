@@ -23,6 +23,12 @@
       priority: '0.9', changefreq: 'monthly'
     },
     {
+      path: '/matrix-calculator', section: 'home', calc: 'matrix',
+      title: 'Matrix Calculator with Steps: Inverse & Det | All Math Solver',
+      description: 'Free matrix calculator: determinant, inverse, transpose, rank, RREF, eigenvalues, A+B, A−B, A×B and powers, with exact fractions and every step.',
+      priority: '0.9', changefreq: 'monthly'
+    },
+    {
       path: '/lcm-calculator', section: 'home', calc: 'lcm',
       title: 'LCM Calculator: Least Common Multiple | All Math Solver',
       description: 'Free LCM calculator: find the least common multiple of 2 to 10 numbers using prime factorisation, checked with Euclid\'s algorithm, step by step.',
@@ -38,6 +44,12 @@
       path: '/percentage-calculator', section: 'home', calc: 'percentage',
       title: 'Percentage Calculator: % of & % Change | All Math Solver',
       description: 'Free percentage calculator: work out X% of Y, what percent X is of Y, and percentage increase or decrease, with each step shown.',
+      priority: '0.9', changefreq: 'monthly'
+    },
+    {
+      path: '/gpa-calculator', section: 'home', calc: 'gpa',
+      title: 'GPA Calculator: Semester GPA & CGPA | All Math Solver',
+      description: 'Free GPA calculator: enter credit hours and letter grades or grade points to get your semester GPA and cumulative CGPA, with every step shown.',
       priority: '0.9', changefreq: 'monthly'
     },
     {
@@ -113,7 +125,8 @@
   const CALC_PATHS = {
     expression: '/', induction: '/mathematical-induction-solver', quadratic: '/quadratic-equation-calculator',
     lcm: '/lcm-calculator', gcf: '/gcf-calculator', percentage: '/percentage-calculator',
-    proportion: '/proportion-calculator', age: '/age-calculator', acdc: '/ac-to-dc-calculator'
+    proportion: '/proportion-calculator', age: '/age-calculator', acdc: '/ac-to-dc-calculator',
+    matrix: '/matrix-calculator', gpa: '/gpa-calculator'
   };
   const REDIRECTS = {
     '/index.html': '/', '/home': '/', '/math-solver': '/', '/solver': '/',
@@ -121,6 +134,8 @@
     '/induction-solver': '/mathematical-induction-solver', '/quadratic-calculator': '/quadratic-equation-calculator', '/quadratic-formula-calculator': '/quadratic-equation-calculator',
     '/hcf-calculator': '/gcf-calculator', '/gcd-calculator': '/gcf-calculator', '/lcm-and-gcf-calculator': '/lcm-calculator',
     '/percent-calculator': '/percentage-calculator', '/proportion-solver': '/proportion-calculator',
+    '/matrix-calculator-with-steps': '/matrix-calculator', '/matrix-solver': '/matrix-calculator', '/determinant-calculator': '/matrix-calculator', '/inverse-matrix-calculator': '/matrix-calculator',
+    '/cgpa-calculator': '/gpa-calculator', '/gpa-calculator-with-steps': '/gpa-calculator',
     '/sitemap': '/site-map', '/sitemap.html': '/site-map', '/cookies': '/cookie-policy', '/disclaimer-policy': '/disclaimer'
   };
 

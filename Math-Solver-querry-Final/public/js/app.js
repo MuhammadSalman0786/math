@@ -67,17 +67,6 @@ let currentMode = 'expression';
 let currentUser = null;
 
 
-const symbolsData = {
-  quick: ['+', '−', '×', '÷', '=', '≠', '<', '>', '≤', '≥', 'a/b', '√x', 'x²', 'x³', 'xⁿ', '±', 'π', '°', 'θ', '∞', '(x)', '|x|'],
-  arithmetic: ['+', '−', '×', '÷', '±', '∓', 'a/b', '1/x', '√x', '∛x', '=', '≠', '≈', '<', '≤', '>', '≥', '·', '%', 'π', 'e', '∞', 'x!'],
-  algebra: ['x', 'y', 'z', 'n', 'k', 'a/b', '√x', 'x²', 'x³', 'xⁿ', '∝', '±', '|x|', '∑', '∏'],
-  trig: ['sin', 'cos', 'tan', 'csc', 'sec', 'cot', 'π', 'θ', 'ϕ', '°'],
-  calculus: ['d/dx', '∫', '∬', '∂', '∇', 'Δx', '∞', 'lim'],
-  linalg: ['·', '×', '‖x‖', '[2×2]', '[3×3]', 'det', 'x⁻¹', 'xᵀ', 'λ', 'I'],
-  discrete: ['∀', '∃', '∄', '∈', '∉', '⊂', '⊆', '∪', '∩', '∅', '⇒', '⇔', '∧', '∨', '¬'],
-  greek: ['α', 'β', 'γ', 'δ', 'ε', 'θ', 'λ', 'μ', 'π', 'ρ', 'σ', 'τ', 'φ', 'ω', 'Δ', 'Σ', 'Ω']
-};
-
 document.addEventListener('DOMContentLoaded', () => {
   // Each step is isolated so one missing element can never stop the rest of the page
   const safe = (fn) => { try { fn(); } catch (e) { console.warn('[init]', fn.name || 'step', e.message); } };
@@ -154,6 +143,8 @@ document.addEventListener('DOMContentLoaded', () => {
 function setupCalculatorUI() {
   setupMathFieldPaste();
   setupLongPressPastePopup();
+  setupMatrixInputs();
+  setupGpaInputs();
   setupSymbols();
 
   // Calculate button
@@ -175,14 +166,15 @@ function setupCalculatorUI() {
     });
   });
 
+  // Enter in the GPA and matrix boxes calculates too (their rows are added on the fly)
+  ['gpaInputs', 'matrixInputs'].forEach(id => document.getElementById(id)?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); handleCalculate(); }
+  }));
+
   document.getElementById('percentMode')?.addEventListener('change', updatePercentLabels);
 
-  document.getElementById('btnToggleFx')?.addEventListener('click', () => {
-    document.getElementById('symbolsDrawer').classList.toggle('hidden');
-  });
-  document.getElementById('btnCloseFxDrawer')?.addEventListener('click', () => {
-    document.getElementById('symbolsDrawer').classList.add('hidden');
-  });
+  document.getElementById('btnToggleFx')?.addEventListener('click', () => toggleKeyboard());
+  document.getElementById('btnCloseFxDrawer')?.addEventListener('click', () => toggleKeyboard(false));
   document.getElementById('btnCopy')?.addEventListener('click', copyResult);
   document.getElementById('btnPdf')?.addEventListener('click', downloadResultPDF);
 }
@@ -918,9 +910,11 @@ const CALC_MODES = {
   percentage: { panel: 'percentInputs', h1: 'Percentage Calculator', sub: 'Work out X% of Y, what percent one number is of another, and percentage increase or decrease.', pill: '<i class="fa-solid fa-percent"></i> Percentage Calculator' },
   proportion: { panel: 'proportionInputs', h1: 'Proportion Calculator & Solver', sub: 'Proportion solver: find the unknown in A/B = C/D using cross multiplication, step by step.', pill: '<i class="fa-solid fa-divide"></i> Proportion Calculator' },
   age: { panel: 'ageInputs', h1: 'Age Calculator', sub: 'Calculate exact age, months, days, total hours and leap year milestones.', pill: '<i class="fa-solid fa-calendar-days"></i> Age Calculator' },
+  matrix: { panel: 'matrixInputs', h1: 'Matrix Calculator', sub: 'Determinant, inverse, transpose, rank, RREF, eigenvalues and matrix arithmetic, with every step and exact fractions.', pill: '<i class="fa-solid fa-table-cells"></i> Matrix Calculator' },
+  gpa: { panel: 'gpaInputs', h1: 'GPA Calculator', sub: 'Work out your semester GPA and cumulative CGPA from credit hours and grades, step by step.', pill: '<i class="fa-solid fa-graduation-cap"></i> GPA Calculator' },
   acdc: { panel: 'acdcInputs', h1: 'AC to DC Voltage Calculator', sub: 'Calculate rectified DC output voltage from AC peak or RMS waveforms with diode formulas.', pill: '<i class="fa-solid fa-bolt"></i> AC to DC Calculator' }
 };
-const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs'];
+const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs'];
 const EXPRESSION_MODES = ['expression', 'induction'];
 
 function switchCalculatorMode(mode) {
@@ -941,10 +935,10 @@ function switchCalculatorMode(mode) {
     if (!mf.dataset.defaultPlaceholder) mf.dataset.defaultPlaceholder = mf.getAttribute('placeholder') || '';
     mf.setAttribute('placeholder', cfg.placeholder || mf.dataset.defaultPlaceholder);
   }
-  // the symbols keyboard only makes sense where there is a math box to type into
-  const fx = document.getElementById('btnToggleFx');
-  if (fx) fx.style.visibility = (EXPRESSION_MODES.includes(mode) || mode === 'proportion') ? '' : 'hidden';
-  if (fx && fx.style.visibility === 'hidden') document.getElementById('symbolsDrawer')?.classList.add('hidden');
+  // every calculator has its own keyboard (keys for that calculator only)
+  const kbOpen = !document.getElementById('symbolsDrawer')?.classList.contains('hidden');
+  renderKeyboard(mode);
+  if (kbOpen) toggleKeyboard(true);
   // the photo tool reads a question into the math box, so it only shows where that box is
   const photoBtn = document.getElementById('btnPhotoSolve');
   if (photoBtn) photoBtn.classList.toggle('hidden', !EXPRESSION_MODES.includes(mode));
@@ -1266,95 +1260,569 @@ function setupMathFieldPaste() {
   }, true);
 }
 
-function setupSymbols() {
-  const grid = document.getElementById('symbolsGrid');
-  const symTabs = document.querySelectorAll('.sym-tab');
+/* ===================================================
+   KEYBOARD (the f(x) / Keys button)
+   Every calculator has its own keyboard with only the keys it can use.
+   The Math Solver (home page) keyboard shows everything the solver can do, in sections.
+   Key fields: l = label, m = LaTeX put into the math box (#? = empty slot),
+   t = text typed into the active box, a = action, w = wide key, h = tooltip.
+   =================================================== */
+const kbM = (l, m, extra) => Object.assign({ l, m: m === undefined ? l : m }, extra || {});
+const kbW = (l, m, h) => ({ l, m, w: 1, h }); // word key: inserts a command such as "factor"
+const kbT = (l, t, extra) => Object.assign({ l, t: t === undefined ? l : t }, extra || {});
+const kbA = (l, a, extra) => Object.assign({ l, a }, extra || {});
 
-  function renderCategory(cat) {
-    grid.innerHTML = '';
-    const items = symbolsData[cat] || [];
-    items.forEach(sym => {
-      const btn = document.createElement('button');
-      btn.className = 'sym-key';
-      btn.textContent = sym;
-      btn.onclick = () => insertSymbol(sym);
-      grid.appendChild(btn);
-    });
-  }
+const DIGIT_KEYS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0'].map(d => kbT(d));
+const EDIT_KEYS = [kbA('⌫', 'back', { h: 'Delete' }), kbA('Clear', 'clear', { w: 1 }), kbA('◂', 'prev', { h: 'Previous box' }), kbA('▸', 'next', { h: 'Next box' })];
 
-  symTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      symTabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      renderCategory(tab.dataset.cat);
-    });
-  });
+const KB_MATH = {
+  basic: { title: 'Basic', keys: [
+    kbM('+'), kbM('−', '-'), kbM('×', '\\times '), kbM('÷', '\\div '), kbM('='), kbM('≠', '\\ne '), kbM('<'), kbM('>'), kbM('≤', '\\le '), kbM('≥', '\\ge '),
+    kbM('( )', '(#?)'), kbM('a/b', '\\frac{#?}{#?}'), kbM('x²', '^{2}'), kbM('xⁿ', '^{#?}'), kbM('√x', '\\sqrt{#?}'), kbM('∛x', '\\sqrt[3]{#?}'), kbM('ⁿ√x', '\\sqrt[#?]{#?}'),
+    kbM('|x|', '\\left|#?\\right|'), kbM('%', '\\%'), kbM('x!', '!'), kbM('π', '\\pi '), kbM('e'), kbM('∞', '\\infty '), kbM('°', '^{\\circ}'), kbM(',', ',\\ ', { h: 'Comma (lists and systems of equations)' })
+  ] },
+  algebra: { title: 'Algebra', keys: [
+    kbM('x'), kbM('y'), kbM('z'), kbM('a'), kbM('b'), kbM('n'),
+    kbW('solve', '\\text{solve }'), kbW('factor', '\\text{factor }'), kbW('expand', '\\text{expand }'), kbW('simplify', '\\text{simplify }'),
+    kbM('log', '\\log(#?)'), kbM('logₐ', '\\log_{#?}(#?)'), kbM('ln', '\\ln(#?)'), kbM('eˣ', 'e^{#?}'),
+    kbW('GCD of', '\\text{GCD of }'), kbW('LCM of', '\\text{LCM of }'), kbW('prime factors', '\\text{prime factorization of }'), kbW('is prime?', '\\text{is }#?\\text{ prime}')
+  ] },
+  trig: { title: 'Trigonometry', keys: [
+    kbM('sin', '\\sin(#?)'), kbM('cos', '\\cos(#?)'), kbM('tan', '\\tan(#?)'), kbM('csc', '\\csc(#?)'), kbM('sec', '\\sec(#?)'), kbM('cot', '\\cot(#?)'),
+    kbM('sin⁻¹', '\\sin^{-1}(#?)'), kbM('cos⁻¹', '\\cos^{-1}(#?)'), kbM('tan⁻¹', '\\tan^{-1}(#?)'), kbM('sinh', '\\sinh(#?)'), kbM('cosh', '\\cosh(#?)'), kbM('tanh', '\\tanh(#?)'),
+    kbM('θ', '\\theta '), kbM('π', '\\pi '), kbM('°', '^{\\circ}'), kbW('rad → deg', '\\text{ rad to degrees}')
+  ] },
+  calculus: { title: 'Calculus', keys: [
+    kbM('d/dx', '\\frac{d}{dx}'), kbM('d²/dx²', '\\frac{d^2}{dx^2}'), kbM('∂/∂x', '\\frac{\\partial}{\\partial x}'), kbM('∫', '\\int '), kbM('∫ₐᵇ', '\\int_{#?}^{#?}'), kbM('dx', '\\,dx'),
+    kbM('lim', '\\lim_{x\\to #?}'), kbM('lim∞', '\\lim_{x\\to\\infty}', { h: 'Limit as x → ∞' }), kbM('∑', '\\sum_{#?}^{#?}'), kbM('∑∞', '\\sum_{n=1}^{\\infty}', { h: 'Infinite series' }),
+    kbM("y′", "y'"), kbM("y″", "y''"), kbM('ℒ{ }', '\\mathcal{L}\\left\\{#?\\right\\}', { h: 'Laplace transform' }), kbM('ℒ⁻¹', '\\mathcal{L}^{-1}\\left\\{#?\\right\\}', { h: 'Inverse Laplace transform' }),
+    kbW('derivative of', '\\text{derivative of }'), kbW('integrate', '\\text{integrate }'), kbW('Taylor series', '\\text{taylor series of }'), kbW('Maclaurin', '\\text{Maclaurin series of }'),
+    kbW('Fourier series', '\\text{Fourier series of }#?\\text{ on }(-\\pi,\\pi)'), kbW('gradient', '\\text{gradient of }'), kbW('divergence', '\\text{divergence of }'), kbW('curl', '\\text{curl of }')
+  ] },
+  matrix: { title: 'Matrices & Vectors', keys: [
+    kbM('[2×2]', '\\begin{pmatrix}#? & #?\\\\ #? & #?\\end{pmatrix}'), kbM('[3×3]', '\\begin{pmatrix}#? & #? & #?\\\\ #? & #? & #?\\\\ #? & #? & #?\\end{pmatrix}'),
+    kbM('det', '\\det'), kbW('inverse of', '\\text{inverse of }'), kbW('transpose of', '\\text{transpose of }'), kbW('eigenvalues', '\\text{eigenvalues of }'), kbW('rank of', '\\text{rank of }'), kbW('trace of', '\\text{trace of }'),
+    kbM('(a,b)', '(#?,#?)'), kbM('(a,b,c)', '(#?,#?,#?)'), kbW('dot product', '\\text{dot product of }'), kbW('cross product', '\\text{cross product of }'), kbW('magnitude', '\\text{magnitude of }'), kbW('and', '\\text{ and }'),
+    kbA('Matrix calculator ›', 'go:/matrix-calculator', { w: 1 })
+  ] },
+  stats: { title: 'Statistics', keys: [
+    kbW('mean of', '\\text{mean of }'), kbW('median of', '\\text{median of }'), kbW('mode of', '\\text{mode of }'), kbW('range of', '\\text{range of }'),
+    kbW('std deviation', '\\text{standard deviation of }'), kbW('variance of', '\\text{variance of }'), kbM('nCr', '\\binom{#?}{#?}'), kbM('nPr', 'P(#?,#?)'), kbM('x!', '!'), kbM(',', ',\\ ')
+  ] },
+  complex: { title: 'Complex', keys: [
+    kbM('i'), kbW('modulus |z|', '\\text{modulus of }'), kbW('conjugate z̄', '\\text{conjugate of }'), kbW('argument', '\\text{argument of }'), kbW('real part', '\\text{real part of }'), kbW('imag part', '\\text{imaginary part of }')
+  ] },
+  induction: { title: 'Induction', keys: [
+    kbW('Prove by induction', '\\text{Prove by induction that }'), kbM('+⋯+', '+\\cdots+'), kbW('is divisible by', '\\text{ is divisible by }'), kbM('∑ᵢ₌₁ⁿ', '\\sum_{i=1}^{n}'),
+    kbM('n'), kbM('k'), kbM('i'), kbM('n+1', '(n+1)'), kbM('2n−1', '(2n-1)'), kbM('aⁿ', '^{n}'), kbM('=')
+  ] },
+  greek: { title: 'Greek', keys: ['α', 'β', 'γ', 'δ', 'ε', 'θ', 'λ', 'μ', 'ρ', 'σ', 'τ', 'φ', 'ω', 'Δ', 'Σ', 'Ω'].map(g => kbM(g, g)) }
+};
 
-  renderCategory('quick');
+const KEYBOARDS = {
+  expression: { title: 'Math Keyboard', btn: 'f(x)', sections: ['basic', 'algebra', 'trig', 'calculus', 'matrix', 'stats', 'complex', 'induction', 'greek'].map(k => KB_MATH[k]) },
+  induction: { title: 'Induction Keyboard', btn: 'f(x)', sections: [KB_MATH.induction, KB_MATH.basic, { title: 'Algebra', keys: KB_MATH.algebra.keys.slice(0, 6).concat([kbM('log', '\\log(#?)'), kbM('ln', '\\ln(#?)')]) }] },
+  quadratic: { title: 'Quadratic Keys', btn: 'Keys', sections: [
+    { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.'), kbT('−', '-'), kbT('/', '/', { h: 'Fraction, e.g. 3/4' }), kbA('±', 'sign', { h: 'Change the sign' })]) },
+    { title: 'Edit', keys: EDIT_KEYS },
+    { title: 'Examples', keys: [kbA('x² − 5x + 6', 'fill:quad:1,-5,6', { w: 1 }), kbA('2x² + 3x − 2', 'fill:quad:2,3,-2', { w: 1 }), kbA('x² + 2x + 5', 'fill:quad:1,2,5', { w: 1 })] }
+  ] },
+  lcm: { title: 'LCM Keys', btn: 'Keys', sections: [{ title: 'Numbers', keys: DIGIT_KEYS.concat([kbT(', ', ', ', { l: ',', h: 'Next number' })]) }, { title: 'Edit', keys: EDIT_KEYS.slice(0, 2) }] },
+  gcf: { title: 'GCF Keys', btn: 'Keys', sections: [{ title: 'Numbers', keys: DIGIT_KEYS.concat([kbT(', ', ', ', { l: ',', h: 'Next number' })]) }, { title: 'Edit', keys: EDIT_KEYS.slice(0, 2) }] },
+  percentage: { title: 'Percentage Keys', btn: 'Keys', sections: [
+    { title: 'Question', keys: [kbA('X% of Y', 'pct:of', { w: 1 }), kbA('X is ?% of Y', 'pct:whatpercent', { w: 1 }), kbA('% change', 'pct:change', { w: 1 }), kbA('+ X%', 'pct:increase', { w: 1 }), kbA('− X%', 'pct:decrease', { w: 1 })] },
+    { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.'), kbT('−', '-')]) },
+    { title: 'Edit', keys: EDIT_KEYS }
+  ] },
+  proportion: { title: 'Proportion Keys', btn: 'Keys', sections: [
+    { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.'), kbT('−', '-'), kbT('x'), kbT('y')]) },
+    { title: 'Edit', keys: EDIT_KEYS }
+  ] },
+  age: { title: 'Date Keys', btn: 'Keys', sections: [
+    { title: 'Date of birth', keys: [kbA('− 1 year', 'date:y:-1', { w: 1 }), kbA('+ 1 year', 'date:y:1', { w: 1 }), kbA('− 1 month', 'date:m:-1', { w: 1 }), kbA('+ 1 month', 'date:m:1', { w: 1 }), kbA('− 1 day', 'date:d:-1', { w: 1 }), kbA('+ 1 day', 'date:d:1', { w: 1 }), kbA('− 10 years', 'date:y:-10', { w: 1 }), kbA('+ 10 years', 'date:y:10', { w: 1 })] }
+  ] },
+  acdc: { title: 'Voltage Keys', btn: 'Keys', sections: [
+    { title: 'Common mains', keys: [kbA('230 V', 'volt:230', { w: 1 }), kbA('220 V', 'volt:220', { w: 1 }), kbA('120 V', 'volt:120', { w: 1 }), kbA('110 V', 'volt:110', { w: 1 }), kbA('24 V', 'volt:24', { w: 1 }), kbA('12 V', 'volt:12', { w: 1 })] },
+    { title: 'Settings', keys: [kbA('RMS', 'sel:acdcConversion:rms_to_dc', { w: 1 }), kbA('Peak', 'sel:acdcConversion:peak_to_dc', { w: 1 }), kbA('Full-wave', 'sel:acdcRectifier:full_wave', { w: 1 }), kbA('Half-wave', 'sel:acdcRectifier:half_wave', { w: 1 })] },
+    { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.')]) },
+    { title: 'Edit', keys: EDIT_KEYS.slice(0, 2) }
+  ] },
+  matrix: { title: 'Matrix Keys', btn: 'Matrix keys', sections: [
+    { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.'), kbT('−', '-'), kbT('/', '/', { h: 'Fraction, e.g. 3/4' })]) },
+    { title: 'Move & edit', keys: [kbA('◂', 'prev', { h: 'Previous box' }), kbA('▸', 'next', { h: 'Next box' }), kbA('⌫', 'back', { h: 'Delete' }), kbA('Clear box', 'clear', { w: 1 })] },
+    { title: 'Operation', keys: [kbA('det', 'mxop:det'), kbA('A⁻¹', 'mxop:inverse'), kbA('Aᵀ', 'mxop:transpose'), kbA('rank', 'mxop:rank'), kbA('RREF', 'mxop:rref'), kbA('trace', 'mxop:trace'), kbA('eigen', 'mxop:eigen', { h: 'Eigenvalues and eigenvectors' }), kbA('Aⁿ', 'mxop:power'), kbA('k·A', 'mxop:scalar'), kbA('A+B', 'mxop:add'), kbA('A−B', 'mxop:sub'), kbA('A×B', 'mxop:mul')] },
+    { title: 'Matrix', keys: [kbA('2×2', 'mxsize:2', { h: 'Make A 2 × 2' }), kbA('3×3', 'mxsize:3', { h: 'Make A 3 × 3' }), kbA('4×4', 'mxsize:4', { h: 'Make A 4 × 4' }), kbA('Identity', 'mxfill:identity', { w: 1 }), kbA('Clear matrix', 'mxfill:zero', { w: 1 }), kbA('Swap A ↔ B', 'mxswap', { w: 1 })] }
+  ] },
+  gpa: { title: 'GPA Keys', btn: 'GPA keys', sections: [
+    { title: 'Grade', keys: ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F'].map(g => kbA(g.replace('-', '−'), 'grade:' + g, { h: 'Set this grade for the highlighted course' })) },
+    { title: 'Credit hours', keys: ['1', '2', '3', '4', '5'].map(c => kbA(c + ' cr', 'credits:' + c, { h: c + ' credit hours for the highlighted course' })) },
+    { title: 'Courses', keys: [kbA('+ Add course', 'gpa:add', { w: 1 }), kbA('Remove course', 'gpa:remove', { w: 1 }), kbA('Clear all', 'gpa:clear', { w: 1 }), kbA('◂', 'prev', { h: 'Previous box' }), kbA('▸', 'next', { h: 'Next box' })] },
+    { title: 'Numbers (grade points)', keys: DIGIT_KEYS.concat([kbT('.'), kbA('⌫', 'back', { h: 'Delete' })]) }
+  ] }
+};
+
+// boxes the keyboard types into, per calculator (the last one used is "active")
+const KB_FIELDS = {
+  quadratic: '#quadA, #quadB, #quadC', lcm: '#numbersInput', gcf: '#numbersInput', percentage: '#percentX, #percentY',
+  proportion: '#propA, #propB, #propC, #propD', acdc: '#acdcVoltage', age: '#dobInput',
+  matrix: '#matrixInputs .mx-cell, #matrixK, #matrixN', gpa: '#gpaRows input:not([hidden]), #gpaPrev, #gpaPrevCredits'
+};
+let kbTarget = null;
+const isCoarse = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+function kbFields() {
+  const sel = KB_FIELDS[currentMode];
+  return sel ? Array.from(document.querySelectorAll(sel)).filter(el => el.offsetParent !== null || el === document.activeElement) : [];
+}
+function setKbTarget(el) {
+  document.querySelectorAll('.kb-active').forEach(x => x.classList.remove('kb-active'));
+  kbTarget = el || null;
+  if (kbTarget && !document.getElementById('symbolsDrawer')?.classList.contains('hidden')) kbTarget.classList.add('kb-active');
+  if (currentMode === 'gpa') markGpaRow();
+}
+function currentKbTarget() {
+  const fields = kbFields();
+  if (kbTarget && fields.includes(kbTarget)) return kbTarget;
+  const def = currentMode === 'proportion' ? document.getElementById('propD') : fields[0];
+  setKbTarget(def || null);
+  return kbTarget;
 }
 
-function insertSymbol(sym) {
-  const mf = document.getElementById('mainExprInput');
-  let target = mf;
-  if (currentMode === 'proportion') {
-    target = document.getElementById('propD');
-  }
-  if (!target) return;
+function setupSymbols() {
+  const drawer = document.getElementById('symbolsDrawer');
+  const grid = document.getElementById('symbolsGrid');
+  if (!drawer || !grid) return;
+  // remember which box was used last, so the keys type into it
+  document.getElementById('solverCardAnchor')?.addEventListener('focusin', (e) => {
+    const fields = kbFields();
+    if (fields.includes(e.target)) setKbTarget(e.target);
+  });
+  // keys must not take the focus away from the box being typed in
+  grid.addEventListener('pointerdown', (e) => { if (e.target.closest('.sym-key')) e.preventDefault(); });
+  grid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.sym-key');
+    if (!btn) return;
+    const key = btn._key;
+    if (key) pressKey(key);
+  });
+  // tabs jump to their section; the tab of the section in view is highlighted
+  document.getElementById('kbTabs')?.addEventListener('click', (e) => {
+    const tab = e.target.closest('.sym-tab');
+    if (!tab) return;
+    const sec = grid.querySelector(`[data-sec="${tab.dataset.sec}"]`);
+    if (sec) grid.scrollTo({ top: sec.offsetTop - grid.offsetTop, behavior: 'smooth' });
+    markKbTab(tab.dataset.sec);
+  });
+  let ticking = false;
+  grid.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const top = grid.scrollTop + grid.offsetTop + 8;
+      let cur = null;
+      grid.querySelectorAll('.kb-section').forEach(s => { if (s.offsetTop <= top) cur = s.dataset.sec; });
+      const atEnd = grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 4;
+      if (atEnd) cur = grid.querySelector('.kb-section:last-child')?.dataset.sec || cur;
+      if (cur) markKbTab(cur);
+    });
+  }, { passive: true });
+  renderKeyboard(currentMode);
+}
 
-  const insertMap = {
-    'a/b': '\\frac{#?}{#?}',
-    '1/x': '\\frac{1}{#?}',
-    '√x': '\\sqrt{#?}',
-    '∛x': '\\sqrt[3]{#?}',
-    'x²': '^{2}',
-    'x³': '^{3}',
-    'xⁿ': '^{#?}',
-    'x⁻¹': '^{-1}',
-    'xᵀ': '^{T}',
-    '|x|': '|#?|',
-    '(x)': '(#?)',
-    'd/dx': '\\frac{d}{dx}',
-    '∫': '\\int ',
-    '∬': '\\iint ',
-    'sin': '\\sin(#?)',
-    'cos': '\\cos(#?)',
-    'tan': '\\tan(#?)',
-    'csc': '\\csc(#?)',
-    'sec': '\\sec(#?)',
-    'cot': '\\cot(#?)',
-    '∑': '\\sum ',
-    '∏': '\\prod ',
-    '⊂': '\\subset ',
-    '⊆': '\\subseteq ',
-    '∈': '\\in ',
-    '∉': '\\notin ',
-    'ω': '\\omega ',
-    'θ': '\\theta ',
-    'π': '\\pi ',
-    'ϕ': '\\phi ',
-    '∞': '\\infty ',
-    '[2×2]': '\\begin{pmatrix}#? & #?\\\\ #? & #?\\end{pmatrix}',
-    '[3×3]': '\\begin{pmatrix}#? & #? & #?\\\\ #? & #? & #?\\\\ #? & #? & #?\\end{pmatrix}'
-  };
+function markKbTab(sec) {
+  document.querySelectorAll('#kbTabs .sym-tab').forEach(t => t.classList.toggle('active', t.dataset.sec === sec));
+}
 
-  const toInsert = insertMap[sym] || sym;
+function renderKeyboard(mode) {
+  const cfg = KEYBOARDS[mode] || KEYBOARDS.expression;
+  const grid = document.getElementById('symbolsGrid');
+  const tabs = document.getElementById('kbTabs');
+  if (!grid || !tabs) return;
+  const title = document.getElementById('kbTitle');
+  if (title) title.textContent = cfg.title;
+  const label = document.getElementById('fxBtnLabel');
+  if (label) label.textContent = cfg.btn;
+  const fx = document.getElementById('btnToggleFx');
+  if (fx) fx.title = 'Open the ' + cfg.title.toLowerCase();
+  grid.textContent = '';
+  tabs.textContent = '';
+  cfg.sections.forEach((sec, i) => {
+    const id = 's' + i;
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'sym-tab' + (i === 0 ? ' active' : '');
+    tab.dataset.sec = id;
+    tab.textContent = sec.title;
+    tabs.appendChild(tab);
+    const box = document.createElement('div');
+    box.className = 'kb-section';
+    box.dataset.sec = id;
+    const h = document.createElement('div');
+    h.className = 'kb-sec-title';
+    h.textContent = sec.title;
+    const keys = document.createElement('div');
+    keys.className = 'kb-keys';
+    sec.keys.forEach(k => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sym-key' + (k.w ? ' wide' : '') + (k.a ? ' action' : '') + (k.m && /^\\text/.test(k.m) ? ' word' : '');
+      b.textContent = k.l;
+      if (k.h) b.title = k.h;
+      b.setAttribute('aria-label', k.h || k.l);
+      b._key = k;
+      keys.appendChild(b);
+    });
+    box.appendChild(h);
+    box.appendChild(keys);
+    grid.appendChild(box);
+  });
+  document.getElementById('kbTabsWrap')?.classList.toggle('hidden', cfg.sections.length < 2);
+  grid.classList.toggle('kb-tall', cfg.sections.length > 3);
+  grid.scrollTop = 0;
+  kbTarget = null;
+  document.querySelectorAll('.kb-active').forEach(x => x.classList.remove('kb-active'));
+}
 
-  if (target === mf && typeof mf.executeCommand === 'function') {
-    mf.executeCommand(['insert', toInsert]);
-    mf.focus();
-  } else {
-    const text = target.value || '';
-    if (typeof target.setSelectionRange !== 'function') { // math box not loaded yet: just add to the end
-      target.value = text + toInsert.replace(/#\?/g, '');
-      return;
+function toggleKeyboard(open) {
+  const drawer = document.getElementById('symbolsDrawer');
+  if (!drawer) return;
+  const show = open === undefined ? drawer.classList.contains('hidden') : open;
+  drawer.classList.toggle('hidden', !show);
+  document.getElementById('btnToggleFx')?.setAttribute('aria-expanded', show ? 'true' : 'false');
+  // on phones, the page's own keys replace the phone keyboard while this keyboard is open
+  const coarse = isCoarse();
+  document.querySelectorAll('#solverCardAnchor input.prop-input').forEach(el => {
+    if (show && coarse) {
+      if (!el.hasAttribute('data-im')) el.setAttribute('data-im', el.getAttribute('inputmode') || '');
+      el.setAttribute('inputmode', 'none');
+    } else if (el.hasAttribute('data-im')) {
+      const im = el.getAttribute('data-im');
+      if (im) el.setAttribute('inputmode', im); else el.removeAttribute('inputmode');
+      el.removeAttribute('data-im');
     }
-    const start = target.selectionStart || 0;
-    const end = target.selectionEnd || 0;
-    target.value = text.substring(0, start) + toInsert + text.substring(end);
-    const newPos = start + toInsert.length;
-    target.setSelectionRange(newPos, newPos);
-    target.focus();
+  });
+  if (show && !EXPRESSION_MODES.includes(currentMode)) {
+    const t = currentKbTarget();
+    if (t) t.classList.add('kb-active');
+  } else {
+    document.querySelectorAll('.kb-active').forEach(x => x.classList.remove('kb-active'));
   }
+  if (currentMode === 'gpa') markGpaRow();
+}
+
+function pressKey(key) {
+  if (key.m !== undefined && EXPRESSION_MODES.includes(currentMode)) { insertSymbol(key.m); return; }
+  if (key.t !== undefined) { typeIntoBox(key.t); return; }
+  if (key.a) runKeyAction(key.a);
+}
+
+// math box (Math Solver / Induction)
+function insertSymbol(latex) {
+  const mf = document.getElementById('mainExprInput');
+  if (!mf) return;
+  if (typeof mf.executeCommand === 'function') {
+    mf.executeCommand(['insert', latex]);
+    if (!isCoarse()) mf.focus();
+  } else { // math box not loaded yet: just add to the end
+    mf.value = (mf.value || '') + latex.replace(/#\?/g, '');
+    if (window.loadMathLive) window.loadMathLive();
+  }
+}
+
+function boxCaret(el) {
+  try { if (typeof el.selectionStart === 'number') return [el.selectionStart, el.selectionEnd]; } catch (e) {}
+  return [el.value.length, el.value.length];
+}
+function setBox(el, value, caret) {
+  el.value = value;
+  try { if (caret != null && typeof el.setSelectionRange === 'function') el.setSelectionRange(caret, caret); } catch (e) {}
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  if (!isCoarse()) el.focus();
+}
+function typeIntoBox(text) {
+  const el = currentKbTarget();
+  if (!el || el.type === 'date') return;
+  const [s, e] = boxCaret(el);
+  setBox(el, el.value.slice(0, s) + text + el.value.slice(e), s + text.length);
+}
+function moveKbTarget(step) {
+  const fields = kbFields();
+  if (!fields.length) return;
+  const i = fields.indexOf(currentKbTarget());
+  const next = fields[(i + step + fields.length) % fields.length];
+  setKbTarget(next);
+  next.classList.add('kb-active');
+  if (!isCoarse()) next.focus();
+  try { next.setSelectionRange(next.value.length, next.value.length); } catch (e) {}
+}
+
+function runKeyAction(a) {
+  const el = currentKbTarget();
+  const [cmd, p1, p2] = a.split(':');
+  if (cmd === 'back' && el && el.type !== 'date') {
+    const [s, e] = boxCaret(el);
+    if (s !== e) setBox(el, el.value.slice(0, s) + el.value.slice(e), s);
+    else if (s > 0) setBox(el, el.value.slice(0, s - 1) + el.value.slice(s), s - 1);
+  } else if (cmd === 'clear' && el && el.type !== 'date') setBox(el, '', 0);
+  else if (cmd === 'next') moveKbTarget(1);
+  else if (cmd === 'prev') moveKbTarget(-1);
+  else if (cmd === 'sign' && el) {
+    const v = el.value.trim();
+    setBox(el, v.startsWith('-') ? v.slice(1) : '-' + v, null);
+  } else if (cmd === 'go') navigateTo(p1);
+  else if (cmd === 'fill' && p1 === 'quad') {
+    const vals = p2.split(',');
+    ['quadA', 'quadB', 'quadC'].forEach((id, i) => { const box = document.getElementById(id); if (box) box.value = vals[i]; });
+  } else if (cmd === 'pct') {
+    const sel = document.getElementById('percentMode');
+    if (sel) { sel.value = p1; updatePercentLabels(); }
+  } else if (cmd === 'volt') {
+    const v = document.getElementById('acdcVoltage');
+    if (v) v.value = p1;
+  } else if (cmd === 'sel') {
+    const sel = document.getElementById(p1);
+    if (sel) sel.value = p2;
+  } else if (cmd === 'date') {
+    const box = document.getElementById('dobInput');
+    if (!box) return;
+    const d = box.value ? new Date(box.value + 'T00:00:00') : new Date(2000, 0, 1);
+    const n = Number(p2);
+    if (p1 === 'y') d.setFullYear(d.getFullYear() + n);
+    else if (p1 === 'm') d.setMonth(d.getMonth() + n);
+    else d.setDate(d.getDate() + n);
+    const today = new Date();
+    if (d > today) return;
+    const pad = (x) => String(x).padStart(2, '0');
+    box.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  } else if (cmd.startsWith('mx') || cmd === 'mxswap') matrixKeyAction(cmd, p1);
+  else if (cmd === 'grade' || cmd === 'credits' || cmd === 'gpa') gpaKeyAction(cmd, p1);
+}
+
+/* ===================================================
+   MATRIX CALCULATOR inputs
+   =================================================== */
+const MX_MAX = 5;
+const MX_SQUARE_OPS = ['det', 'inverse', 'trace', 'eigen', 'power'];
+const MX_TWO_OPS = ['add', 'sub', 'mul'];
+
+function mxBlock(which) { return document.querySelector(`.matrix-block[data-mx="${which}"]`); }
+function mxRead(which) {
+  const grid = document.getElementById(which === 'a' ? 'matrixA' : 'matrixB');
+  if (!grid) return [];
+  const r = Number(grid.dataset.rows), c = Number(grid.dataset.cols);
+  const cells = grid.querySelectorAll('.mx-cell');
+  return Array.from({ length: r }, (_, i) => Array.from({ length: c }, (_, j) => cells[i * c + j].value.trim()));
+}
+function mxBuild(which, rows, cols, values) {
+  const grid = document.getElementById(which === 'a' ? 'matrixA' : 'matrixB');
+  const block = mxBlock(which);
+  if (!grid || !block) return;
+  const old = values || mxRead(which);
+  grid.dataset.rows = rows;
+  grid.dataset.cols = cols;
+  grid.style.setProperty('--mx-cols', cols);
+  grid.textContent = '';
+  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) {
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'prop-input mx-cell';
+    inp.setAttribute('inputmode', 'text');
+    inp.setAttribute('autocomplete', 'off');
+    inp.setAttribute('aria-label', `Matrix ${which.toUpperCase()}, row ${i + 1}, column ${j + 1}`);
+    inp.placeholder = '0';
+    inp.value = old[i] && old[i][j] !== undefined ? old[i][j] : '';
+    grid.appendChild(inp);
+  }
+  block.querySelector('[data-mx-dim="rows"]').value = String(rows);
+  block.querySelector('[data-mx-dim="cols"]').value = String(cols);
+  // a fresh input loses the keyboard highlight; restore it when the keyboard is open
+  if (!document.getElementById('symbolsDrawer')?.classList.contains('hidden') && currentMode === 'matrix') {
+    kbTarget = null;
+    currentKbTarget();
+  }
+  if (isCoarse() && !document.getElementById('symbolsDrawer')?.classList.contains('hidden')) {
+    grid.querySelectorAll('input').forEach(el => { el.setAttribute('data-im', 'text'); el.setAttribute('inputmode', 'none'); });
+  }
+}
+function mxSize(which) {
+  const g = document.getElementById(which === 'a' ? 'matrixA' : 'matrixB');
+  return [Number(g.dataset.rows), Number(g.dataset.cols)];
+}
+function mxUpdateOp(adjust) {
+  const op = document.getElementById('matrixOp')?.value || 'det';
+  document.getElementById('matrixBBlock').hidden = !MX_TWO_OPS.includes(op);
+  document.getElementById('matrixKWrap').hidden = op !== 'scalar';
+  document.getElementById('matrixNWrap').hidden = op !== 'power';
+  if (!adjust) return;
+  const [ar, ac] = mxSize('a');
+  const [br, bc] = mxSize('b');
+  if (MX_SQUARE_OPS.includes(op) && ar !== ac) mxBuild('a', ar, ar);
+  if (op === 'eigen' && ar > 3) mxBuild('a', 3, 3);
+  if ((op === 'add' || op === 'sub') && (br !== ar || bc !== ac)) mxBuild('b', ar, ac);
+  if (op === 'mul' && br !== ac) mxBuild('b', ac, bc);
+}
+function setupMatrixInputs() {
+  const panel = document.getElementById('matrixInputs');
+  if (!panel) return;
+  panel.querySelectorAll('.mx-dim').forEach(sel => {
+    for (let n = 1; n <= MX_MAX; n++) sel.add(new Option(String(n), String(n)));
+    sel.addEventListener('change', () => {
+      const which = sel.closest('.matrix-block').dataset.mx;
+      const [r, c] = mxSize(which);
+      if (sel.dataset.mxDim === 'rows') mxBuild(which, Number(sel.value), c); else mxBuild(which, r, Number(sel.value));
+    });
+  });
+  mxBuild('a', 2, 2, [['4', '7'], ['2', '6']]);
+  mxBuild('b', 2, 2, [['1', '2'], ['3', '4']]);
+  document.getElementById('matrixOp')?.addEventListener('change', () => mxUpdateOp(true));
+  mxUpdateOp(false);
+}
+function matrixKeyAction(cmd, p) {
+  if (cmd === 'mxop') {
+    const sel = document.getElementById('matrixOp');
+    if (sel) { sel.value = p; mxUpdateOp(true); }
+  } else if (cmd === 'mxsize') {
+    const n = Number(p);
+    mxBuild('a', n, n);
+    const op = document.getElementById('matrixOp')?.value;
+    if (MX_TWO_OPS.includes(op)) mxBuild('b', n, n);
+  } else if (cmd === 'mxfill') {
+    const t = currentKbTarget();
+    const which = t && t.closest('.matrix-block') ? t.closest('.matrix-block').dataset.mx : 'a';
+    const [r, c] = mxSize(which);
+    mxBuild(which, r, c, Array.from({ length: r }, (_, i) => Array.from({ length: c }, (_, j) => (p === 'identity' ? (i === j ? '1' : '0') : ''))));
+  } else if (cmd === 'mxswap') {
+    const a = mxRead('a'), b = mxRead('b');
+    mxBuild('a', b.length, b[0].length, b);
+    mxBuild('b', a.length, a[0].length, a);
+  }
+}
+
+/* ===================================================
+   GPA CALCULATOR inputs
+   =================================================== */
+const GPA_LETTERS = ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F'];
+function gpaAddRow(values = {}) {
+  const rows = document.getElementById('gpaRows');
+  if (!rows || rows.children.length >= 30) return null;
+  const row = document.createElement('div');
+  row.className = 'gpa-row';
+  const n = rows.children.length + 1;
+  row.innerHTML = `<input type="text" class="prop-input gpa-name" maxlength="40" autocomplete="off">
+    <input type="text" class="prop-input gpa-credits" inputmode="decimal" autocomplete="off" placeholder="3">
+    <select class="prop-select gpa-grade"><option value="">Grade</option>${GPA_LETTERS.map(g => `<option value="${g}">${g.replace('-', '−')}</option>`).join('')}</select>
+    <input type="text" class="prop-input gpa-points" inputmode="decimal" autocomplete="off" placeholder="0–4">
+    <button type="button" class="gpa-del" aria-label="Remove this course" title="Remove this course"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`;
+  const [name, credits, grade, points] = row.querySelectorAll('input, select');
+  name.placeholder = 'Course ' + n;
+  name.setAttribute('aria-label', 'Course name (optional)');
+  credits.setAttribute('aria-label', 'Credit hours');
+  grade.setAttribute('aria-label', 'Letter grade');
+  points.setAttribute('aria-label', 'Grade points');
+  if (values.name) name.value = values.name;
+  if (values.credits) credits.value = values.credits;
+  if (values.grade) grade.value = values.grade;
+  if (values.points) points.value = values.points;
+  rows.appendChild(row);
+  gpaRenumber();
+  return row;
+}
+function gpaRenumber() {
+  document.querySelectorAll('#gpaRows .gpa-row').forEach((r, i) => { r.querySelector('.gpa-name').placeholder = 'Course ' + (i + 1); });
+}
+function gpaMode() { return document.querySelector('#gpaInputs .seg-btn.active')?.dataset.gpaMode || 'letter'; }
+function gpaSetMode(mode) {
+  document.querySelectorAll('#gpaInputs .seg-btn').forEach(b => {
+    const on = b.dataset.gpaMode === mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  document.getElementById('gpaInputs')?.classList.toggle('points-mode', mode === 'points');
+  document.querySelectorAll('#gpaInputs .gpa-points').forEach(p => { p.placeholder = '0–' + (document.getElementById('gpaScale')?.value || '4'); });
+}
+function gpaActiveRow() {
+  const t = kbTarget && kbTarget.closest ? kbTarget.closest('.gpa-row') : null;
+  return t || document.querySelector('#gpaRows .gpa-row.kb-row') || document.querySelector('#gpaRows .gpa-row');
+}
+function markGpaRow() {
+  const open = !document.getElementById('symbolsDrawer')?.classList.contains('hidden');
+  let row = kbTarget && kbTarget.closest ? kbTarget.closest('.gpa-row') : null;
+  if (!row && open) row = document.querySelector('#gpaRows .gpa-row.kb-row') || document.querySelector('#gpaRows .gpa-row');
+  document.querySelectorAll('#gpaRows .gpa-row').forEach(r => r.classList.toggle('kb-row', open && r === row));
+}
+function gpaFocusRow(row, field) {
+  if (!row) return;
+  const el = row.querySelector(field === 'credits' ? '.gpa-credits' : (gpaMode() === 'points' ? '.gpa-points' : '.gpa-credits'));
+  setKbTarget(el);
+  if (el) el.classList.add('kb-active');
+  markGpaRow();
+}
+function gpaKeyAction(cmd, p) {
+  let row = gpaActiveRow();
+  if (cmd === 'grade') {
+    if (!row) row = gpaAddRow();
+    if (gpaMode() === 'points') gpaSetMode('letter');
+    row.querySelector('.gpa-grade').value = p;
+    // next course: the following row (a new one at the end)
+    const next = row.nextElementSibling || gpaAddRow();
+    gpaFocusRow(next || row, 'credits');
+  } else if (cmd === 'credits') {
+    if (!row) row = gpaAddRow();
+    row.querySelector('.gpa-credits').value = p;
+    gpaFocusRow(row, 'credits');
+  } else if (p === 'add') {
+    const r = gpaAddRow();
+    gpaFocusRow(r, 'credits');
+  } else if (p === 'remove') {
+    const rows = document.getElementById('gpaRows');
+    if (row && rows.children.length > 1) {
+      const next = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      gpaRenumber();
+      gpaFocusRow(next, 'credits');
+    } else if (row) row.querySelectorAll('input').forEach(i => { i.value = ''; }), row.querySelector('select').value = '';
+  } else if (p === 'clear') {
+    const rows = document.getElementById('gpaRows');
+    rows.textContent = '';
+    for (let i = 0; i < 4; i++) gpaAddRow();
+    ['gpaPrev', 'gpaPrevCredits'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    gpaFocusRow(rows.firstElementChild, 'credits');
+  }
+}
+function setupGpaInputs() {
+  const panel = document.getElementById('gpaInputs');
+  if (!panel) return;
+  [{ credits: '3', grade: 'A' }, { credits: '4', grade: 'B+' }, { credits: '2', grade: 'A-' }, {}].forEach(v => gpaAddRow(v));
+  document.getElementById('btnGpaAdd')?.addEventListener('click', () => {
+    const r = gpaAddRow();
+    if (r) r.querySelector('.gpa-credits').focus();
+  });
+  document.getElementById('gpaRows')?.addEventListener('click', (e) => {
+    const del = e.target.closest('.gpa-del');
+    if (!del) return;
+    const row = del.closest('.gpa-row');
+    const rows = document.getElementById('gpaRows');
+    if (rows.children.length > 1) { row.remove(); gpaRenumber(); } else { row.querySelectorAll('input').forEach(i => { i.value = ''; }); row.querySelector('select').value = ''; }
+    markGpaRow();
+  });
+  panel.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => gpaSetMode(b.dataset.gpaMode)));
+  document.getElementById('gpaScale')?.addEventListener('change', () => gpaSetMode(gpaMode()));
+  gpaSetMode('letter');
+}
+function gpaPayload() {
+  const mode = gpaMode();
+  return {
+    scale: document.getElementById('gpaScale')?.value || '4',
+    mode,
+    courses: Array.from(document.querySelectorAll('#gpaRows .gpa-row')).map(r => ({
+      name: r.querySelector('.gpa-name').value.trim(),
+      credits: r.querySelector('.gpa-credits').value.trim(),
+      grade: mode === 'points' ? r.querySelector('.gpa-points').value.trim() : r.querySelector('.gpa-grade').value
+    })),
+    prevGpa: document.getElementById('gpaPrev')?.value.trim() || '',
+    prevCredits: document.getElementById('gpaPrevCredits')?.value.trim() || ''
+  };
 }
 
 // Make the math box behave the way people type questions (MathLive):
@@ -1547,6 +2015,16 @@ async function handleCalculate() {
     payload = { numbers: document.getElementById('numbersInput').value };
     if (!String(payload.numbers).trim()) {
       showToast("Input Required", "Please enter two or more whole numbers, e.g. 12, 18, 30.", "warning");
+      return;
+    }
+  } else if (currentMode === 'matrix') {
+    const op = document.getElementById('matrixOp').value;
+    payload = { op, a: mxRead('a'), k: document.getElementById('matrixK').value, n: document.getElementById('matrixN').value };
+    if (MX_TWO_OPS.includes(op)) payload.b = mxRead('b');
+  } else if (currentMode === 'gpa') {
+    payload = gpaPayload();
+    if (!payload.courses.some(c => c.credits || c.grade)) {
+      showToast("Input Required", "Enter the credit hours and grade of at least one course.", "warning");
       return;
     }
   } else if (currentMode === 'percentage') {

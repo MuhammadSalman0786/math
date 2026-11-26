@@ -145,6 +145,43 @@ const CALC_CONTENT = {
       { q: 'Can I enter a future date?', a: 'No. A date of birth in the future is rejected with a clear message.' }
     ]
   },
+  matrix: {
+    descCard: 'descMatrix',
+    howTitle: 'How to use the matrix calculator',
+    how: [
+      'Choose the <strong>operation</strong>: determinant, inverse, transpose, rank, RREF, trace, eigenvalues, a power Aⁿ, k × A, or A + B, A − B and A × B.',
+      'Pick the <strong>size</strong> of each matrix (up to 5 × 5) and type the entries. Whole numbers, decimals and fractions such as <code>3/4</code> are fine; an empty box counts as 0.',
+      'Press <strong>Calculate</strong>. You see every step: the 2 × 2 formulas, cofactor expansion, or each row operation of Gauss–Jordan elimination, with exact fractions.'
+    ],
+    example: { q: 'Inverse of A = [[1, 2], [3, 4]]', a: 'det A = 1·4 − 2·3 = −2, so A⁻¹ = (1/−2)[[4, −2], [−3, 1]] = [[−2, 1], [3/2, −1/2]]' },
+    related: [['/', 'Math Solver (systems of equations, vectors)'], ['/quadratic-equation-calculator', 'Quadratic Equation Calculator'], ['/blog', 'Maths guides on our blog']],
+    faqs: [
+      { q: 'How do you find the determinant of a matrix?', a: 'For a 2 × 2 matrix [[a, b], [c, d]] the determinant is ad − bc. For a 3 × 3 matrix, expand along the first row: multiply each entry by the determinant of the 2 × 2 matrix left after crossing out its row and column, with signs +, −, +. Larger matrices are row reduced to triangular form and the diagonal entries are multiplied.' },
+      { q: 'When does a matrix have an inverse?', a: 'Only a square matrix can have an inverse, and only when its determinant is not 0. If the determinant is 0 the matrix is called singular and the calculator tells you that no inverse exists.' },
+      { q: 'When can two matrices be multiplied?', a: 'A × B is defined when the number of columns of A equals the number of rows of B. A 2 × 3 matrix times a 3 × 2 matrix gives a 2 × 2 matrix. In general A × B is not equal to B × A.' },
+      { q: 'What is RREF and rank?', a: 'Reduced row echelon form (RREF) is what remains after row operations make every pivot 1 and clear the rest of its column. The rank is the number of non-zero rows in that form, which is the number of independent rows or columns.' },
+      { q: 'Are the answers exact?', a: 'Yes. The calculator works with exact fractions, so an inverse such as [[−2, 1], [3/2, −1/2]] is shown with fractions instead of rounded decimals.' }
+    ]
+  },
+  gpa: {
+    descCard: 'descGpa',
+    howTitle: 'How to use the GPA calculator',
+    how: [
+      'Choose your <strong>grading scale</strong> (4.0, where A+ and A are both 4.0, or 4.33, where A+ is 4.33) or switch to <strong>Grade points</strong> to type the points from your transcript.',
+      'For each course, enter the <strong>credit hours</strong> and the <strong>grade</strong>. Use <strong>Add course</strong> for more rows; the course name is optional.',
+      'To get your <strong>CGPA</strong>, open "Add previous semesters" and enter your previous CGPA and the credits you have completed.',
+      'Press <strong>Calculate</strong> to see the quality points of every course, the totals and the final GPA.'
+    ],
+    example: { q: 'Calculus 3 credits A, Physics 4 credits B+, English 2 credits A−', a: '(3×4 + 4×3.3 + 2×3.7) ÷ 9 = 32.6 ÷ 9 ≈ 3.62' },
+    related: [['/percentage-calculator', 'Percentage Calculator'], ['/', 'Math Solver'], ['/blog', 'Maths guides on our blog']],
+    faqs: [
+      { q: 'How is GPA calculated?', a: 'Multiply the grade points of each course by its credit hours to get quality points, add up the quality points, and divide by the total credit hours. For example, an A (4.0) in a 3-credit course and a B (3.0) in a 3-credit course give (12 + 9) ÷ 6 = 3.5.' },
+      { q: 'What is the difference between GPA and CGPA?', a: 'GPA usually means the average for one semester or term. CGPA (cumulative GPA) is the average over all semesters so far, weighted by the credits of every course.' },
+      { q: 'How do I calculate my CGPA after a new semester?', a: 'Multiply your previous CGPA by the credits you had completed, add the quality points of the new semester, and divide by all the credits together. The calculator does this when you fill in the previous CGPA and credits.' },
+      { q: 'My university uses a different scale. Can I still use it?', a: 'Yes. Switch to "Grade points" and type the grade points printed on your transcript for each course (from 0 up to 4 or 4.33); the calculation is the same weighted average.' },
+      { q: 'What grade points does each letter get?', a: 'On the 4.0 scale: A+ and A = 4.0, A− = 3.7, B+ = 3.3, B = 3.0, B− = 2.7, C+ = 2.3, C = 2.0, C− = 1.7, D+ = 1.3, D = 1.0, D− = 0.7 and F = 0. On the 4.33 scale A+ is 4.33 and the minus and plus grades use thirds (3.67, 3.33 and so on).' }
+    ]
+  },
   acdc: {
     descCard: 'descAcdc',
     howTitle: 'How to use the AC to DC calculator',

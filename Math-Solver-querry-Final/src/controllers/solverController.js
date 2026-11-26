@@ -823,6 +823,17 @@ exports.solve = async (req, res) => {
       result = TOOLS.solvePercentage(mode, x, y);
       title = `Percentage (${mode}): ${x}, ${y}`;
       query = `${mode}|${x}|${y}`;
+    } else if (type === 'gpa') {
+      result = require('../math/gpa').solveGpa(payload);
+      if (result.error) return res.status(200).json({ success: false, error: result.error });
+      title = `GPA: ${result.gpa.toFixed(2)} (${result.count} course${result.count === 1 ? '' : 's'})`;
+      query = title;
+    } else if (type === 'matrix') {
+      const M = require('../math/matrixcalc');
+      result = M.solveMatrix(payload);
+      if (result.error) return res.status(200).json({ success: false, error: result.error });
+      title = M.matrixTitle(payload);
+      query = title;
     } else {
       const rawQuery = typeof payload.query === 'string' ? payload.query.trim() : '';
       if (!rawQuery) {
