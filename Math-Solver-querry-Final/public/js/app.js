@@ -146,6 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function setupCalculatorUI() {
   setupMathFieldPaste();
   setupLongPressPastePopup();
+  setupMfPlaceholder();
   setupMatrixInputs();
   setupGpaInputs();
   setupDegreeInputs();
@@ -935,11 +936,12 @@ function switchCalculatorMode(mode) {
   if (subheading) subheading.textContent = cfg.sub;
   if (pill) pill.innerHTML = cfg.pill;
 
-  const mf = document.getElementById('mainExprInput');
-  if (mf) {
-    if (!mf.dataset.defaultPlaceholder) mf.dataset.defaultPlaceholder = mf.getAttribute('placeholder') || '';
-    mf.setAttribute('placeholder', cfg.placeholder || mf.dataset.defaultPlaceholder);
+  const ph = document.getElementById('mfPlaceholder');
+  if (ph) {
+    if (!ph.dataset.defaultText) ph.dataset.defaultText = ph.textContent;
+    ph.textContent = cfg.placeholder || ph.dataset.defaultText;
   }
+  syncMfPlaceholder();
   // every calculator has its own keyboard (keys for that calculator only)
   const kbOpen = !document.getElementById('symbolsDrawer')?.classList.contains('hidden');
   renderKeyboard(mode);
@@ -2090,6 +2092,26 @@ function setupMathFieldTyping(mf) {
       }
     } catch (err) { /* fall back to MathLive's own behaviour */ }
   }, true);
+}
+
+// The hint text in the maths box is plain text laid over the box: it shows straight away (no waiting
+// for MathLive and its fonts to download) and hides as soon as the box has something in it.
+function syncMfPlaceholder() {
+  const mf = document.getElementById('mainExprInput'), ph = document.getElementById('mfPlaceholder');
+  if (!mf || !ph) return;
+  let v = '';
+  try { v = (customElements.get('math-field') && typeof mf.getValue === 'function') ? mf.getValue('latex') : mf.textContent; } catch (e) { v = mf.textContent || ''; }
+  ph.classList.toggle('is-hidden', !!String(v || '').trim());
+}
+window.syncMfPlaceholder = syncMfPlaceholder;
+function setupMfPlaceholder() {
+  const mf = document.getElementById('mainExprInput');
+  if (!mf) return;
+  ['input', 'change', 'focusin', 'focusout', 'keyup', 'selection-change'].forEach(ev => mf.addEventListener(ev, () => setTimeout(syncMfPlaceholder, 0)));
+  // values set from code (saved links, history, /solve pages, New Query) are caught here
+  setInterval(() => { if (!document.hidden) syncMfPlaceholder(); }, 700);
+  customElements.whenDefined('math-field').then(() => setTimeout(syncMfPlaceholder, 0));
+  syncMfPlaceholder();
 }
 
 function getMathInputValue() {

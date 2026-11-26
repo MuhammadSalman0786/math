@@ -255,7 +255,7 @@ function renderPage(req, route, opts = {}) {
       .replace(/(<p class="sub-heading" id="dynamicCalcSubheading">)[^<]*(<\/p>)/, `$1${t.sub}$2`)
       .replace(/(<span class="active-mode-pill" id="currentModeLabel">)[\s\S]*?(<\/span>)/, `$1${t.pill}$2`);
     ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs'].forEach(id => { html = setHidden(html, id, id !== t.panel); });
-    if (route.calc === 'induction') html = html.replace(/(<math-field id="mainExprInput"[^>]*placeholder=")[^"]*/, '$1e.g. 1+3+5+...+(2n-1)=n^2 or 4^n-1 is divisible by 3');
+    if (route.calc === 'induction') html = html.replace(/(<span class="mf-placeholder" id="mfPlaceholder"[^>]*>)[^<]*/, '$1e.g. 1+3+5+...+(2n-1)=n^2 or 4^n-1 is divisible by 3');
     if (route.calc === 'gcf') html = html.replace('<span id="numbersLabelText">Numbers to find the LCM of:</span>', '<span id="numbersLabelText">Numbers to find the GCF (HCF) of:</span>');
     // only this calculator's description + how-to + FAQs (no text from the other calculators)
     const wr = elementRange(html, 'calcDescriptions');

@@ -3190,7 +3190,10 @@ html:not(.is-app) #btnGetAppMobile { display: none !important; }
 /* Speed: MathLive (the maths box) loads at the first touch/click/key press. Until it arrives the
    box looks the same, with its hint text shown. */
 math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
-math-field.main-mathfield:not(:defined):empty::before { content: attr(placeholder); color: var(--text-muted, #94a3b8); font-size: 16px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* hint text of the maths box: plain text over the box (shown at once, hidden when the box has a value) */
+.mf-wrap { position: relative; }
+.mf-placeholder { position: absolute; left: 17px; right: 17px; top: 1px; height: 70px; display: block; line-height: 70px; color: var(--text-muted, #94a3b8); font-size: 16px; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mf-placeholder.is-hidden { display: none; }
 
 /* ===== Per-calculator keyboard (sections) ===== */
 .symbols-grid.kb-sections { display: block; max-height: 230px; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: auto; padding-right: 2px; }
