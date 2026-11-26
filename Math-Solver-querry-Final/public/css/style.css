@@ -3260,3 +3260,31 @@ math-field.main-mathfield:not(:defined):empty::before { content: attr(placeholde
 .matrix-grid::after { right: 0; border-left: none; border-radius: 0 6px 6px 0; }
 .mx-cell { padding: 8px 2px; font-size: 15px; min-width: 0; }
 .mx-note { margin: 12px 0 4px; }
+
+/* GPA: weighted (US high school) */
+.gpa-type, .gpa-type-h { display: none; }
+.weighted .gpa-type, .weighted .gpa-type-h { display: block; }
+.weighted .gpa-head, .weighted .gpa-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, .7fr) minmax(0, .9fr) minmax(0, 1fr) 34px; }
+.gpa-weight-toggle { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; color: var(--text-main); margin: 0 0 12px; cursor: pointer; line-height: 1.4; }
+.gpa-weight-toggle input { width: 17px; height: 17px; margin-top: 1px; accent-color: var(--brand-green); flex: none; }
+.gpa-weight-toggle span { color: var(--text-muted); }
+.gpa-weight-toggle strong { color: var(--text-main); }
+@media (max-width: 560px) {
+  .weighted .gpa-head, .weighted .gpa-row { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) minmax(0, .95fr) minmax(0, 1.05fr) 30px; gap: 5px; }
+  .weighted .gpa-row .prop-select { padding: 9px 1px; font-size: 13px; }
+  .weighted .gpa-del { width: 30px; }
+}
+
+/* UK degree classification */
+.degree-custom { margin-top: 12px; }
+.degree-custom[hidden] { display: none; }
+.degree-year { margin-top: 16px; border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; background: var(--bg-secondary); }
+.degree-year.degree-off { display: none; }
+.degree-year-title { margin-bottom: 8px; color: var(--text-main); font-size: 14.5px; }
+.degree-year-title span { color: var(--text-muted); font-size: 13px; }
+.degree-head { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, .8fr) minmax(0, 1fr) 34px; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 0 2px 6px; }
+.degree-rows { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 560px) {
+  .degree-head { grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1fr) 32px; gap: 6px; }
+  .degree-year { padding: 10px 8px; }
+}

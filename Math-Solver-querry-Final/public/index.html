@@ -173,6 +173,13 @@
               <span class="dropdown-item-desc">Semester GPA and CGPA from your grades</span>
             </div>
           </a>
+          <a href="/degree-classification-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="degree">
+            <div class="dropdown-icon-box bg-amber"><i class="fa-solid fa-award"></i></div>
+            <div class="dropdown-item-info">
+              <span class="dropdown-item-title">UK Degree Calculator</span>
+              <span class="dropdown-item-desc">First, 2:1 or 2:2 from your module marks</span>
+            </div>
+          </a>
           <a href="/proportion-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="proportion">
             <div class="dropdown-icon-box bg-emerald"><i class="fa-solid fa-divide"></i></div>
             <div class="dropdown-item-info">
@@ -389,7 +396,8 @@
                 </div>
               </div>
             </div>
-            <div class="gpa-head" aria-hidden="true"><span>Course (optional)</span><span>Credits</span><span>Grade</span><span></span></div>
+            <label class="gpa-weight-toggle"><input type="checkbox" id="gpaWeighted"> <span><strong>Weighted GPA</strong> (US high school: Honors +0.5, AP/IB +1.0)</span></label>
+            <div class="gpa-head" aria-hidden="true"><span>Course (optional)</span><span>Credits</span><span>Grade</span><span class="gpa-type-h">Type</span><span></span></div>
             <div id="gpaRows" class="gpa-rows"></div>
             <button type="button" class="gpa-add" id="btnGpaAdd"><i class="fa-solid fa-plus"></i> Add course</button>
             <details class="gpa-prev">
@@ -405,6 +413,45 @@
                 </div>
               </div>
             </details>
+          </div>
+
+          <div id="degreeInputs" class="input-view hidden">
+            <div class="acdc-field">
+              <label class="input-label" for="degreeWeights"><i class="fa-solid fa-award"></i> How your university weights the years</label>
+              <select id="degreeWeights" class="prop-select">
+                <option value="1:2">Year 2: 1/3, final year: 2/3 (1 : 2)</option>
+                <option value="40:60">Year 2: 40%, final year: 60%</option>
+                <option value="30:70">Year 2: 30%, final year: 70%</option>
+                <option value="25:75">Year 2: 25%, final year: 75%</option>
+                <option value="20:80">Year 2: 20%, final year: 80%</option>
+                <option value="50:50">Year 2: 50%, final year: 50%</option>
+                <option value="0:100">Final year only</option>
+                <option value="custom">Custom weights…</option>
+              </select>
+            </div>
+            <div class="percent-pair degree-custom" id="degreeCustom" hidden>
+              <div class="acdc-field">
+                <label class="input-label" for="degreeW2">Year 2 weight</label>
+                <input type="text" id="degreeW2" class="prop-input" value="1" inputmode="decimal">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="degreeW3">Final year weight</label>
+                <input type="text" id="degreeW3" class="prop-input" value="2" inputmode="decimal">
+              </div>
+            </div>
+            <div class="degree-year" data-year="2" id="degreeYear2">
+              <div class="degree-year-title"><strong>Year 2</strong> <span>modules</span></div>
+              <div class="degree-head" aria-hidden="true"><span>Module (optional)</span><span>Credits</span><span>Mark %</span><span></span></div>
+              <div class="degree-rows"></div>
+              <button type="button" class="gpa-add" data-degree-add="2"><i class="fa-solid fa-plus"></i> Add Year 2 module</button>
+            </div>
+            <div class="degree-year" data-year="3">
+              <div class="degree-year-title"><strong>Final year</strong> <span>modules (Year 3)</span></div>
+              <div class="degree-head" aria-hidden="true"><span>Module (optional)</span><span>Credits</span><span>Mark %</span><span></span></div>
+              <div class="degree-rows"></div>
+              <button type="button" class="gpa-add" data-degree-add="3"><i class="fa-solid fa-plus"></i> Add final year module</button>
+            </div>
+            <p class="note-text mx-note">Leave the mark empty for modules you have not finished; they are not counted.</p>
           </div>
 
           <div id="matrixInputs" class="input-view hidden">
@@ -694,6 +741,22 @@
             </p>
             <p class="desc-paragraph">
               To find your <strong>CGPA</strong>, add the quality points from earlier semesters (previous CGPA × credits completed) and divide by all the credits together. Universities use different scales, so you can pick letter grades on a 4.0 or 4.33 scale, or type the grade points from your own transcript.
+            </p>
+          </div>
+
+          <div class="calc-desc-card" id="descDegree">
+            <div class="desc-card-header">
+              <i class="fa-solid fa-award desc-icon text-amber"></i>
+              <div>
+                <h3 class="desc-card-title">About the UK Degree Classification Calculator</h3>
+                <span class="desc-card-subtitle">Credit-weighted module averages, year weightings and the First, 2:1, 2:2 and Third boundaries</span>
+              </div>
+            </div>
+            <p class="desc-paragraph">
+              UK universities do not usually give a GPA. Your honours degree is classified from a <strong>weighted average</strong> of your module marks: each year's average is \(\frac{\sum (\text{credits} \times \text{mark})}{\sum \text{credits}}\), and the years are then combined, often with the final year counting twice as much as Year 2.
+            </p>
+            <p class="desc-paragraph">
+              The usual boundaries are <strong>70%</strong> for a First, <strong>60%</strong> for a 2:1, <strong>50%</strong> for a 2:2 and <strong>40%</strong> for a Third. Universities set their own weights and borderline rules, so choose the weighting from your course handbook.
             </p>
           </div>
         </div>
@@ -1048,6 +1111,7 @@
             <li><a href="/gcf-calculator" class="nav-link-action" data-target="solver" data-calc="gcf">GCF / HCF Calculator</a></li>
             <li><a href="/percentage-calculator" class="nav-link-action" data-target="solver" data-calc="percentage">Percentage Calculator</a></li>
             <li><a href="/gpa-calculator" class="nav-link-action" data-target="solver" data-calc="gpa">GPA Calculator</a></li>
+            <li><a href="/degree-classification-calculator" class="nav-link-action" data-target="solver" data-calc="degree" title="UK Degree Classification Calculator">UK Degree Calculator</a></li>
             <li><a href="/proportion-calculator" class="nav-link-action" data-target="solver" data-calc="proportion">Proportion Calculator</a></li>
             <li><a href="/age-calculator" class="nav-link-action" data-target="solver" data-calc="age">Age Calculator</a></li>
             <li><a href="/ac-to-dc-calculator" class="nav-link-action" data-target="solver" data-calc="acdc">AC to DC Calculator</a></li>
@@ -1140,6 +1204,9 @@
       </a>
       <a href="/gpa-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="gpa">
         <i class="fa-solid fa-graduation-cap"></i> <span>GPA Calculator</span>
+      </a>
+      <a href="/degree-classification-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="degree">
+        <i class="fa-solid fa-award"></i> <span>UK Degree Calculator</span>
       </a>
       <a href="/proportion-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="proportion">
         <i class="fa-solid fa-divide"></i> <span>Proportion Calculator</span>

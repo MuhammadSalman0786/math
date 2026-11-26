@@ -169,17 +169,38 @@ const CALC_CONTENT = {
     how: [
       'Choose your <strong>grading scale</strong> (4.0, where A+ and A are both 4.0, or 4.33, where A+ is 4.33) or switch to <strong>Grade points</strong> to type the points from your transcript.',
       'For each course, enter the <strong>credit hours</strong> and the <strong>grade</strong>. Use <strong>Add course</strong> for more rows; the course name is optional.',
+      'US high school? Tick <strong>Weighted GPA</strong> and set each class to Regular, Honors (+0.5) or AP/IB (+1.0) to get both your unweighted and weighted GPA.',
       'To get your <strong>CGPA</strong>, open "Add previous semesters" and enter your previous CGPA and the credits you have completed.',
       'Press <strong>Calculate</strong> to see the quality points of every course, the totals and the final GPA.'
     ],
     example: { q: 'Calculus 3 credits A, Physics 4 credits B+, English 2 credits A−', a: '(3×4 + 4×3.3 + 2×3.7) ÷ 9 = 32.6 ÷ 9 ≈ 3.62' },
-    related: [['/percentage-calculator', 'Percentage Calculator'], ['/', 'Math Solver'], ['/blog', 'Maths guides on our blog']],
+    related: [['/degree-classification-calculator', 'UK Degree Classification Calculator'], ['/percentage-calculator', 'Percentage Calculator'], ['/', 'Math Solver']],
     faqs: [
       { q: 'How is GPA calculated?', a: 'Multiply the grade points of each course by its credit hours to get quality points, add up the quality points, and divide by the total credit hours. For example, an A (4.0) in a 3-credit course and a B (3.0) in a 3-credit course give (12 + 9) ÷ 6 = 3.5.' },
       { q: 'What is the difference between GPA and CGPA?', a: 'GPA usually means the average for one semester or term. CGPA (cumulative GPA) is the average over all semesters so far, weighted by the credits of every course.' },
       { q: 'How do I calculate my CGPA after a new semester?', a: 'Multiply your previous CGPA by the credits you had completed, add the quality points of the new semester, and divide by all the credits together. The calculator does this when you fill in the previous CGPA and credits.' },
       { q: 'My university uses a different scale. Can I still use it?', a: 'Yes. Switch to "Grade points" and type the grade points printed on your transcript for each course (from 0 up to 4 or 4.33); the calculation is the same weighted average.' },
+      { q: 'What is a weighted GPA?', a: 'Many US high schools add extra points for harder classes: usually +0.5 for Honors and +1.0 for AP or IB, so an A in an AP class counts as 5.0 instead of 4.0. Tick "Weighted GPA" to see both GPAs. Schools set their own rules, so check yours; an F gets no extra points.' },
+      { q: 'Is there a GPA in the UK?', a: 'UK universities usually classify degrees (First, 2:1, 2:2, Third) from percentage marks instead of a GPA. Use our UK Degree Classification Calculator for that.' },
       { q: 'What grade points does each letter get?', a: 'On the 4.0 scale: A+ and A = 4.0, A− = 3.7, B+ = 3.3, B = 3.0, B− = 2.7, C+ = 2.3, C = 2.0, C− = 1.7, D+ = 1.3, D = 1.0, D− = 0.7 and F = 0. On the 4.33 scale A+ is 4.33 and the minus and plus grades use thirds (3.67, 3.33 and so on).' }
+    ]
+  },
+  degree: {
+    descCard: 'descDegree',
+    howTitle: 'How to use the UK degree classification calculator',
+    how: [
+      'Choose how your university <strong>weights the years</strong>, for example Year 2 one third and the final year two thirds (1 : 2), 40/60, or final year only. Pick "Custom weights" for any other split.',
+      'Enter each module\'s <strong>credits</strong> (often 20 or 40) and your <strong>mark in %</strong> for Year 2 and the final year. Module names are optional; modules without a mark are not counted.',
+      'Press <strong>Calculate</strong> to see each year\'s credit-weighted average, the combined mark and your classification, with a note if you are close to a boundary.'
+    ],
+    example: { q: 'Year 2 average 62.5%, final year 68.33%, weighted 1 : 2', a: '(1 × 62.5 + 2 × 68.33) ÷ 3 = 66.39% → 2:1 (Upper Second)' },
+    related: [['/gpa-calculator', 'GPA Calculator (US)'], ['/percentage-calculator', 'Percentage Calculator'], ['/blog', 'Maths guides on our blog']],
+    faqs: [
+      { q: 'What marks do I need for a First, 2:1 or 2:2?', a: 'At most UK universities a weighted average of 70% or more is a First, 60–69% is an Upper Second (2:1), 50–59% is a Lower Second (2:2) and 40–49% is a Third. Below 40% is usually a fail.' },
+      { q: 'How is my degree classification worked out?', a: 'Each year\'s mark is the average of your module marks weighted by credits, so a 40-credit module counts twice as much as a 20-credit one. The years are then combined with your university\'s weights, often Year 2 one third and the final year two thirds. First-year marks usually do not count.' },
+      { q: 'Does first year count towards my degree?', a: 'At most UK universities the first year only needs to be passed and does not count towards the classification. Some courses are different, so check your handbook.' },
+      { q: 'What happens if I am on a borderline?', a: 'Many universities round up marks just below a boundary (for example 69.5%) or look at extra rules, such as having most of your final-year credits in the higher class. The calculator flags results within 2 marks of the next class.' },
+      { q: 'Does this work for integrated masters or Scottish degrees?', a: 'You can use custom weights for any two stages, for example the third and fourth years of an integrated master\'s or a Scottish honours degree. Enter the modules of the earlier stage under Year 2 and the later stage under the final year.' }
     ]
   },
   acdc: {

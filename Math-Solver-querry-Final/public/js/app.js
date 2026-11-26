@@ -145,6 +145,7 @@ function setupCalculatorUI() {
   setupLongPressPastePopup();
   setupMatrixInputs();
   setupGpaInputs();
+  setupDegreeInputs();
   setupSymbols();
 
   // Calculate button
@@ -167,7 +168,7 @@ function setupCalculatorUI() {
   });
 
   // Enter in the GPA and matrix boxes calculates too (their rows are added on the fly)
-  ['gpaInputs', 'matrixInputs'].forEach(id => document.getElementById(id)?.addEventListener('keydown', (e) => {
+  ['gpaInputs', 'matrixInputs', 'degreeInputs'].forEach(id => document.getElementById(id)?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); handleCalculate(); }
   }));
 
@@ -912,9 +913,10 @@ const CALC_MODES = {
   age: { panel: 'ageInputs', h1: 'Age Calculator', sub: 'Calculate exact age, months, days, total hours and leap year milestones.', pill: '<i class="fa-solid fa-calendar-days"></i> Age Calculator' },
   matrix: { panel: 'matrixInputs', h1: 'Matrix Calculator', sub: 'Determinant, inverse, transpose, rank, RREF, eigenvalues and matrix arithmetic, with every step and exact fractions.', pill: '<i class="fa-solid fa-table-cells"></i> Matrix Calculator' },
   gpa: { panel: 'gpaInputs', h1: 'GPA Calculator', sub: 'Work out your semester GPA and cumulative CGPA from credit hours and grades, step by step.', pill: '<i class="fa-solid fa-graduation-cap"></i> GPA Calculator' },
+  degree: { panel: 'degreeInputs', h1: 'UK Degree Classification Calculator', sub: 'Work out your weighted average from your module marks and credits, and whether it is a First, 2:1, 2:2 or Third.', pill: '<i class="fa-solid fa-award"></i> Degree Calculator (UK)' },
   acdc: { panel: 'acdcInputs', h1: 'AC to DC Voltage Calculator', sub: 'Calculate rectified DC output voltage from AC peak or RMS waveforms with diode formulas.', pill: '<i class="fa-solid fa-bolt"></i> AC to DC Calculator' }
 };
-const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs'];
+const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs'];
 const EXPRESSION_MODES = ['expression', 'induction'];
 
 function switchCalculatorMode(mode) {
@@ -1353,9 +1355,16 @@ const KEYBOARDS = {
     { title: 'Operation', keys: [kbA('det', 'mxop:det'), kbA('A⁻¹', 'mxop:inverse'), kbA('Aᵀ', 'mxop:transpose'), kbA('rank', 'mxop:rank'), kbA('RREF', 'mxop:rref'), kbA('trace', 'mxop:trace'), kbA('eigen', 'mxop:eigen', { h: 'Eigenvalues and eigenvectors' }), kbA('Aⁿ', 'mxop:power'), kbA('k·A', 'mxop:scalar'), kbA('A+B', 'mxop:add'), kbA('A−B', 'mxop:sub'), kbA('A×B', 'mxop:mul')] },
     { title: 'Matrix', keys: [kbA('2×2', 'mxsize:2', { h: 'Make A 2 × 2' }), kbA('3×3', 'mxsize:3', { h: 'Make A 3 × 3' }), kbA('4×4', 'mxsize:4', { h: 'Make A 4 × 4' }), kbA('Identity', 'mxfill:identity', { w: 1 }), kbA('Clear matrix', 'mxfill:zero', { w: 1 }), kbA('Swap A ↔ B', 'mxswap', { w: 1 })] }
   ] },
+  degree: { title: 'Degree Keys', btn: 'Keys', sections: [
+    { title: 'Mark %', keys: DIGIT_KEYS.concat([kbT('.'), kbA('⌫', 'back', { h: 'Delete' }), kbA('◂', 'prev', { h: 'Previous box' }), kbA('▸', 'next', { h: 'Next box' })]) },
+    { title: 'Credits', keys: ['10', '15', '20', '30', '40', '60'].map(c => kbA(c + ' cr', 'degcr:' + c, { h: c + ' credits for the highlighted module' })) },
+    { title: 'Modules', keys: [kbA('+ Year 2 module', 'degadd:2', { w: 1 }), kbA('+ Final year module', 'degadd:3', { w: 1 }), kbA('Remove module', 'degdel', { w: 1 }), kbA('Clear all', 'degclear', { w: 1 })] },
+    { title: 'Year weights', keys: [kbA('1 : 2', 'degw:1:2', { w: 1 }), kbA('40 / 60', 'degw:40:60', { w: 1 }), kbA('30 / 70', 'degw:30:70', { w: 1 }), kbA('50 / 50', 'degw:50:50', { w: 1 }), kbA('Final only', 'degw:0:100', { w: 1 })] }
+  ] },
   gpa: { title: 'GPA Keys', btn: 'GPA keys', sections: [
     { title: 'Grade', keys: ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F'].map(g => kbA(g.replace('-', '−'), 'grade:' + g, { h: 'Set this grade for the highlighted course' })) },
-    { title: 'Credit hours', keys: ['1', '2', '3', '4', '5'].map(c => kbA(c + ' cr', 'credits:' + c, { h: c + ' credit hours for the highlighted course' })) },
+    { title: 'Credit hours', keys: ['0.5', '1', '2', '3', '4', '5'].map(c => kbA(c + ' cr', 'credits:' + c, { h: c + ' credit hours for the highlighted course' })) },
+    { title: 'Class type (weighted GPA)', keys: [kbA('Regular', 'gtype:regular', { w: 1 }), kbA('Honors +0.5', 'gtype:honors', { w: 1 }), kbA('AP/IB +1', 'gtype:ap', { w: 1 })] },
     { title: 'Courses', keys: [kbA('+ Add course', 'gpa:add', { w: 1 }), kbA('Remove course', 'gpa:remove', { w: 1 }), kbA('Clear all', 'gpa:clear', { w: 1 }), kbA('◂', 'prev', { h: 'Previous box' }), kbA('▸', 'next', { h: 'Next box' })] },
     { title: 'Numbers (grade points)', keys: DIGIT_KEYS.concat([kbT('.'), kbA('⌫', 'back', { h: 'Delete' })]) }
   ] }
@@ -1365,7 +1374,7 @@ const KEYBOARDS = {
 const KB_FIELDS = {
   quadratic: '#quadA, #quadB, #quadC', lcm: '#numbersInput', gcf: '#numbersInput', percentage: '#percentX, #percentY',
   proportion: '#propA, #propB, #propC, #propD', acdc: '#acdcVoltage', age: '#dobInput',
-  matrix: '#matrixInputs .mx-cell, #matrixK, #matrixN', gpa: '#gpaRows input:not([hidden]), #gpaPrev, #gpaPrevCredits'
+  matrix: '#matrixInputs .mx-cell, #matrixK, #matrixN', degree: '#degreeInputs .degree-row input, #degreeW2, #degreeW3', gpa: '#gpaRows input:not([hidden]), #gpaPrev, #gpaPrevCredits'
 };
 let kbTarget = null;
 const isCoarse = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -1383,7 +1392,9 @@ function setKbTarget(el) {
 function currentKbTarget() {
   const fields = kbFields();
   if (kbTarget && fields.includes(kbTarget)) return kbTarget;
-  const def = currentMode === 'proportion' ? document.getElementById('propD') : fields[0];
+  // start in the box people fill most: the unknown (proportion), the mark (degree), the credits (GPA)
+  const prefer = { proportion: '#propD', degree: '.deg-mark', gpa: '.gpa-credits' }[currentMode];
+  const def = (prefer && fields.find(f => f.matches(prefer))) || fields[0];
   setKbTarget(def || null);
   return kbTarget;
 }
@@ -1596,7 +1607,8 @@ function runKeyAction(a) {
     const pad = (x) => String(x).padStart(2, '0');
     box.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   } else if (cmd.startsWith('mx') || cmd === 'mxswap') matrixKeyAction(cmd, p1);
-  else if (cmd === 'grade' || cmd === 'credits' || cmd === 'gpa') gpaKeyAction(cmd, p1);
+  else if (cmd === 'grade' || cmd === 'credits' || cmd === 'gpa' || cmd === 'gtype') gpaKeyAction(cmd, p1);
+  else if (cmd.startsWith('deg')) degreeKeyAction(cmd, p1, p2);
 }
 
 /* ===================================================
@@ -1713,8 +1725,9 @@ function gpaAddRow(values = {}) {
     <input type="text" class="prop-input gpa-credits" inputmode="decimal" autocomplete="off" placeholder="3">
     <select class="prop-select gpa-grade"><option value="">Grade</option>${GPA_LETTERS.map(g => `<option value="${g}">${g.replace('-', '−')}</option>`).join('')}</select>
     <input type="text" class="prop-input gpa-points" inputmode="decimal" autocomplete="off" placeholder="0–4">
+    <select class="prop-select gpa-type" aria-label="Class type"><option value="regular">Regular</option><option value="honors">Honors</option><option value="ap">AP/IB</option></select>
     <button type="button" class="gpa-del" aria-label="Remove this course" title="Remove this course"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`;
-  const [name, credits, grade, points] = row.querySelectorAll('input, select');
+  const [name, credits, grade, points, type] = row.querySelectorAll('input, select');
   name.placeholder = 'Course ' + n;
   name.setAttribute('aria-label', 'Course name (optional)');
   credits.setAttribute('aria-label', 'Credit hours');
@@ -1724,6 +1737,7 @@ function gpaAddRow(values = {}) {
   if (values.credits) credits.value = values.credits;
   if (values.grade) grade.value = values.grade;
   if (values.points) points.value = values.points;
+  if (values.type) type.value = values.type;
   rows.appendChild(row);
   gpaRenumber();
   return row;
@@ -1767,6 +1781,12 @@ function gpaKeyAction(cmd, p) {
     // next course: the following row (a new one at the end)
     const next = row.nextElementSibling || gpaAddRow();
     gpaFocusRow(next || row, 'credits');
+  } else if (cmd === 'gtype') {
+    if (!row) row = gpaAddRow();
+    const box = document.getElementById('gpaWeighted');
+    if (box && !box.checked) { box.checked = true; document.getElementById('gpaInputs').classList.add('weighted'); }
+    row.querySelector('.gpa-type').value = p;
+    gpaFocusRow(row, 'credits');
   } else if (cmd === 'credits') {
     if (!row) row = gpaAddRow();
     row.querySelector('.gpa-credits').value = p;
@@ -1807,6 +1827,7 @@ function setupGpaInputs() {
     markGpaRow();
   });
   panel.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => gpaSetMode(b.dataset.gpaMode)));
+  document.getElementById('gpaWeighted')?.addEventListener('change', (e) => panel.classList.toggle('weighted', e.target.checked));
   document.getElementById('gpaScale')?.addEventListener('change', () => gpaSetMode(gpaMode()));
   gpaSetMode('letter');
 }
@@ -1815,7 +1836,9 @@ function gpaPayload() {
   return {
     scale: document.getElementById('gpaScale')?.value || '4',
     mode,
+    weighted: !!document.getElementById('gpaWeighted')?.checked,
     courses: Array.from(document.querySelectorAll('#gpaRows .gpa-row')).map(r => ({
+      type: r.querySelector('.gpa-type').value,
       name: r.querySelector('.gpa-name').value.trim(),
       credits: r.querySelector('.gpa-credits').value.trim(),
       grade: mode === 'points' ? r.querySelector('.gpa-points').value.trim() : r.querySelector('.gpa-grade').value
@@ -1823,6 +1846,103 @@ function gpaPayload() {
     prevGpa: document.getElementById('gpaPrev')?.value.trim() || '',
     prevCredits: document.getElementById('gpaPrevCredits')?.value.trim() || ''
   };
+}
+
+/* ===================================================
+   UK DEGREE CLASSIFICATION inputs
+   =================================================== */
+function degreeRows(year) { return document.querySelector(`#degreeInputs .degree-year[data-year="${year}"] .degree-rows`); }
+function degreeAddRow(year, v = {}) {
+  const box = degreeRows(year);
+  if (!box || box.children.length >= 16) return null;
+  const row = document.createElement('div');
+  row.className = 'degree-row gpa-row';
+  row.innerHTML = `<input type="text" class="prop-input gpa-name deg-name" maxlength="40" autocomplete="off" aria-label="Module name (optional)">
+    <input type="text" class="prop-input deg-credits" inputmode="decimal" autocomplete="off" aria-label="Credits" placeholder="20">
+    <input type="text" class="prop-input deg-mark" inputmode="decimal" autocomplete="off" aria-label="Mark in per cent" placeholder="%">
+    <button type="button" class="gpa-del" aria-label="Remove this module" title="Remove this module"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`;
+  row.querySelector('.deg-credits').value = v.credits || '20';
+  if (v.mark) row.querySelector('.deg-mark').value = v.mark;
+  if (v.name) row.querySelector('.deg-name').value = v.name;
+  box.appendChild(row);
+  degreeRenumber();
+  if (isCoarse() && !document.getElementById('symbolsDrawer')?.classList.contains('hidden')) row.querySelectorAll('input').forEach(el => { el.setAttribute('data-im', el.getAttribute('inputmode') || ''); el.setAttribute('inputmode', 'none'); });
+  return row;
+}
+function degreeRenumber() {
+  document.querySelectorAll('#degreeInputs .degree-rows').forEach(box => box.querySelectorAll('.deg-name').forEach((n, i) => { n.placeholder = 'Module ' + (i + 1); }));
+}
+function degreeApplyWeights(value) {
+  const sel = document.getElementById('degreeWeights');
+  const custom = document.getElementById('degreeCustom');
+  const v = value || sel.value;
+  if (custom) custom.hidden = v !== 'custom';
+  if (v !== 'custom') {
+    const [a, b] = v.split(':');
+    document.getElementById('degreeW2').value = a;
+    document.getElementById('degreeW3').value = b;
+  }
+  // final year only: Year 2 is not needed
+  const y2 = document.getElementById('degreeYear2');
+  if (y2) y2.classList.toggle('degree-off', v === '0:100');
+}
+function setupDegreeInputs() {
+  const panel = document.getElementById('degreeInputs');
+  if (!panel) return;
+  [['20', '62'], ['20', '58'], ['40', '65'], ['40', '']].forEach(([c, m]) => degreeAddRow(2, { credits: c, mark: m }));
+  [['40', '72'], ['20', '68'], ['20', '66'], ['40', '']].forEach(([c, m]) => degreeAddRow(3, { credits: c, mark: m }));
+  panel.addEventListener('click', (e) => {
+    const add = e.target.closest('[data-degree-add]');
+    if (add) { const r = degreeAddRow(add.dataset.degreeAdd); if (r) r.querySelector('.deg-mark').focus(); return; }
+    const del = e.target.closest('.gpa-del');
+    if (del) degreeRemoveRow(del.closest('.degree-row'));
+  });
+  document.getElementById('degreeWeights')?.addEventListener('change', () => degreeApplyWeights());
+  degreeApplyWeights();
+}
+function degreeRemoveRow(row) {
+  if (!row) return null;
+  const box = row.parentElement;
+  const next = row.nextElementSibling || row.previousElementSibling;
+  if (box.children.length > 1) row.remove(); else row.querySelectorAll('input').forEach(i => { i.value = i.classList.contains('deg-credits') ? '20' : ''; });
+  degreeRenumber();
+  return box.contains(row) ? row : next;
+}
+function degreeFocus(el) {
+  if (!el) return;
+  setKbTarget(el);
+  el.classList.add('kb-active');
+  if (!isCoarse()) el.focus();
+}
+function degreeKeyAction(cmd, p, p2) {
+  const t = currentKbTarget();
+  const row = t && t.closest ? t.closest('.degree-row') : null;
+  if (cmd === 'degcr') {
+    const r = row || document.querySelector('#degreeInputs .degree-row');
+    if (r) { r.querySelector('.deg-credits').value = p; degreeFocus(r.querySelector('.deg-mark')); }
+  } else if (cmd === 'degadd') {
+    const r = degreeAddRow(p);
+    if (r) degreeFocus(r.querySelector('.deg-mark'));
+  } else if (cmd === 'degdel') {
+    const r = degreeRemoveRow(row);
+    if (r) degreeFocus(r.querySelector('.deg-mark'));
+  } else if (cmd === 'degclear') {
+    [2, 3].forEach(y => { degreeRows(y).textContent = ''; for (let i = 0; i < 4; i++) degreeAddRow(y); });
+    kbTarget = null;
+    degreeFocus(currentKbTarget());
+  } else if (cmd === 'degw') {
+    const sel = document.getElementById('degreeWeights');
+    const v = `${p}:${p2}`;
+    if (sel) { sel.value = Array.from(sel.options).some(o => o.value === v) ? v : 'custom'; }
+    degreeApplyWeights(v);
+  }
+}
+function degreePayload() {
+  const read = (y) => Array.from(degreeRows(y).querySelectorAll('.degree-row')).map(r => ({
+    name: r.querySelector('.deg-name').value.trim(), credits: r.querySelector('.deg-credits').value.trim(), mark: r.querySelector('.deg-mark').value.trim()
+  }));
+  const finalOnly = document.getElementById('degreeWeights')?.value === '0:100';
+  return { w2: document.getElementById('degreeW2').value, w3: document.getElementById('degreeW3').value, year2: finalOnly ? [] : read(2), year3: read(3) };
 }
 
 // Make the math box behave the way people type questions (MathLive):
@@ -2021,6 +2141,12 @@ async function handleCalculate() {
     const op = document.getElementById('matrixOp').value;
     payload = { op, a: mxRead('a'), k: document.getElementById('matrixK').value, n: document.getElementById('matrixN').value };
     if (MX_TWO_OPS.includes(op)) payload.b = mxRead('b');
+  } else if (currentMode === 'degree') {
+    payload = degreePayload();
+    if (!payload.year2.concat(payload.year3).some(m => m.mark)) {
+      showToast("Input Required", "Enter the mark (%) of at least one module.", "warning");
+      return;
+    }
   } else if (currentMode === 'gpa') {
     payload = gpaPayload();
     if (!payload.courses.some(c => c.credits || c.grade)) {

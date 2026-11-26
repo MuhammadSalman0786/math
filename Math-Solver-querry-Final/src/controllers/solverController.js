@@ -828,6 +828,11 @@ exports.solve = async (req, res) => {
       if (result.error) return res.status(200).json({ success: false, error: result.error });
       title = `GPA: ${result.gpa.toFixed(2)} (${result.count} course${result.count === 1 ? '' : 's'})`;
       query = title;
+    } else if (type === 'degree') {
+      result = require('../math/degree').solveDegree(payload);
+      if (result.error) return res.status(200).json({ success: false, error: result.error });
+      title = `Degree: ${result.overall}% (${result.cls.replace(/ \(.*\)/, '').replace('-Class Honours', '')})`;
+      query = title;
     } else if (type === 'matrix') {
       const M = require('../math/matrixcalc');
       result = M.solveMatrix(payload);

@@ -53,6 +53,12 @@
       priority: '0.9', changefreq: 'monthly'
     },
     {
+      path: '/degree-classification-calculator', section: 'home', calc: 'degree',
+      title: 'UK Degree Classification Calculator: 1st, 2:1 | All Math Solver',
+      description: 'Free UK degree calculator: enter your module marks and credits for Year 2 and the final year to see your weighted average and First, 2:1, 2:2 or Third.',
+      priority: '0.9', changefreq: 'monthly'
+    },
+    {
       path: '/proportion-calculator', section: 'home', calc: 'proportion',
       title: 'Proportion Calculator with Steps | All Math Solver',
       description: 'Free proportion calculator and proportion solver: solve A/B = C/D for the missing value using cross multiplication, explained step by step.',
@@ -126,7 +132,7 @@
     expression: '/', induction: '/mathematical-induction-solver', quadratic: '/quadratic-equation-calculator',
     lcm: '/lcm-calculator', gcf: '/gcf-calculator', percentage: '/percentage-calculator',
     proportion: '/proportion-calculator', age: '/age-calculator', acdc: '/ac-to-dc-calculator',
-    matrix: '/matrix-calculator', gpa: '/gpa-calculator'
+    matrix: '/matrix-calculator', gpa: '/gpa-calculator', degree: '/degree-classification-calculator'
   };
   const REDIRECTS = {
     '/index.html': '/', '/home': '/', '/math-solver': '/', '/solver': '/',
@@ -135,7 +141,8 @@
     '/hcf-calculator': '/gcf-calculator', '/gcd-calculator': '/gcf-calculator', '/lcm-and-gcf-calculator': '/lcm-calculator',
     '/percent-calculator': '/percentage-calculator', '/proportion-solver': '/proportion-calculator',
     '/matrix-calculator-with-steps': '/matrix-calculator', '/matrix-solver': '/matrix-calculator', '/determinant-calculator': '/matrix-calculator', '/inverse-matrix-calculator': '/matrix-calculator',
-    '/cgpa-calculator': '/gpa-calculator', '/gpa-calculator-with-steps': '/gpa-calculator',
+    '/cgpa-calculator': '/gpa-calculator', '/gpa-calculator-with-steps': '/gpa-calculator', '/weighted-gpa-calculator': '/gpa-calculator',
+    '/degree-calculator': '/degree-classification-calculator', '/uk-degree-calculator': '/degree-classification-calculator', '/degree-classification': '/degree-classification-calculator',
     '/sitemap': '/site-map', '/sitemap.html': '/site-map', '/cookies': '/cookie-policy', '/disclaimer-policy': '/disclaimer'
   };
 
