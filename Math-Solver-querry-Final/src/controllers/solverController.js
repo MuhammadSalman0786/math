@@ -410,8 +410,24 @@ const dropUnmatchedClose = (q) => { if (!/\)/.test(q)) return q; let d = 0, out 
 // Expression formats Google sends to math solvers (MathSolver structured data):
 //   derivatives (expr)' or d/var expr, integrals \int expr / \int_{a}^{b} expr,
 //   limits \lim expr / \lim_{x\rightarrow a} expr
+// typed nth roots "sqrt[4](16)" / "sqrt[3]{x+1}" -> \sqrt[4]{16} (they used to be read as sqrt × 4 × 16)
+function plainNthRoots(t) {
+  const re = /(^|[^\\a-zA-Z])sqrt\s*\[([^\[\]]{1,20})\]\s*([({])/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(t))) {
+    const open = m.index + m[0].length - 1, close = { '(': ')', '{': '}' }[t[open]];
+    let depth = 0, j = open;
+    for (; j < t.length; j++) { if (t[j] === t[open]) depth++; else if (t[j] === close && --depth === 0) break; }
+    if (j >= t.length) break;
+    out += t.slice(last, m.index) + m[1] + `\\sqrt[${m[2].trim()}]{${t.slice(open + 1, j)}}`;
+    last = j + 1;
+    re.lastIndex = last;
+  }
+  return out + t.slice(last);
+}
+
 function googleMathForms(q) {
-  let t = String(q || '').trim();
+  let t = plainNthRoots(String(q || '').trim());
   const varOf = (e) => {
     const plainE = e.replace(/\\[a-zA-Z]+/g, ' ');
     if (/(?<![a-zA-Z])x(?![a-zA-Z])/.test(plainE)) return 'x';
