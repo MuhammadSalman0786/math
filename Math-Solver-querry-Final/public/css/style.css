@@ -3314,3 +3314,11 @@ math-field.main-mathfield:not(:defined):empty::before { content: attr(placeholde
   .is-app .sh-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 0; color: var(--text-muted); }
   .is-app .sh-empty i { font-size: 28px; }
 }
+
+/* App only: "New Query" above the input instead of the calculator name pill (the app has no sidebar),
+   and no bottom "You're offline" banner (Android already shows its own connection alert) */
+.btn-new-query-inline { display: none; }
+.is-app .active-mode-header .active-mode-pill { display: none; }
+.is-app .btn-new-query-inline { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border: 1px solid var(--brand-green); border-radius: 999px; background: transparent; color: var(--brand-green); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.is-app .btn-new-query-inline:active { transform: scale(.96); background: rgba(122, 141, 211, .12); }
+.is-app .offline-banner { display: none !important; }

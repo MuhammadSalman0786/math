@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(loadHistory);
   safe(renderPageMath);
   document.getElementById('btnClearHistory')?.addEventListener('click', clearAllHistory);
-  document.getElementById('btnNewChat')?.addEventListener('click', (e) => {
+  const newQuery = (e) => {
     e.preventDefault();
     e.stopPropagation();
     closeMobileSidebar();
@@ -102,7 +102,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (anchor) anchor.classList.add('flash-new');
     setTimeout(() => anchor && anchor.classList.remove('flash-new'), 700);
-  });
+  };
+  document.getElementById('btnNewChat')?.addEventListener('click', newQuery);
+  // the installed app has no sidebar button: New Query sits above the input instead
+  document.getElementById('btnNewQueryInline')?.addEventListener('click', newQuery);
 
   // Everything below belongs to the calculator, which only exists on calculator pages
   if (document.getElementById('sectionHome')) safe(setupCalculatorUI);
