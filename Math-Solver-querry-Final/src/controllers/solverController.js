@@ -797,83 +797,92 @@ function solveExpressionCore(rawQueryIn) {
   }
 }
 
+// Works out one request from the website or the app: no database, no HTTP. The Android app runs
+// this same function offline (bundled by scripts/build-offline-engine.js).
+function solveRequest(type, payload) {
+  let result = null;
+  let title = "";
+  let query = "";
+
+  if (type === 'proportion') {
+    const { a, b, c, d } = payload;
+    result = solveProportion(a, b, c, d);
+    title = `Proportion: ${a}/${b} = ${c}/${d}`;
+    query = `${a}/${b} = ${c}/${d}`;
+  } else if (type === 'age') {
+    const { dob } = payload;
+    result = solveAge(dob);
+    title = `Age: ${dob}`;
+    query = String(dob || '');
+  } else if (type === 'acdc') {
+    const { voltage, conversionType, rectifierType } = payload;
+    result = solveAcDc(voltage, conversionType, rectifierType);
+    title = `AC/DC: ${voltage}V (${conversionType})`;
+    query = `${voltage}V`;
+  } else if (type === 'quadratic') {
+    const { a, b, c } = payload;
+    const s3 = [a, b, c].map(v => String(v == null ? '' : v).slice(0, 30));
+    result = TOOLS.solveQuadraticABC(...s3);
+    title = `Quadratic: a=${s3[0]}, b=${s3[1]}, c=${s3[2]}`;
+    query = `${s3[0]}, ${s3[1]}, ${s3[2]}`;
+  } else if (type === 'lcm' || type === 'gcf') {
+    const numbers = String(payload.numbers == null ? '' : payload.numbers).slice(0, 200);
+    result = TOOLS.solveLcmGcf(numbers, type);
+    title = `${type.toUpperCase()}: ${numbers}`.substring(0, 60);
+    query = numbers;
+  } else if (type === 'percentage') {
+    const mode = String(payload.mode || 'of');
+    const x = String(payload.x == null ? '' : payload.x).slice(0, 30), y = String(payload.y == null ? '' : payload.y).slice(0, 30);
+    result = TOOLS.solvePercentage(mode, x, y);
+    title = `Percentage (${mode}): ${x}, ${y}`;
+    query = `${mode}|${x}|${y}`;
+  } else if (type === 'gpa') {
+    result = require('../math/gpa').solveGpa(payload);
+    if (result.error) return { error: result.error };
+    title = `GPA: ${result.gpa.toFixed(2)} (${result.count} course${result.count === 1 ? '' : 's'})`;
+    query = title;
+  } else if (type === 'degree') {
+    result = require('../math/degree').solveDegree(payload);
+    if (result.error) return { error: result.error };
+    title = `Degree: ${result.overall}% (${result.cls.replace(/ \(.*\)/, '').replace('-Class Honours', '')})`;
+    query = title;
+  } else if (type === 'matrix') {
+    const M = require('../math/matrixcalc');
+    result = M.solveMatrix(payload);
+    if (result.error) return { error: result.error };
+    title = M.matrixTitle(payload);
+    query = title;
+  } else {
+    const rawQuery = typeof payload.query === 'string' ? payload.query.trim() : '';
+    if (!rawQuery) {
+      return { error: 'Please enter a mathematical expression.', status: 400 };
+    }
+    if (rawQuery.length > MAX_QUERY_LENGTH) {
+      return { error: `The question is too long. Please keep it under ${MAX_QUERY_LENGTH} characters (yours has ${rawQuery.length}).`, status: 400 };
+    }
+    result = solveExpression(rawQuery);
+    title = rawQuery.substring(0, 35);
+    query = rawQuery;
+  }
+  if (!result) {
+    result = {
+      answer: "\\text{Unable to solve}",
+      steps: [{ label: "Error:", katex: "\\text{Expression could not be resolved.}" }]
+    };
+  }
+  return { result, title, query };
+}
+exports.solveRequest = solveRequest;
+
 exports.solve = async (req, res) => {
   try {
     const { type, payload } = req.body || {};
     if (!payload || typeof payload !== 'object') {
       return res.status(400).json({ success: false, error: 'Missing input.' });
     }
-    let result = null;
-    let title = "";
-    let query = "";
-
-    if (type === 'proportion') {
-      const { a, b, c, d } = payload;
-      result = solveProportion(a, b, c, d);
-      title = `Proportion: ${a}/${b} = ${c}/${d}`;
-      query = `${a}/${b} = ${c}/${d}`;
-    } else if (type === 'age') {
-      const { dob } = payload;
-      result = solveAge(dob);
-      title = `Age: ${dob}`;
-      query = String(dob || '');
-    } else if (type === 'acdc') {
-      const { voltage, conversionType, rectifierType } = payload;
-      result = solveAcDc(voltage, conversionType, rectifierType);
-      title = `AC/DC: ${voltage}V (${conversionType})`;
-      query = `${voltage}V`;
-    } else if (type === 'quadratic') {
-      const { a, b, c } = payload;
-      const s3 = [a, b, c].map(v => String(v == null ? '' : v).slice(0, 30));
-      result = TOOLS.solveQuadraticABC(...s3);
-      title = `Quadratic: a=${s3[0]}, b=${s3[1]}, c=${s3[2]}`;
-      query = `${s3[0]}, ${s3[1]}, ${s3[2]}`;
-    } else if (type === 'lcm' || type === 'gcf') {
-      const numbers = String(payload.numbers == null ? '' : payload.numbers).slice(0, 200);
-      result = TOOLS.solveLcmGcf(numbers, type);
-      title = `${type.toUpperCase()}: ${numbers}`.substring(0, 60);
-      query = numbers;
-    } else if (type === 'percentage') {
-      const mode = String(payload.mode || 'of');
-      const x = String(payload.x == null ? '' : payload.x).slice(0, 30), y = String(payload.y == null ? '' : payload.y).slice(0, 30);
-      result = TOOLS.solvePercentage(mode, x, y);
-      title = `Percentage (${mode}): ${x}, ${y}`;
-      query = `${mode}|${x}|${y}`;
-    } else if (type === 'gpa') {
-      result = require('../math/gpa').solveGpa(payload);
-      if (result.error) return res.status(200).json({ success: false, error: result.error });
-      title = `GPA: ${result.gpa.toFixed(2)} (${result.count} course${result.count === 1 ? '' : 's'})`;
-      query = title;
-    } else if (type === 'degree') {
-      result = require('../math/degree').solveDegree(payload);
-      if (result.error) return res.status(200).json({ success: false, error: result.error });
-      title = `Degree: ${result.overall}% (${result.cls.replace(/ \(.*\)/, '').replace('-Class Honours', '')})`;
-      query = title;
-    } else if (type === 'matrix') {
-      const M = require('../math/matrixcalc');
-      result = M.solveMatrix(payload);
-      if (result.error) return res.status(200).json({ success: false, error: result.error });
-      title = M.matrixTitle(payload);
-      query = title;
-    } else {
-      const rawQuery = typeof payload.query === 'string' ? payload.query.trim() : '';
-      if (!rawQuery) {
-        return res.status(400).json({ success: false, error: 'Please enter a mathematical expression.' });
-      }
-      if (rawQuery.length > MAX_QUERY_LENGTH) {
-        return res.status(400).json({ success: false, error: `The question is too long. Please keep it under ${MAX_QUERY_LENGTH} characters (yours has ${rawQuery.length}).` });
-      }
-      result = solveExpression(rawQuery);
-      title = rawQuery.substring(0, 35);
-      query = rawQuery;
-    }
-
-    if (!result) {
-      result = {
-        answer: "\\text{Unable to solve}",
-        steps: [{ label: "Error:", katex: "\\text{Expression could not be resolved.}" }]
-      };
-    }
+    const out = solveRequest(type, payload);
+    if (out.error) return res.status(out.status || 200).json({ success: false, error: out.error });
+    const { result, title, query } = out;
 
     // History is saved only for signed-in users (identified by their login token)
     let saved = null;

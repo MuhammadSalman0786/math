@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'offline/engine.dart';
 import 'store.dart';
 
 /// The maths engine runs on allmathsolver.com; the app sends each question to its API.
@@ -10,7 +11,9 @@ class SolveResult {
   final String answer;
   final List<Step> steps;
   final String title;
-  SolveResult(this.answer, this.steps, this.title);
+  /// solved on the phone because there was no internet
+  final bool offline;
+  SolveResult(this.answer, this.steps, this.title, {this.offline = false});
 
   Map<String, dynamic> toJson() => {'answer': answer, 'title': title, 'steps': steps.map((s) => s.toJson()).toList()};
   static SolveResult fromJson(Map<String, dynamic> j) => SolveResult(
@@ -30,7 +33,9 @@ class Step {
 
 class ApiException implements Exception {
   final String message;
-  ApiException(this.message);
+  /// true when the server could not be reached (no internet, timeout, server down)
+  final bool network;
+  ApiException(this.message, {this.network = false});
   @override
   String toString() => message;
 }
@@ -51,30 +56,42 @@ class Api {
     return h;
   }
 
-  static Future<Map<String, dynamic>> _send(Future<http.Response> req) async {
+  static Future<Map<String, dynamic>> _send(Future<http.Response> req, {Duration timeout = const Duration(seconds: 40)}) async {
     http.Response res;
     try {
-      res = await req.timeout(const Duration(seconds: 40));
+      res = await req.timeout(timeout);
     } on TimeoutException {
-      throw ApiException('The server took too long to answer. Please try again.');
+      throw ApiException('The server took too long to answer. Please try again.', network: true);
     } catch (_) {
-      throw ApiException('No internet connection. Solving needs the internet; the Simple calculator works offline.');
+      throw ApiException('No internet connection. Please connect and try again.', network: true);
     }
     Map<String, dynamic> data;
     try {
       data = Map<String, dynamic>.from(jsonDecode(utf8.decode(res.bodyBytes)) as Map);
     } catch (_) {
-      throw ApiException('The server sent an unexpected reply (${res.statusCode}). Please try again in a moment.');
+      throw ApiException('The server sent an unexpected reply (${res.statusCode}). Please try again in a moment.', network: res.statusCode >= 500 || res.statusCode == 0);
     }
     if (data['success'] != true) throw ApiException((data['error'] ?? 'Something went wrong. Please try again.').toString());
     return data;
   }
 
   /// type: expression, induction, quadratic, lcm, gcf, percentage, proportion, age, acdc, matrix, gpa, degree
+  /// Online first (newest engine, history synced, ads load); with no internet the same engine
+  /// runs on the phone instead.
   static Future<SolveResult> solve(String type, Map<String, dynamic> payload) async {
-    final data = await _send(http.post(Uri.parse('$kApiBase/api/solve'), headers: _headers(), body: jsonEncode({'type': type, 'payload': payload})));
+    Map<String, dynamic> data;
+    var offline = false;
+    try {
+      data = await _send(http.post(Uri.parse('$kApiBase/api/solve'), headers: _headers(), body: jsonEncode({'type': type, 'payload': payload})),
+          timeout: const Duration(seconds: 20));
+    } on ApiException catch (e) {
+      if (!e.network || !OfflineEngine.supported) rethrow;
+      data = await OfflineEngine.solve(type, payload);
+      if (data['success'] != true) throw ApiException((data['error'] ?? 'Could not solve this question offline.').toString());
+      offline = true;
+    }
     final steps = ((data['steps'] as List?) ?? []).map((s) => Step.fromJson(Map<String, dynamic>.from(s as Map))).toList();
-    return SolveResult((data['answer'] ?? '').toString(), steps, (data['title'] ?? '').toString());
+    return SolveResult((data['answer'] ?? '').toString(), steps, (data['title'] ?? '').toString(), offline: offline);
   }
 
   static Future<User> login(String email, String password) async {

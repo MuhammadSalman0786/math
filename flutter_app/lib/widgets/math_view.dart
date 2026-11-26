@@ -141,6 +141,15 @@ class ResultView extends StatelessWidget {
                 label: const Text('Copy'),
               ),
             ]),
+            if (result.offline)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(children: [
+                  Icon(Icons.cloud_off_outlined, size: 16, color: p.muted),
+                  const SizedBox(width: 6),
+                  Flexible(child: Text('Solved offline on your phone. Connect to the internet to save it to your account.', style: TextStyle(fontSize: 12.5, color: p.muted))),
+                ]),
+              ),
             const SizedBox(height: 8),
             for (final s in result.steps.where((s) => !RegExp(r'^Final Answer', caseSensitive: false).hasMatch(s.label))) ...[
               Padding(

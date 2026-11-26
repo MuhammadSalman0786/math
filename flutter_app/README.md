@@ -8,7 +8,7 @@ Native Android app for allmathsolver.com, built with Flutter. It has its own scr
 - **Recents** – solutions saved on the phone, plus the account history from the website when signed in
 - Login / sign up (same accounts as the website), light / dark theme, AdMob banner + occasional full-screen ad, Google consent form (EEA/UK)
 
-Solving uses the website's server (`https://allmathsolver.com/api/solve`), so the Solver and Calculators need internet. The Simple calculator works offline.
+**Online + offline (hybrid).** With internet, every question goes to the website's server (`https://allmathsolver.com/api/solve`): newest engine, history saved to the account, ads load. Without internet, the **same engine runs on the phone** (`assets/offline/ams-engine.js`, the website's solver bundled into one JavaScript file and run in a hidden Android WebView), so every question still gets the same answer and steps. Offline answers show "Solved offline on your phone" and are kept in Recents on the phone.
 
 Package name: `com.allmathsolver.app` (same as the earlier app, so it installs as an update). Version 2.0.0 (version code 3).
 
@@ -65,12 +65,25 @@ A ready, signed build is in `release/` in this folder (built on the server): `al
 - **Target audience**: 13+ is simplest. If you select children under 13, AdMob needs child-directed settings and Families policy rules.
 - Store listing: icon `../public/icons/play-store-icon-512.png`, feature graphic `../public/icons/play-feature-graphic-1024x500.png`, and at least 2 phone screenshots.
 
+## Updating the offline engine
+
+When the website's solver changes, rebuild the bundled engine so the app gets the fixes too (then publish a new app version):
+
+```
+cd Math-Solver-querry-Final
+npm install --no-save esbuild@0.24.2
+node scripts/build-offline-engine.js ../flutter_app/assets/offline/ams-engine.js
+```
+
+The file is about 1.6 MB. It was checked in Chrome (the engine inside Android WebView) and in QuickJS against the server on 1434 questions: every answer and step was identical.
+
 ## Code map
 
 | File | What it is |
 | --- | --- |
 | `lib/main.dart` | App shell: header, 4 tabs, banner ad |
-| `lib/api.dart` | Calls to allmathsolver.com (solve, login, history) |
+| `lib/api.dart` | Calls to allmathsolver.com (solve, login, history); falls back to the offline engine |
+| `lib/offline/engine_io.dart` | Offline engine: loads `assets/offline/engine.html` in a hidden WebView and calls `amsSolve()` |
 | `lib/store.dart` | Saved on the phone: theme, session, recents, Simple history |
 | `lib/ads.dart` | AdMob IDs, consent, banner, interstitial |
 | `lib/theme.dart` | Colours of the website (light and dark) |

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'ads.dart';
 import 'api.dart';
+import 'offline/engine.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'screens/account.dart';
@@ -16,6 +17,8 @@ Future<void> main() async {
   runApp(const AllMathSolverApp());
   Api.refreshMe();
   Ads.init();
+  // get the offline solver ready in the background, after the first screen is up
+  Future.delayed(const Duration(seconds: 4), OfflineEngine.warmUp);
 }
 
 class AllMathSolverApp extends StatelessWidget {
