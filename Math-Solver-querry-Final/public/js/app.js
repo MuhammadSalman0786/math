@@ -706,6 +706,9 @@ async function ensurePageContent(route) {
   const main = document.querySelector('main.main-content');
   if (route.calc) {
     if (!document.getElementById('sectionHome')) return false; // calculator not on this page
+    // each page holds only its own calculator's form: another calculator opens as a full page
+    const panel = CALC_MODES[route.calc] && CALC_MODES[route.calc].panel;
+    if (panel && !document.getElementById(panel)) return false;
     const doc = await fetchPageDoc(route.path);
     const fresh = doc.getElementById('calcDescriptions'), cur = document.getElementById('calcDescriptions');
     if (fresh && cur && cur.dataset.route !== route.path) {
@@ -907,7 +910,7 @@ function showSection(target) {
 
 // Heading, sub-heading, pill and input panel of every calculator page
 const CALC_MODES = {
-  expression: { panel: 'expressionInputs', h1: 'All Math Solver', sub: 'Solve math and maths problems instantly with a clear step-by-step breakdown.', pill: '<i class="fa-solid fa-calculator"></i> Math Solver' },
+  expression: { panel: 'expressionInputs', h1: 'Free Step-by-Step Math Solver', sub: 'Solve math and maths problems instantly with a clear step-by-step breakdown.', pill: '<i class="fa-solid fa-calculator"></i> Math Solver' },
   induction: { panel: 'expressionInputs', h1: 'Mathematical Induction Solver', sub: 'Prove sum formulas and divisibility statements by induction: base case, hypothesis and inductive step.', pill: '<i class="fa-solid fa-stairs"></i> Induction Solver', placeholder: 'e.g. 1+3+5+...+(2n-1)=n^2 or 4^n-1 is divisible by 3' },
   quadratic: { panel: 'quadraticInputs', h1: 'Quadratic Equation Calculator', sub: 'Solve ax² + bx + c = 0 with the quadratic formula, discriminant, factorising and the vertex.', pill: '<i class="fa-solid fa-superscript"></i> Quadratic Calculator' },
   lcm: { panel: 'numbersInputs', h1: 'LCM Calculator', sub: 'Find the least common multiple of two or more numbers using prime factorisation, step by step.', pill: '<i class="fa-solid fa-layer-group"></i> LCM Calculator' },
@@ -2307,6 +2310,8 @@ function renderResult(answer, steps, photo) {
     bigAnswer.textContent = answer;
   }
 
+  const intro = document.getElementById('solutionIntro');
+  if (intro) intro.textContent = "Let's solve it step by step:";
   const stepsBox = document.getElementById('katexStepsList');
   stepsBox.innerHTML = '';
 

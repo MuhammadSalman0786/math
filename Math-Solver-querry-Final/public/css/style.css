@@ -3325,3 +3325,12 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
 .is-app .btn-new-query-inline { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border: 1px solid var(--brand-green); border-radius: 999px; background: transparent; color: var(--brand-green); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .is-app .btn-new-query-inline:active { transform: scale(.96); background: rgba(122, 141, 211, .12); }
 .is-app .offline-banner { display: none !important; }
+
+/* SEO pass: FAQ questions are h3s, worked examples, grouped calculator menus */
+.faq-q { margin: 0; font-size: inherit; font-weight: inherit; color: inherit; }
+.worked-example + .worked-example { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border-color); }
+.worked-example-title { font-size: 16px; font-weight: 700; color: var(--text-main); margin: 0 0 8px; }
+.dropdown-group-label { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); padding: 8px 10px 2px; }
+.footer-subheading { margin-top: 22px; }
+.footer-col[aria-label="Calculators"] .footer-links { grid-template-rows: repeat(4, auto); }
+.footer-col[aria-label="Calculators"] .footer-links.footer-links-other { grid-template-rows: repeat(2, auto); }

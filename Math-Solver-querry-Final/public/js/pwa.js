@@ -88,6 +88,8 @@
   function updateOnline() {
     var banner = document.getElementById('offlineBanner');
     if (!banner) return;
+    // the text is added only when it is needed, so it is never part of the page Google reads
+    if (navigator.onLine === false && !banner.firstChild) banner.innerHTML = '<i class="fa-solid fa-wifi"></i> <span>You\'re offline. Saved pages and your recent history still work; solving needs internet.</span>';
     banner.classList.toggle('hidden', navigator.onLine !== false);
     document.documentElement.classList.toggle('is-offline', navigator.onLine === false);
   }

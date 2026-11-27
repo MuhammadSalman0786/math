@@ -52,6 +52,12 @@ const CALC_CONTENT = {
       'Press <strong>Calculate</strong> to see the discriminant, the factorised form (when it exists), the quadratic formula, exact and decimal roots, and the vertex.'
     ],
     example: { q: 'x² − 5x + 6 = 0 (a = 1, b = −5, c = 6)', a: 'Δ = 25 − 24 = 1, (x − 2)(x − 3) = 0, so x = 2 or x = 3' },
+    examples: [
+      { title: 'Two different real roots (Δ > 0)', q: 'Solve x² − 5x + 6 = 0', steps: ['a = 1, b = −5, c = 6.', 'Discriminant: Δ = b² − 4ac = 25 − 24 = 1. It is positive, so there are two different real roots.', 'Quadratic formula: x = (5 ± √1) / 2 = (5 ± 1) / 2.', 'Factorised form: (x − 2)(x − 3) = 0.'], a: 'x = 3 or x = 2' },
+      { title: 'One repeated root (Δ = 0)', q: 'Solve x² − 6x + 9 = 0', steps: ['a = 1, b = −6, c = 9.', 'Discriminant: Δ = 36 − 36 = 0, so the two roots are equal.', 'x = −b / (2a) = 6 / 2 = 3.', 'The left side is a perfect square: (x − 3)² = 0.'], a: 'x = 3 (a repeated, or double, root)' },
+      { title: 'Two complex roots (Δ < 0)', q: 'Solve x² + 2x + 5 = 0', steps: ['a = 1, b = 2, c = 5.', 'Discriminant: Δ = 4 − 20 = −16. It is negative, so there are no real roots.', '√(−16) = 4i, so x = (−2 ± 4i) / 2.'], a: 'x = −1 + 2i or x = −1 − 2i' },
+      { title: 'Irrational roots (surds)', q: 'Solve 2x² + 3x − 1 = 0', steps: ['a = 2, b = 3, c = −1.', 'Discriminant: Δ = 9 + 8 = 17, which is not a perfect square, so the roots are irrational.', 'x = (−3 ± √17) / 4.'], a: 'x = (−3 + √17)/4 ≈ 0.281 or x = (−3 − √17)/4 ≈ −1.781' }
+    ],
     related: [['/blog', 'Maths guides on our blog'], ['/', 'Math Solver (any equation)'], ['/gcf-calculator', 'GCF Calculator']],
     faqs: [
       { q: 'What is the quadratic formula?', a: 'For ax² + bx + c = 0 with a ≠ 0, the solutions are x = (−b ± √(b² − 4ac)) / (2a). The expression b² − 4ac under the square root is called the discriminant.' },
@@ -69,6 +75,10 @@ const CALC_CONTENT = {
       'You see the prime factorisation of each number, the highest power of each prime, the LCM, and a check using LCM(a, b) = a × b ÷ GCF(a, b).'
     ],
     example: { q: 'LCM of 12, 18 and 30', a: '12 = 2²·3, 18 = 2·3², 30 = 2·3·5, so LCM = 2²·3²·5 = 180' },
+    examples: [
+      { title: 'LCM of three numbers by prime factors', q: 'Find the LCM of 12, 18 and 30', steps: ['12 = 2² × 3, 18 = 2 × 3², 30 = 2 × 3 × 5.', 'Take each prime with its highest power: 2², 3² and 5.', 'Multiply: 2² × 3² × 5 = 4 × 9 × 5.'], a: 'LCM = 180' },
+      { title: 'Adding fractions with the LCM', q: 'Work out 5/12 + 7/18', steps: ['The LCM of 12 and 18 is 36 (12 = 2² × 3, 18 = 2 × 3², so 2² × 3² = 36).', 'Rewrite: 5/12 = 15/36 and 7/18 = 14/36.', 'Add the numerators: 15/36 + 14/36 = 29/36.'], a: '29/36' }
+    ],
     related: [['/gcf-calculator', 'GCF / HCF Calculator'], ['/percentage-calculator', 'Percentage Calculator'], ['/', 'Fraction & Math Solver']],
     faqs: [
       { q: 'What is the LCM of two numbers?', a: 'The least common multiple (LCM), also called the lowest common multiple, is the smallest positive number that both numbers divide into exactly. For example, the LCM of 4 and 6 is 12.' },
@@ -86,6 +96,10 @@ const CALC_CONTENT = {
       'You see the prime factors of each number, the common primes with their lowest powers, the GCF, and Euclid\'s algorithm as a check.'
     ],
     example: { q: 'GCF (HCF) of 48 and 180', a: '48 = 2⁴·3, 180 = 2²·3²·5, so GCF = 2²·3 = 12' },
+    examples: [
+      { title: 'GCF by prime factors', q: 'Find the GCF (HCF) of 84 and 126', steps: ['84 = 2² × 3 × 7 and 126 = 2 × 3² × 7.', 'Take the primes they share with the lowest power: 2, 3 and 7.', 'Multiply: 2 × 3 × 7.'], a: 'GCF = 42' },
+      { title: 'The same answer with Euclid\'s algorithm', q: 'GCF of 84 and 126', steps: ['126 = 1 × 84 + 42.', '84 = 2 × 42 + 0.', 'The remainder is now 0, so the last divisor is the GCF.'], a: 'GCF = 42' }
+    ],
     related: [['/lcm-calculator', 'LCM Calculator'], ['/', 'Fraction & Math Solver'], ['/proportion-calculator', 'Proportion Calculator']],
     faqs: [
       { q: 'Are GCF, HCF and GCD the same thing?', a: 'Yes. Greatest common factor (GCF, common in the US and Canada), highest common factor (HCF, common in the UK and India) and greatest common divisor (GCD) all mean the largest number that divides every given number exactly.' },
@@ -103,6 +117,12 @@ const CALC_CONTENT = {
       'Press <strong>Calculate</strong> to see the formula and every step of the working.'
     ],
     example: { q: 'What is 15% of 80?', a: '15% = 0.15, and 0.15 × 80 = 12' },
+    examples: [
+      { title: 'A percentage of a number', q: 'What is 15% of 80?', steps: ['15% = 15 / 100 = 0.15.', '0.15 × 80 = 12.'], a: '12' },
+      { title: 'What percent one number is of another', q: '30 is what percent of 120?', steps: ['Divide the part by the whole: 30 / 120 = 0.25.', 'Multiply by 100: 0.25 × 100 = 25.'], a: '25%' },
+      { title: 'Percentage change', q: 'A price goes from 50 to 65. What is the percentage change?', steps: ['Change = 65 − 50 = 15.', 'Divide by the original value: 15 / 50 = 0.3.', 'Multiply by 100: 30.'], a: '30% increase' },
+      { title: 'Increase and decrease by a percentage', q: 'Increase 200 by 15%, and decrease 80 by 25%', steps: ['Increase: 200 × (1 + 0.15) = 200 × 1.15 = 230.', 'Decrease: 80 × (1 − 0.25) = 80 × 0.75 = 60.'], a: '230 and 60' }
+    ],
     related: [['/proportion-calculator', 'Proportion Calculator'], ['/lcm-calculator', 'LCM Calculator'], ['/age-calculator', 'Age Calculator']],
     faqs: [
       { q: 'How do I calculate a percentage of a number?', a: 'Divide the percentage by 100 and multiply by the number. For example, 20% of 150 = 0.2 × 150 = 30.' },

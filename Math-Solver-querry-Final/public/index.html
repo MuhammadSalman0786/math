@@ -76,12 +76,9 @@
 
 </head>
 <body>
-  <div class="offline-banner hidden" id="offlineBanner" role="status" aria-live="polite">
-    <i class="fa-solid fa-wifi"></i>
-    <span>You're offline. Saved pages and your recent history still work; solving needs internet.</span>
-  </div>
+  <div class="offline-banner hidden" id="offlineBanner" role="status" aria-live="polite" data-nosnippet></div>
   <!-- Stylish Floating Toast Notification Container -->
-  <div id="toastContainer" class="toast-container"></div>
+  <div id="toastContainer" class="toast-container" data-nosnippet></div>
   <!-- Top Navigation Bar -->
   <header class="navbar">
     <div class="nav-left">
@@ -107,7 +104,6 @@
       <a href="/" class="nav-link active nav-link-action" data-target="home"><i class="fa-solid fa-house"></i> Home</a>
       <a href="/about" class="site-only nav-link nav-link-action" data-target="about"><i class="fa-solid fa-circle-info"></i> About</a>
       <a href="/blog" class="site-only nav-link"><i class="fa-solid fa-newspaper"></i> Blog</a>
-      <a href="/" class="nav-link nav-link-action" data-target="solver" data-calc="expression"><i class="fa-solid fa-calculator"></i> Math Solver</a>
       
       <!-- More Calculators Dropdown -->
       <div class="nav-dropdown" id="moreCalcDropdown">
@@ -117,6 +113,7 @@
           <i class="fa-solid fa-chevron-down arrow-icon"></i>
         </button>
         <div class="dropdown-menu" id="dropdownMenu">
+          <div class="dropdown-group-label">Math calculators</div>
           <a href="/" class="dropdown-item nav-link-action" data-target="solver" data-calc="expression">
             <div class="dropdown-icon-box bg-blue"><i class="fa-solid fa-square-root-variable"></i></div>
             <div class="dropdown-item-info">
@@ -166,6 +163,14 @@
               <span class="dropdown-item-desc">% of a number, % change, increase</span>
             </div>
           </a>
+          <a href="/proportion-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="proportion">
+            <div class="dropdown-icon-box bg-emerald"><i class="fa-solid fa-divide"></i></div>
+            <div class="dropdown-item-info">
+              <span class="dropdown-item-title">Proportion Calculator & Solver</span>
+              <span class="dropdown-item-desc">Solve cross multiplications A/B = C/D</span>
+            </div>
+          </a>
+          <div class="dropdown-group-label">Other calculators</div>
           <a href="/gpa-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="gpa">
             <div class="dropdown-icon-box bg-blue"><i class="fa-solid fa-graduation-cap"></i></div>
             <div class="dropdown-item-info">
@@ -178,13 +183,6 @@
             <div class="dropdown-item-info">
               <span class="dropdown-item-title">UK Degree Calculator</span>
               <span class="dropdown-item-desc">First, 2:1 or 2:2 from your module marks</span>
-            </div>
-          </a>
-          <a href="/proportion-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="proportion">
-            <div class="dropdown-icon-box bg-emerald"><i class="fa-solid fa-divide"></i></div>
-            <div class="dropdown-item-info">
-              <span class="dropdown-item-title">Proportion Calculator & Solver</span>
-              <span class="dropdown-item-desc">Solve cross multiplications A/B = C/D</span>
             </div>
           </a>
           <a href="/age-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="age">
@@ -228,7 +226,7 @@
 
   <div class="app-layout">
     <!-- Left Sidebar -->
-    <aside class="sidebar" id="appSidebar">
+    <aside class="sidebar" id="appSidebar" data-nosnippet>
       <div class="sidebar-top-mobile">
         <span class="mobile-sidebar-title"><i class="fa-regular fa-clock"></i> History & Recents</span>
         <button class="btn-close-sidebar" id="btnCloseSidebar" aria-label="Close Sidebar"><i class="fa-solid fa-xmark"></i></button>
@@ -264,7 +262,7 @@
       <!-- 1. Home / Solver View -->
       <section id="sectionHome" class="content-view">
         <div class="header-section text-center center-heading-wrap">
-          <h1 class="main-heading" id="dynamicCalcHeading">All Math Solver</h1>
+          <h1 class="main-heading" id="dynamicCalcHeading">Free Step-by-Step Math Solver</h1>
           <p class="sub-heading" id="dynamicCalcSubheading">Solve math and maths problems instantly with a clear step-by-step breakdown.</p>
         </div>
 
@@ -562,7 +560,7 @@
               <img alt="Your question photo">
               <span><i class="fa-solid fa-image"></i> Question from your photo <small>(tap to view)</small></span>
             </button>
-            <p class="solution-intro-text">Let's solve the expression step-by-step:</p>
+            <p class="solution-intro-text" id="solutionIntro"></p>
             <div id="katexStepsList" class="steps-flow"></div>
             <div class="final-answer-wrapper" id="finalAnswerWrap">
               <div class="big-answer-box" id="bigAnswerBox"></div>
@@ -1111,7 +1109,7 @@
         </div>
 
         <nav class="footer-col" aria-label="Calculators">
-          <h4 class="footer-heading">Calculators</h4>
+          <h4 class="footer-heading">Math Calculators</h4>
           <ul class="footer-links">
             <li><a href="/" class="nav-link-action" data-target="solver" data-calc="expression">Math Solver</a></li>
             <li><a href="/mathematical-induction-solver" class="nav-link-action" data-target="solver" data-calc="induction">Induction Solver</a></li>
@@ -1120,9 +1118,12 @@
             <li><a href="/lcm-calculator" class="nav-link-action" data-target="solver" data-calc="lcm">LCM Calculator</a></li>
             <li><a href="/gcf-calculator" class="nav-link-action" data-target="solver" data-calc="gcf">GCF / HCF Calculator</a></li>
             <li><a href="/percentage-calculator" class="nav-link-action" data-target="solver" data-calc="percentage">Percentage Calculator</a></li>
+            <li><a href="/proportion-calculator" class="nav-link-action" data-target="solver" data-calc="proportion">Proportion Calculator</a></li>
+          </ul>
+          <h4 class="footer-heading footer-subheading">Other Calculators</h4>
+          <ul class="footer-links footer-links-other">
             <li><a href="/gpa-calculator" class="nav-link-action" data-target="solver" data-calc="gpa">GPA Calculator</a></li>
             <li><a href="/degree-classification-calculator" class="nav-link-action" data-target="solver" data-calc="degree" title="UK Degree Classification Calculator">UK Degree Calculator</a></li>
-            <li><a href="/proportion-calculator" class="nav-link-action" data-target="solver" data-calc="proportion">Proportion Calculator</a></li>
             <li><a href="/age-calculator" class="nav-link-action" data-target="solver" data-calc="age">Age Calculator</a></li>
             <li><a href="/ac-to-dc-calculator" class="nav-link-action" data-target="solver" data-calc="acdc">AC to DC Calculator</a></li>
           </ul>
@@ -1212,14 +1213,15 @@
       <a href="/percentage-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="percentage">
         <i class="fa-solid fa-percent"></i> <span>Percentage Calculator</span>
       </a>
+      <a href="/proportion-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="proportion">
+        <i class="fa-solid fa-divide"></i> <span>Proportion Calculator</span>
+      </a>
+      <div class="mobile-nav-subtitle">Other calculators</div>
       <a href="/gpa-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="gpa">
         <i class="fa-solid fa-graduation-cap"></i> <span>GPA Calculator</span>
       </a>
       <a href="/degree-classification-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="degree">
         <i class="fa-solid fa-award"></i> <span>UK Degree Calculator</span>
-      </a>
-      <a href="/proportion-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="proportion">
-        <i class="fa-solid fa-divide"></i> <span>Proportion Calculator</span>
       </a>
       <a href="/age-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="age">
         <i class="fa-solid fa-calendar-days"></i> <span>Age Calculator</span>
@@ -1246,7 +1248,7 @@
       </a>
     </div>
     <button type="button" class="mobile-install-app" id="btnInstallAppMobile">
-      <span class="mobile-install-icon"><img src="/icons/icon-192.png?v=2" alt="All Math Solver app icon" width="36" height="36" loading="lazy"></span>
+      <span class="mobile-install-icon"><img src="/icons/icon-192.png?v=2" alt="" width="36" height="36" loading="lazy"></span>
       <span class="mobile-install-text"><strong>Install the app</strong><small>Free · works offline · no app store needed</small></span>
       <i class="fa-solid fa-download"></i>
     </button>
@@ -1257,10 +1259,10 @@
     </div>
   </aside>
 
-<div class="get-app-backdrop hidden" id="getAppModal" role="dialog" aria-modal="true" aria-labelledby="getAppTitle">
+<div class="get-app-backdrop hidden" id="getAppModal" role="dialog" aria-modal="true" aria-labelledby="getAppTitle" data-nosnippet>
     <div class="get-app-card">
       <button type="button" class="get-app-close" id="btnCloseGetApp" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-      <img src="/icons/icon-192.png?v=2" alt="All Math Solver app icon" width="64" height="64" loading="lazy" class="get-app-icon">
+      <img src="/icons/icon-192.png?v=2" alt="All Math Solver Android app" width="64" height="64" loading="lazy" class="get-app-icon">
       <h2 id="getAppTitle">Get the All Math Solver app</h2>
       <p class="get-app-sub">Free · opens straight to the tools · history syncs with the website when you sign in</p>
       <div class="get-app-section" data-os="android">
@@ -1283,7 +1285,7 @@
     </div>
   </div>
 
-<div class="auth-modal-backdrop hidden" id="authModalBackdrop">
+<div class="auth-modal-backdrop hidden" id="authModalBackdrop" data-nosnippet>
     <div class="auth-modal-card">
       <button type="button" class="btn-close-modal" id="btnCloseModal" aria-label="Close the login window"><i class="fa-solid fa-xmark"></i></button>
       

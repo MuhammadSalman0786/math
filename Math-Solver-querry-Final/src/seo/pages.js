@@ -56,7 +56,7 @@ function baseUrl(req) {
 const SECTION_IDS = { home: 'sectionHome', about: 'sectionAbout', contact: 'sectionContact', privacy: 'sectionPrivacy', terms: 'sectionTerms', disclaimer: 'sectionDisclaimer', cookies: 'sectionCookies', sitemap: 'sectionSitemap' };
 
 const CALC_TEXT = {
-  expression: { h1: 'All Math Solver', sub: 'Solve math and maths problems instantly with a clear step-by-step breakdown.', pill: '<i class="fa-solid fa-calculator"></i> Math Solver', panel: 'expressionInputs' },
+  expression: { h1: 'Free Step-by-Step Math Solver', sub: 'Solve math and maths problems instantly with a clear step-by-step breakdown.', pill: '<i class="fa-solid fa-calculator"></i> Math Solver', panel: 'expressionInputs' },
   induction: { h1: 'Mathematical Induction Solver', sub: 'Prove sum formulas and divisibility statements by induction: base case, hypothesis and inductive step.', pill: '<i class="fa-solid fa-stairs"></i> Induction Solver', panel: 'expressionInputs' },
   quadratic: { h1: 'Quadratic Equation Calculator', sub: 'Solve ax² + bx + c = 0 with the quadratic formula, discriminant, factorising and the vertex.', pill: '<i class="fa-solid fa-superscript"></i> Quadratic Calculator', panel: 'quadraticInputs' },
   lcm: { h1: 'LCM Calculator', sub: 'Find the least common multiple of two or more numbers using prime factorisation, step by step.', pill: '<i class="fa-solid fa-layer-group"></i> LCM Calculator', panel: 'numbersInputs' },
@@ -69,6 +69,9 @@ const CALC_TEXT = {
   degree: { h1: 'UK Degree Classification Calculator', sub: 'Work out your weighted average from your module marks and credits, and whether it is a First, 2:1, 2:2 or Third.', pill: '<i class="fa-solid fa-award"></i> Degree Calculator (UK)', panel: 'degreeInputs' },
   acdc: { h1: 'AC to DC Voltage Calculator', sub: 'Calculate rectified DC output voltage from AC peak or RMS waveforms with diode formulas.', pill: '<i class="fa-solid fa-bolt"></i> AC to DC Calculator', panel: 'acdcInputs' }
 };
+
+// everyday tools that are not maths solvers: listed in their own group
+const OTHER_CALCS = ['gpa', 'degree', 'age', 'acdc'];
 
 function setHidden(html, id, hidden) {
   // find the opening tag that has id="..." (class may come before or after the id)
@@ -125,10 +128,20 @@ function calculatorContentHtml(calc, tpl) {
           <div class="calc-desc-card calc-faq-card">
             <h2 class="desc-card-title">Frequently asked questions</h2>
             <div class="faq-list">
-            ${c.faqs.map((f, i) => `<details class="faq-item" name="faq-${calc}"><summary id="faq-${calc}-${i}"><span class="faq-q">${esc(f.q)}</span><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-answer"><p class="desc-paragraph">${esc(f.a)}</p></div></details>`).join('\n            ')}
+            ${c.faqs.map((f, i) => `<details class="faq-item" name="faq-${calc}"><summary id="faq-${calc}-${i}"><h3 class="faq-q">${esc(f.q)}</h3><span class="faq-icon" aria-hidden="true"></span></summary><div class="faq-answer"><p class="desc-paragraph">${esc(f.a)}</p></div></details>`).join('\n            ')}
             </div>
           </div>`;
-  return card + how + faq;
+  const examples = c.examples ? `
+          <div class="calc-desc-card calc-examples-card">
+            <h2 class="desc-card-title">Worked examples</h2>
+            ${c.examples.map(e => `<div class="worked-example">
+              <h3 class="worked-example-title">${esc(e.title)}</h3>
+              <p class="desc-paragraph"><strong>Question:</strong> ${esc(e.q)}</p>
+              <ol class="desc-list">${e.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol>
+              <p class="desc-paragraph"><strong>Answer:</strong> ${esc(e.a)}</p>
+            </div>`).join('\n            ')}
+          </div>` : '';
+  return card + how + examples + faq;
 }
 
 const MATH_SOLVER_TYPES = [
@@ -143,6 +156,7 @@ function structuredData(route, url, base) {
   const data = [];
   if (route.path === '/') {
     data.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.SITE_NAME, url: base + '/' });
+    data.push({ '@context': 'https://schema.org', '@type': 'Organization', name: SITE.SITE_NAME, url: base + '/', logo: base + '/icons/icon-512.png' });
     // Google "Math solver" rich result: tells Google which problems the solver handles and the URL
     // that solves a given problem (/solve?q=...). Only problem types verified with tests are listed.
     data.push({
@@ -238,7 +252,8 @@ function renderPage(req, route, opts = {}) {
   // ---- HTML site map: every page, grouped
   if (active === 'sectionSitemap') {
     const groups = [
-      ['Calculators &amp; Solvers', SITE.ROUTES.filter(r => r.calc)],
+      ['Math Calculators &amp; Solvers', SITE.ROUTES.filter(r => r.calc && !OTHER_CALCS.includes(r.calc))],
+      ['Other Calculators', SITE.ROUTES.filter(r => OTHER_CALCS.includes(r.calc))],
       ['About &amp; Help', SITE.ROUTES.filter(r => ['about', 'contact', 'sitemap'].includes(r.section))],
       ['Legal', SITE.ROUTES.filter(r => ['privacy', 'terms', 'disclaimer', 'cookies'].includes(r.section))]
     ];
@@ -254,7 +269,10 @@ function renderPage(req, route, opts = {}) {
     html = html.replace(/(<h1 class="main-heading" id="dynamicCalcHeading">)[^<]*(<\/h1>)/, `$1${t.h1}$2`)
       .replace(/(<p class="sub-heading" id="dynamicCalcSubheading">)[^<]*(<\/p>)/, `$1${t.sub}$2`)
       .replace(/(<span class="active-mode-pill" id="currentModeLabel">)[\s\S]*?(<\/span>)/, `$1${t.pill}$2`);
-    ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs'].forEach(id => { html = setHidden(html, id, id !== t.panel); });
+    // only this calculator's form is in the page (the others open as their own pages)
+    ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs'].forEach(id => {
+      html = id === t.panel ? setHidden(html, id, false) : removeElement(html, id);
+    });
     if (route.calc === 'induction') html = html.replace(/(<span class="mf-placeholder" id="mfPlaceholder"[^>]*>)[^<]*/, '$1e.g. 1+3+5+...+(2n-1)=n^2 or 4^n-1 is divisible by 3');
     if (route.calc === 'gcf') html = html.replace('<span id="numbersLabelText">Numbers to find the LCM of:</span>', '<span id="numbersLabelText">Numbers to find the GCF (HCF) of:</span>');
     // only this calculator's description + how-to + FAQs (no text from the other calculators)
@@ -278,7 +296,8 @@ function renderPage(req, route, opts = {}) {
   }
 
   // speed: the maths input library is only needed where there is a calculator
-  if (active !== 'sectionHome') html = html.replace(/\s*<script id="mathliveLoader">[\s\S]*?<\/script>/, '');
+  // (and only where the maths box is: Math Solver, Induction, /solve)
+  if (active !== 'sectionHome' || (route.calc && CALC_TEXT[route.calc] && CALC_TEXT[route.calc].panel !== 'expressionInputs')) html = html.replace(/\s*<script id="mathliveLoader">[\s\S]*?<\/script>/, '');
   // a /solve page shows formulas straight away: load the KaTeX styles normally there, so they are
   // laid out at their final size at once (no layout shift); elsewhere they load without blocking the
   // first paint (formulas only appear after the visitor solves something)
@@ -299,7 +318,7 @@ function renderPage(req, route, opts = {}) {
         `<div class="step-row"><div class="step-title">${label(s.label)}</div>${s.katex && s.katex.trim() ? `<div class="step-math">\\[${esc(s.katex)}\\]</div>` : ''}</div>`).join('');
       html = html.replace('<div id="katexStepsList" class="steps-flow"></div>', `<div id="katexStepsList" class="steps-flow">${stepsHtml}</div>`)
         .replace('<div class="big-answer-box" id="bigAnswerBox"></div>', `<div class="big-answer-box" id="bigAnswerBox">\\[${esc(result.answer)}\\]</div>`);
-      html = setHidden(html, 'resultCard', false);
+      html = setHidden(html, 'resultCard', false).replace('<p class="solution-intro-text" id="solutionIntro"></p>', '<p class="solution-intro-text" id="solutionIntro">Let\'s solve it step by step:</p>');
       const json = JSON.stringify({ q, answer: result.answer, steps: result.steps }).replace(/</g, '\\u003c');
       html = html.replace('</main>', `<script type="application/json" id="ssrResult">${json}</script>\n    </main>`);
     }
