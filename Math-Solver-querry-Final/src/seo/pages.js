@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const SITE = require('../../public/js/site-routes.js');
-const { CALC_CONTENT } = require('./content');
+const { CALC_CONTENT, REVIEWED } = require('./content');
 
 const PUBLIC_DIR = path.join(__dirname, '../../public');
 // sitemap <lastmod>: the date the page text last changed (newest of the files it is built from),
@@ -115,6 +115,14 @@ function calculatorContentHtml(calc, tpl) {
   const c = CALC_CONTENT[calc];
   if (!c) return '';
   const card = getElement(tpl, c.descCard);
+  const reviewed = new Date(REVIEWED + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  // a direct answer first (what people and AI assistants look for), with who checked it and when
+  const answer = c.answer ? `
+          <div class="calc-desc-card calc-answer-card">
+            <h2 class="desc-card-title">${esc(c.answer.q)}</h2>
+            <p class="desc-paragraph answer-text">${esc(c.answer.a)}</p>
+            <p class="review-line"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Checked by the All Math Solver team · Last reviewed <time datetime="${REVIEWED}">${reviewed}</time> · <a href="/about#accuracy">How we check our answers</a></p>
+          </div>` : '';
   const how = `
           <div class="calc-desc-card calc-howto-card">
             <h2 class="desc-card-title">${c.howTitle}</h2>
@@ -141,7 +149,7 @@ function calculatorContentHtml(calc, tpl) {
               <p class="desc-paragraph"><strong>Answer:</strong> ${esc(e.a)}</p>
             </div>`).join('\n            ')}
           </div>` : '';
-  return card + how + examples + faq;
+  return answer + card + how + examples + faq;
 }
 
 const MATH_SOLVER_TYPES = [
@@ -155,9 +163,10 @@ const MATH_SOLVER_TYPES = [
 function structuredData(route, url, base) {
   const data = [];
   if (route.path === '/') {
-    data.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.SITE_NAME, url: base + '/' });
+    data.push({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': base + '/#website', name: SITE.SITE_NAME, url: base + '/', inLanguage: 'en', publisher: { '@id': base + '/#organization' } });
     data.push({
-      '@context': 'https://schema.org', '@type': 'Organization', name: SITE.SITE_NAME, url: base + '/', logo: base + '/icons/icon-512.png',
+      '@context': 'https://schema.org', '@type': 'Organization', '@id': base + '/#organization', name: SITE.SITE_NAME, url: base + '/', logo: base + '/icons/icon-512.png',
+      description: 'Free step-by-step maths solver and calculators that show every step of the working.',
       email: 'allmathsolver@gmail.com',
       contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'allmathsolver@gmail.com', url: base + '/contact', availableLanguage: ['English'] }
     });
@@ -179,21 +188,34 @@ function structuredData(route, url, base) {
       }]
     });
   }
-  const org = { '@type': 'Organization', name: SITE.SITE_NAME, url: base + '/', logo: { '@type': 'ImageObject', url: base + '/images/AMS_Solver.png' } };
+  // who publishes every page (the same entity as the home page Organization)
+  const org = { '@type': 'Organization', '@id': base + '/#organization', name: SITE.SITE_NAME, url: base + '/', logo: base + '/icons/icon-512.png', email: 'allmathsolver@gmail.com' };
   if (route.calc) {
+    const c = CALC_CONTENT[route.calc];
     data.push({
       '@context': 'https://schema.org', '@type': 'WebApplication', name: CALC_TEXT[route.calc].h1,
       url, description: route.description, applicationCategory: 'EducationalApplication', operatingSystem: 'Any',
+      inLanguage: 'en', isAccessibleForFree: true, dateModified: REVIEWED,
+      publisher: org, creator: org,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
     });
-    const c = CALC_CONTENT[route.calc];
+    // the "how to use" steps as a HowTo, and the short answer as the page's main question
+    if (c && c.how) {
+      data.push({
+        '@context': 'https://schema.org', '@type': 'HowTo', name: c.howTitle.replace(/^How to use the /, 'How to use the '),
+        step: c.how.map((h, i) => ({ '@type': 'HowToStep', position: i + 1, text: h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&') })),
+        tool: [{ '@type': 'HowToTool', name: CALC_TEXT[route.calc].h1 }]
+      });
+    }
     if (c && c.faqs.length) {
       data.push({
         '@context': 'https://schema.org', '@type': 'FAQPage',
-        mainEntity: c.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
+        mainEntity: (c.answer ? [c.answer] : []).concat(c.faqs).map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
       });
     }
   }
+  if (route.section === 'about') data.push({ '@context': 'https://schema.org', '@type': 'AboutPage', url, name: route.title.split(' | ')[0], about: org, publisher: org, dateModified: REVIEWED });
+  if (route.section === 'contact') data.push({ '@context': 'https://schema.org', '@type': 'ContactPage', url, name: route.title.split(' | ')[0], about: org, publisher: org });
   // breadcrumbs
   const crumbs = [{ name: 'Home', item: base + '/' }];
   if (route.path !== '/') crumbs.push({ name: route.title.split(' | ')[0], item: url });
@@ -333,9 +355,18 @@ function renderPage(req, route, opts = {}) {
   return html;
 }
 
+// AI assistants and answer engines are welcome to read and cite the site (same rules as everyone)
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot', 'meta-externalagent', 'CCBot'];
+
 function robotsTxt(req) {
   return [
     'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    'Disallow: /admin/',
+    '',
+    '# AI assistants and answer engines: welcome. A summary of the site for them is at /llms.txt',
+    ...AI_BOTS.map(b => `User-agent: ${b}`),
     'Allow: /',
     'Disallow: /api/',
     'Disallow: /admin/',
@@ -412,4 +443,45 @@ function solveHandler(req, res) {
   res.send(renderPage(req, route, { solve: { q, qText, result }, canonical, noindex: !solved }));
 }
 
-module.exports = { pageHandler, solveHandler, robotsTxt, sitemapXml, renderPage, baseUrl };
+// /llms.txt: a plain summary of the site for AI assistants (https://llmstxt.org)
+function llmsTxt(req) {
+  const base = baseUrl(req);
+  const calcs = SITE.ROUTES.filter(r => r.calc);
+  const line = (r) => `- [${r.title.split(' | ')[0]}](${base}${r.path}): ${r.description}`;
+  const qa = calcs.map(r => CALC_CONTENT[r.calc] && CALC_CONTENT[r.calc].answer).filter(Boolean)
+    .map(a => `### ${a.q}\n${a.a}`);
+  return [
+    `# ${SITE.SITE_NAME}`,
+    '',
+    '> Free step-by-step math and maths solver. Type a question and get the full working, with the rule used at every step: arithmetic, fractions, algebra, equations, inequalities, calculus (derivatives, integrals, limits, series), matrices and linear algebra, differential equations, statistics, complex numbers and proofs by induction. Free, no sign-up, on the web and as an Android app.',
+    '',
+    `- Website: ${base}/`,
+    `- Solve any question by URL: ${base}/solve?q=<question> (for example ${base}/solve?q=x%5E2-5x%2B6%3D0)`,
+    '- Contact: allmathsolver@gmail.com',
+    `- How answers are checked: ${base}/about#accuracy`,
+    '',
+    '## Math calculators and solvers',
+    ...calcs.filter(r => !OTHER_CALCS.includes(r.calc)).map(line),
+    '',
+    '## Other calculators',
+    ...calcs.filter(r => OTHER_CALCS.includes(r.calc)).map(line),
+    '',
+    '## Guides',
+    `- [Blog: maths guides and tutorials](${base}/blog/)`,
+    `- [How to solve quadratic equations](${base}/blog/how-to-solve-quadratic-equations/)`,
+    `- [How to find the GCF (HCF)](${base}/blog/how-to-find-the-gcf-hcf/)`,
+    `- [How to find the LCD of fractions using the LCM](${base}/blog/how-to-find-the-lcd-of-fractions/)`,
+    `- [Integration rules with examples](${base}/blog/integration-rules-every-basic-formula-with-examples/)`,
+    '',
+    '## Quick answers',
+    ...qa,
+    '',
+    '## About',
+    `- [About ${SITE.SITE_NAME}](${base}/about): who runs the site and how answers are tested.`,
+    `- [Privacy policy](${base}/privacy-policy)`,
+    `- [Terms and conditions](${base}/terms-and-conditions)`,
+    ''
+  ].join('\n');
+}
+
+module.exports = { pageHandler, solveHandler, robotsTxt, sitemapXml, llmsTxt, renderPage, baseUrl };

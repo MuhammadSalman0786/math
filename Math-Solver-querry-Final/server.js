@@ -37,6 +37,9 @@ app.use((req, res, next) => {
 app.get('/robots.txt', (req, res) => {
   res.type('text/plain; charset=utf-8').send(seo.robotsTxt(req));
 });
+app.get('/llms.txt', (req, res) => {
+  res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(seo.llmsTxt(req));
+});
 app.get('/sitemap.xml', (req, res) => {
   res.type('application/xml; charset=utf-8').send(seo.sitemapXml(req));
 });

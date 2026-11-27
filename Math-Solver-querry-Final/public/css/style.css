@@ -3341,3 +3341,11 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
 .contact-email-line { display: block; text-align: center; margin: 4px 0 18px; font-size: 15px; line-height: 1.6; color: var(--text-main); }
 .contact-email-line i { margin-right: 6px; }
 .contact-email-line a { color: var(--brand-green); font-weight: 700; }
+
+/* direct answer at the top of each calculator's text, with who checked it and when */
+.calc-answer-card { border-left: 4px solid var(--brand-green); }
+.calc-answer-card .answer-text { font-size: 15.5px; color: var(--text-main); }
+.review-line { margin: 10px 0 0; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.review-line i { color: #10b981; margin-right: 4px; }
+.review-line a { color: var(--brand-green); font-weight: 600; }
+#accuracy { scroll-margin-top: 80px; }

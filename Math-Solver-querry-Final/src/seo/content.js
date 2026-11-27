@@ -3,8 +3,12 @@
 // and FAQs (also published as FAQPage structured data). Keep answers accurate to what
 // the tools actually do.
 
+// when the page text was last checked against the solver (shown on the page and as dateModified)
+const REVIEWED = '2026-11-27';
+
 const CALC_CONTENT = {
   expression: {
+    answer: { q: 'How does All Math Solver solve maths problems?', a: 'Type your question in words or symbols and press Calculate. All Math Solver works it out with exact arithmetic and shows every step with the rule it uses, such as BODMAS, the quadratic formula or the chain rule. It covers arithmetic, algebra, equations, calculus, matrices, series and differential equations, free and with no sign-up.' },
     descCard: 'descExpression',
     howTitle: 'What can All Math Solver solve?',
     how: [
@@ -27,6 +31,7 @@ const CALC_CONTENT = {
     ]
   },
   induction: {
+    answer: { q: 'How do you prove a statement by mathematical induction?', a: 'Show the statement is true for n = 1 (the base case). Assume it is true for n = k (the induction hypothesis), and use that to prove it for n = k + 1 (the inductive step). Then the statement is true for every whole number n ≥ 1.' },
     descCard: 'descInduction',
     howTitle: 'How to use the induction solver',
     how: [
@@ -44,6 +49,7 @@ const CALC_CONTENT = {
     ]
   },
   quadratic: {
+    answer: { q: 'How do you solve a quadratic equation?', a: 'Write it as ax² + bx + c = 0 and use the quadratic formula x = (−b ± √(b² − 4ac)) / (2a). The discriminant b² − 4ac tells you the kind of roots: positive gives two real roots, zero gives one repeated root, and negative gives two complex roots.' },
     descCard: 'descQuadratic',
     howTitle: 'How to use the quadratic equation calculator',
     how: [
@@ -67,6 +73,7 @@ const CALC_CONTENT = {
     ]
   },
   lcm: {
+    answer: { q: 'How do you find the LCM of two numbers?', a: 'Write each number as a product of primes and multiply every prime that appears, using its highest power. For 12 = 2² × 3 and 18 = 2 × 3², the LCM is 2² × 3² = 36. You can also use LCM(a, b) = a × b ÷ GCF(a, b).' },
     descCard: 'descLcm',
     howTitle: 'How to use the LCM calculator',
     how: [
@@ -88,6 +95,7 @@ const CALC_CONTENT = {
     ]
   },
   gcf: {
+    answer: { q: 'How do you find the GCF (HCF) of numbers?', a: "Multiply the prime factors that all the numbers share, each with its lowest power, or use Euclid's algorithm: divide, keep the remainder, and repeat until the remainder is 0. For 84 and 126 the GCF is 42." },
     descCard: 'descGcf',
     howTitle: 'How to use the GCF calculator',
     how: [
@@ -109,6 +117,7 @@ const CALC_CONTENT = {
     ]
   },
   percentage: {
+    answer: { q: 'How do you calculate a percentage?', a: 'To find X% of Y, multiply Y by X/100: 15% of 80 = 0.15 × 80 = 12. To find what percent A is of B, divide A by B and multiply by 100. Percentage change = (new − old) ÷ old × 100.' },
     descCard: 'descPercentage',
     howTitle: 'How to use the percentage calculator',
     how: [
@@ -132,6 +141,7 @@ const CALC_CONTENT = {
     ]
   },
   proportion: {
+    answer: { q: 'How do you solve a proportion?', a: 'In A/B = C/D the cross products are equal, so A × D = B × C. Multiply the two known numbers on one diagonal and divide by the remaining number: in 4/8 = 6/x, x = 8 × 6 ÷ 4 = 12.' },
     descCard: 'descProportion',
     howTitle: 'How to use the proportion calculator and solver',
     how: [
@@ -150,6 +160,7 @@ const CALC_CONTENT = {
     ]
   },
   age: {
+    answer: { q: 'How is exact age calculated?', a: 'Count the full years since the date of birth, then the full months since the last birthday, then the remaining days, using the real length of each month and counting leap years.' },
     descCard: 'descAge',
     howTitle: 'How to use the age calculator',
     how: [
@@ -166,6 +177,7 @@ const CALC_CONTENT = {
     ]
   },
   matrix: {
+    answer: { q: 'How do you find the determinant and inverse of a matrix?', a: 'For a 2 × 2 matrix [[a, b], [c, d]] the determinant is ad − bc. If it is not 0, the inverse is 1/(ad − bc) × [[d, −b], [−c, a]]. Larger matrices use cofactor expansion for the determinant and Gauss–Jordan row reduction for the inverse.' },
     descCard: 'descMatrix',
     howTitle: 'How to use the matrix calculator',
     how: [
@@ -184,6 +196,7 @@ const CALC_CONTENT = {
     ]
   },
   gpa: {
+    answer: { q: 'How do you calculate GPA?', a: "Multiply each course's grade points by its credit hours to get quality points, add them up, and divide by the total credit hours. An A (4.0) in a 3-credit course and a B (3.0) in a 3-credit course give (12 + 9) ÷ 6 = 3.5." },
     descCard: 'descGpa',
     howTitle: 'How to use the GPA calculator',
     how: [
@@ -206,6 +219,7 @@ const CALC_CONTENT = {
     ]
   },
   degree: {
+    answer: { q: 'How is a UK degree classification calculated?', a: "Work out the credit-weighted average mark of each year that counts, combine the years with your university's weights (often one third Year 2 and two thirds final year), and compare with the usual boundaries: 70% First, 60% 2:1, 50% 2:2 and 40% Third." },
     descCard: 'descDegree',
     howTitle: 'How to use the UK degree classification calculator',
     how: [
@@ -224,6 +238,7 @@ const CALC_CONTENT = {
     ]
   },
   acdc: {
+    answer: { q: 'How do you convert AC voltage to DC?', a: 'Find the peak voltage first: V_peak = V_RMS × √2. An ideal full-wave rectifier gives V_DC = 2 × V_peak / π ≈ 0.637 × V_peak, and a half-wave rectifier gives V_peak / π ≈ 0.318 × V_peak. So 230 V RMS gives about 207 V DC with a full-wave bridge.' },
     descCard: 'descAcdc',
     howTitle: 'How to use the AC to DC calculator',
     how: [
@@ -241,4 +256,4 @@ const CALC_CONTENT = {
   }
 };
 
-module.exports = { CALC_CONTENT };
+module.exports = { CALC_CONTENT, REVIEWED };
