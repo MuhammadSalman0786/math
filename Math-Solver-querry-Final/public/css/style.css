@@ -3334,3 +3334,10 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
 .footer-subheading { margin-top: 22px; }
 .footer-col[aria-label="Calculators"] .footer-links { grid-template-rows: repeat(4, auto); }
 .footer-col[aria-label="Calculators"] .footer-links.footer-links-other { grid-template-rows: repeat(2, auto); }
+
+/* contact email (footer and contact page) */
+.footer-email { margin-top: 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.footer-email a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.contact-email-line { display: block; text-align: center; margin: 4px 0 18px; font-size: 15px; line-height: 1.6; color: var(--text-main); }
+.contact-email-line i { margin-right: 6px; }
+.contact-email-line a { color: var(--brand-green); font-weight: 700; }

@@ -156,7 +156,11 @@ function structuredData(route, url, base) {
   const data = [];
   if (route.path === '/') {
     data.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.SITE_NAME, url: base + '/' });
-    data.push({ '@context': 'https://schema.org', '@type': 'Organization', name: SITE.SITE_NAME, url: base + '/', logo: base + '/icons/icon-512.png' });
+    data.push({
+      '@context': 'https://schema.org', '@type': 'Organization', name: SITE.SITE_NAME, url: base + '/', logo: base + '/icons/icon-512.png',
+      email: 'allmathsolver@gmail.com',
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: 'allmathsolver@gmail.com', url: base + '/contact', availableLanguage: ['English'] }
+    });
     // Google "Math solver" rich result: tells Google which problems the solver handles and the URL
     // that solves a given problem (/solve?q=...). Only problem types verified with tests are listed.
     data.push({
