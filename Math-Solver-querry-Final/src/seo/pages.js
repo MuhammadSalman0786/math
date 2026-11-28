@@ -237,7 +237,6 @@ function renderPage(req, route, opts = {}) {
     `<meta name="description" content="${esc(route.description)}">`,
     opts.notFound ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(opts.canonical || url)}">`,
     opts.noindex ? '<meta name="robots" content="noindex, follow">' : '',
-    `<meta property="og:site_name" content="${esc(SITE.SITE_NAME)}">`,
     '<meta property="og:locale" content="en_US">',
     '<meta property="og:locale:alternate" content="en_GB">',
     '<meta property="og:locale:alternate" content="en_IN">',
@@ -249,8 +248,12 @@ function renderPage(req, route, opts = {}) {
     `<meta property="og:title" content="${esc(route.title)}">`,
     `<meta property="og:description" content="${esc(route.description)}">`,
     opts.notFound ? '' : `<meta property="og:url" content="${esc(opts.canonical || url)}">`,
-    `<meta property="og:image" content="${esc(base)}/images/AMS_Solver.png">`,
-    '<meta name="twitter:card" content="summary">',
+    `<meta property="og:image" content="${esc(base)}/images/all-math-solver-share.png">`,
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta property="og:image:alt" content="All Math Solver logo: free step-by-step math solver and calculators">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:image" content="${esc(base)}/images/all-math-solver-share.png">`,
     opts.notFound ? '' : structuredData(route, url, base)
   ].filter(Boolean).join('\n  ');
   html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(route.title)}</title>\n  ${head}`);

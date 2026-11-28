@@ -3364,3 +3364,9 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
 .steel-dim-row .prop-input { flex: 1; min-width: 0; }
 .steel-dim-row .steel-unit { width: 74px; flex: none; }
 #steelInputs [hidden], #weightInputs [hidden] { display: none !important; }
+
+/* More Calculators: three columns on wide screens, centred under the header */
+@media (min-width: 1000px) {
+  .dropdown-menu { position: fixed; top: var(--dd-top, 64px); left: 0; right: 0; margin: 0 auto; width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - var(--dd-top, 64px) - 16px); overflow-y: auto; }
+  .dropdown-menu.show { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

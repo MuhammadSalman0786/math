@@ -21,7 +21,6 @@ const CORE_FILES = [
   '/js/site-routes.js',
   '/js/app-ui.js', // installed app only
   '/icons/app-logo.svg', // header and footer logo
-  '/images/AMS_Solver.png',
   '/images/watermark-1920.webp',
   '/images/watermark-1024.webp',
   '/icons/icon-192.png',

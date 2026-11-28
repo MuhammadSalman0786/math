@@ -997,6 +997,8 @@ function setupDropdown() {
 
   trigger.addEventListener('click', (e) => {
     e.stopPropagation();
+    // the wide (3-column) menu is fixed under the header: start it just below the button
+    menu.style.setProperty('--dd-top', Math.round(trigger.getBoundingClientRect().bottom + 8) + 'px');
     trigger.classList.toggle('open');
     menu.classList.toggle('show');
   });
