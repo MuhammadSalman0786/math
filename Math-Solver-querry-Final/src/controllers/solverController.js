@@ -846,6 +846,18 @@ function solveRequest(type, payload) {
     if (result.error) return { error: result.error };
     title = `Degree: ${result.overall}% (${result.cls.replace(/ \(.*\)/, '').replace('-Class Honours', '')})`;
     query = title;
+  } else if (type === 'weight') {
+    const W = require('../math/weightconv');
+    result = W.solveWeight(payload);
+    if (result.error) return { error: result.error };
+    title = W.weightTitle(payload, result);
+    query = title;
+  } else if (type === 'steel') {
+    const ST = require('../math/steelweight');
+    result = ST.solveSteel(payload);
+    if (result.error) return { error: result.error };
+    title = ST.steelTitle(payload, result);
+    query = title;
   } else if (type === 'matrix') {
     const M = require('../math/matrixcalc');
     result = M.solveMatrix(payload);

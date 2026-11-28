@@ -3349,3 +3349,18 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
 .review-line i { color: #10b981; margin-right: 4px; }
 .review-line a { color: var(--brand-green); font-weight: 600; }
 #accuracy { scroll-margin-top: 80px; }
+
+/* Kg <-> lb converter and steel weight calculator */
+#weightInputs, #steelInputs { text-align: left; }
+#steelInputs > .percent-pair, #steelInputs .steel-dims { margin-bottom: 12px; }
+.wt-dir { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 14px; }
+.wt-dir-btn { flex: 1; max-width: 170px; padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary, transparent); color: var(--text-main); font-weight: 600; font-size: 15px; cursor: pointer; }
+.wt-dir-btn.active { background: var(--brand-green); border-color: var(--brand-green); color: #fff; }
+.wt-swap { width: 38px; height: 38px; flex: none; border: 1px solid var(--border-color); border-radius: 50%; background: transparent; color: var(--brand-green); cursor: pointer; }
+.wt-swap:hover, .wt-dir-btn:not(.active):hover { background: var(--bg-tertiary); }
+.wt-live { min-height: 1.4em; margin: 10px 0 0; font-size: 20px; font-weight: 700; color: var(--brand-green); text-align: center; overflow-wrap: anywhere; }
+.steel-dims { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.steel-dim-row { display: flex; gap: 6px; }
+.steel-dim-row .prop-input { flex: 1; min-width: 0; }
+.steel-dim-row .steel-unit { width: 74px; flex: none; }
+#steelInputs [hidden], #weightInputs [hidden] { display: none !important; }

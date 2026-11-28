@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'calculators.dart';
 import 'calculators2.dart';
+import 'calculators3.dart';
 import 'solver.dart';
 
 class Tool {
@@ -22,6 +23,8 @@ final tools = <Tool>[
   Tool('GCF / HCF Calculator', 'Greatest common factor (GCD)', Icons.join_inner, const Color(0xFF10B981), () => const LcmGcfScreen(gcf: true)),
   Tool('Percentage Calculator', '% of a number, % change, increase', Icons.percent, const Color(0xFFD97706), () => const PercentageScreen()),
   Tool('Proportion Calculator', 'Solve A/B = C/D by cross multiplication', Icons.drag_handle, const Color(0xFF10B981), () => const ProportionScreen()),
+  Tool('Kg to Lbs Converter', 'Kilograms to pounds and pounds to kg', Icons.scale_outlined, const Color(0xFF10B981), () => const WeightScreen()),
+  Tool('Steel Weight Calculator', 'Bars, pipes, plates, beams and more', Icons.straighten, const Color(0xFF3B82F6), () => const SteelScreen()),
   Tool('Age Calculator', 'Exact age in years, months and days', Icons.cake_outlined, const Color(0xFFD97706), () => const AgeScreen()),
   Tool('AC to DC Calculator', 'Rectifier DC output from AC voltage', Icons.bolt, const Color(0xFF06B6D4), () => const AcDcScreen()),
 ];

@@ -185,6 +185,20 @@
               <span class="dropdown-item-desc">First, 2:1 or 2:2 from your module marks</span>
             </div>
           </a>
+          <a href="/kg-to-lbs-converter" class="dropdown-item nav-link-action" data-target="solver" data-calc="weight">
+            <div class="dropdown-icon-box bg-emerald"><i class="fa-solid fa-weight-scale"></i></div>
+            <div class="dropdown-item-info">
+              <span class="dropdown-item-title">Kg to Lbs Converter</span>
+              <span class="dropdown-item-desc">Kilograms to pounds and pounds to kg</span>
+            </div>
+          </a>
+          <a href="/steel-weight-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="steel">
+            <div class="dropdown-icon-box bg-blue"><i class="fa-solid fa-ruler-combined"></i></div>
+            <div class="dropdown-item-info">
+              <span class="dropdown-item-title">Steel Weight Calculator</span>
+              <span class="dropdown-item-desc">Bars, pipes, plates, beams and more</span>
+            </div>
+          </a>
           <a href="/age-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="age">
             <div class="dropdown-icon-box bg-amber"><i class="fa-solid fa-calendar-days"></i></div>
             <div class="dropdown-item-info">
@@ -374,6 +388,92 @@
                   <option value="full_wave">Full-Wave Rectifier (Bridge / Center-Tapped)</option>
                   <option value="half_wave">Half-Wave Rectifier (Single Diode)</option>
                 </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="weightInputs" class="input-view hidden">
+            <div class="wt-dir" role="radiogroup" aria-label="Convert">
+              <button type="button" class="wt-dir-btn active" data-wt-dir="kg2lb" role="radio" aria-checked="true">kg → lb</button>
+              <button type="button" class="wt-swap" id="btnWtSwap" aria-label="Swap kilograms and pounds" title="Swap"><i class="fa-solid fa-right-left"></i></button>
+              <button type="button" class="wt-dir-btn" data-wt-dir="lb2kg" role="radio" aria-checked="false">lb → kg</button>
+            </div>
+            <div class="percent-pair wt-fields">
+              <div class="acdc-field">
+                <label class="input-label" for="wtValue" id="wtValueLabel">Weight in kilograms (kg)</label>
+                <input type="text" id="wtValue" class="prop-input" placeholder="e.g. 70" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field" id="wtOzWrap" hidden>
+                <label class="input-label" for="wtOz">Ounces (oz, optional)</label>
+                <input type="text" id="wtOz" class="prop-input" placeholder="e.g. 8" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+            <p class="wt-live" id="wtLive" aria-live="polite"></p>
+          </div>
+
+          <div id="steelInputs" class="input-view hidden">
+            <div class="percent-pair">
+              <div class="acdc-field">
+                <label class="input-label" for="steelMaterial"><i class="fa-solid fa-cubes"></i> Material</label>
+                <select id="steelMaterial" class="prop-select">
+                  <option value="mild">Mild steel / carbon steel (7850 kg/m³)</option>
+                  <option value="ss304">Stainless steel 304 (7930 kg/m³)</option>
+                  <option value="ss316">Stainless steel 316 (7980 kg/m³)</option>
+                  <option value="castiron">Cast iron, grey (7200 kg/m³)</option>
+                  <option value="aluminium">Aluminium (2700 kg/m³)</option>
+                  <option value="copper">Copper (8960 kg/m³)</option>
+                  <option value="brass">Brass (8500 kg/m³)</option>
+                  <option value="bronze">Bronze (8800 kg/m³)</option>
+                  <option value="titanium">Titanium (4500 kg/m³)</option>
+                  <option value="zinc">Zinc (7140 kg/m³)</option>
+                  <option value="lead">Lead (11340 kg/m³)</option>
+                  <option value="acetal">Acetal / POM plastic (1410 kg/m³)</option>
+                  <option value="custom">Other: enter density…</option>
+                </select>
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="steelShape"><i class="fa-solid fa-shapes"></i> Shape</label>
+                <select id="steelShape" class="prop-select">
+                  <option value="round">Round bar</option>
+                  <option value="square">Square bar</option>
+                  <option value="flat">Flat / rectangular bar</option>
+                  <option value="hex">Hexagonal bar</option>
+                  <option value="octagon">Octagonal bar</option>
+                  <option value="plate">Plate / sheet</option>
+                  <option value="pipe">Round pipe / tube</option>
+                  <option value="sqtube">Square tube (box)</option>
+                  <option value="recttube">Rectangular tube (box)</option>
+                  <option value="angle">Angle (L section)</option>
+                  <option value="channel">Channel (C / U section)</option>
+                  <option value="beam">I-beam / H-beam</option>
+                  <option value="tbar">T-bar (T section)</option>
+                </select>
+              </div>
+            </div>
+            <div class="percent-pair" id="steelDensityWrap" hidden>
+              <div class="acdc-field">
+                <label class="input-label" for="steelDensity">Density</label>
+                <input type="text" id="steelDensity" class="prop-input" placeholder="e.g. 7850" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="steelDensityUnit">Density unit</label>
+                <select id="steelDensityUnit" class="prop-select">
+                  <option value="kgm3">kg/m³</option>
+                  <option value="gcm3">g/cm³</option>
+                  <option value="lbin3">lb/in³</option>
+                  <option value="lbft3">lb/ft³</option>
+                </select>
+              </div>
+            </div>
+            <div class="steel-dims" id="steelDims"></div>
+            <div class="percent-pair">
+              <div class="acdc-field">
+                <label class="input-label" for="steelQty">Quantity (pieces)</label>
+                <input type="text" id="steelQty" class="prop-input" value="1" inputmode="numeric" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="steelPrice">Price per kg (optional)</label>
+                <input type="text" id="steelPrice" class="prop-input" placeholder="e.g. 1.2" inputmode="decimal" autocomplete="off">
               </div>
             </div>
           </div>
@@ -758,6 +858,37 @@
               The usual boundaries are <strong>70%</strong> for a First, <strong>60%</strong> for a 2:1, <strong>50%</strong> for a 2:2 and <strong>40%</strong> for a Third. Universities set their own weights and borderline rules, so choose the weighting from your course handbook.
             </p>
           </div>
+          <div class="calc-desc-card" id="descWeight">
+            <div class="desc-card-header">
+              <i class="fa-solid fa-weight-scale desc-icon text-emerald"></i>
+              <div>
+                <h3 class="desc-card-title">About the Kg to Lbs Converter</h3>
+                <span class="desc-card-subtitle">Kilograms to pounds, pounds and ounces, stones, and pounds back to kilograms</span>
+              </div>
+            </div>
+            <p class="desc-paragraph">
+              The pound used in the US and the UK is defined as exactly <strong>0.45359237 kg</strong>. So to change kilograms to pounds you divide by 0.45359237, which is the same as multiplying by about <strong>2.20462</strong>. To change pounds to kilograms you multiply by 0.45359237.
+            </p>
+            <p class="desc-paragraph">
+              One pound is 16 ounces and one stone is 14 pounds, so the converter also shows the answer in pounds and ounces (used for babies and parcels) and in stones and pounds (used for body weight in the UK).
+            </p>
+          </div>
+
+          <div class="calc-desc-card" id="descSteel">
+            <div class="desc-card-header">
+              <i class="fa-solid fa-ruler-combined desc-icon text-blue"></i>
+              <div>
+                <h3 class="desc-card-title">About the Steel Weight Calculator</h3>
+                <span class="desc-card-subtitle">Weight = volume × density, for 13 shapes and 12 materials</span>
+              </div>
+            </div>
+            <p class="desc-paragraph">
+              The weight of any piece of metal is its <strong>volume × density</strong>. For bars, tubes and sections the volume is the cross-section area times the length; for a plate it is length × width × thickness. Mild steel has a density of about <strong>7850 kg/m³</strong> (7.85 g/cm³), so a 25 mm round bar weighs about 3.85 kg per metre.
+            </p>
+            <p class="desc-paragraph">
+              Enter each size in mm, cm, m, inches, feet or yards and the calculator converts it for you. It shows the weight of one piece and of all pieces in kg and lb, the weight per metre, and the cost if you add a price per kg. Rolled angles, channels and beams have rounded corners, so table weights can differ by a few per cent.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -1137,6 +1268,8 @@
           <ul class="footer-links footer-links-other">
             <li><a href="/gpa-calculator" class="nav-link-action" data-target="solver" data-calc="gpa">GPA Calculator</a></li>
             <li><a href="/degree-classification-calculator" class="nav-link-action" data-target="solver" data-calc="degree" title="UK Degree Classification Calculator">UK Degree Calculator</a></li>
+            <li><a href="/kg-to-lbs-converter" class="nav-link-action" data-target="solver" data-calc="weight" title="Kg to Lbs Converter">Kg to Lbs Converter</a></li>
+            <li><a href="/steel-weight-calculator" class="nav-link-action" data-target="solver" data-calc="steel">Steel Weight Calculator</a></li>
             <li><a href="/age-calculator" class="nav-link-action" data-target="solver" data-calc="age">Age Calculator</a></li>
             <li><a href="/ac-to-dc-calculator" class="nav-link-action" data-target="solver" data-calc="acdc">AC to DC Calculator</a></li>
           </ul>
@@ -1235,6 +1368,12 @@
       </a>
       <a href="/degree-classification-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="degree">
         <i class="fa-solid fa-award"></i> <span>UK Degree Calculator</span>
+      </a>
+      <a href="/kg-to-lbs-converter" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="weight">
+        <i class="fa-solid fa-weight-scale"></i> <span>Kg to Lbs Converter</span>
+      </a>
+      <a href="/steel-weight-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="steel">
+        <i class="fa-solid fa-ruler-combined"></i> <span>Steel Weight Calculator</span>
       </a>
       <a href="/age-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="age">
         <i class="fa-solid fa-calendar-days"></i> <span>Age Calculator</span>

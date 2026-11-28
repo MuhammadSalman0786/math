@@ -59,6 +59,18 @@
       priority: '0.9', changefreq: 'monthly'
     },
     {
+      path: '/kg-to-lbs-converter', section: 'home', calc: 'weight',
+      title: 'Kg to Lbs Converter: Kilograms to Pounds | All Math Solver',
+      description: 'Free kg to lbs converter: change kilograms to pounds, pounds and ounces or stones, and lbs to kg, using the exact 1 lb = 0.45359237 kg, with steps.',
+      priority: '0.9', changefreq: 'monthly'
+    },
+    {
+      path: '/steel-weight-calculator', section: 'home', calc: 'steel',
+      title: 'Steel Weight Calculator: Bar, Pipe, Plate | All Math Solver',
+      description: 'Free steel weight calculator: weight of round, square, flat and hex bars, pipes, tubes, plates, angles, channels and beams in kg and lb, with steps.',
+      priority: '0.9', changefreq: 'monthly'
+    },
+    {
       path: '/proportion-calculator', section: 'home', calc: 'proportion',
       title: 'Proportion Calculator with Steps | All Math Solver',
       description: 'Free proportion calculator and proportion solver: solve A/B = C/D for the missing value using cross multiplication, explained step by step.',
@@ -132,7 +144,8 @@
     expression: '/', induction: '/mathematical-induction-solver', quadratic: '/quadratic-equation-calculator',
     lcm: '/lcm-calculator', gcf: '/gcf-calculator', percentage: '/percentage-calculator',
     proportion: '/proportion-calculator', age: '/age-calculator', acdc: '/ac-to-dc-calculator',
-    matrix: '/matrix-calculator', gpa: '/gpa-calculator', degree: '/degree-classification-calculator'
+    matrix: '/matrix-calculator', gpa: '/gpa-calculator', degree: '/degree-classification-calculator',
+    weight: '/kg-to-lbs-converter', steel: '/steel-weight-calculator'
   };
   const REDIRECTS = {
     '/index.html': '/', '/home': '/', '/math-solver': '/', '/solver': '/',
@@ -143,6 +156,8 @@
     '/matrix-calculator-with-steps': '/matrix-calculator', '/matrix-solver': '/matrix-calculator', '/determinant-calculator': '/matrix-calculator', '/inverse-matrix-calculator': '/matrix-calculator',
     '/cgpa-calculator': '/gpa-calculator', '/gpa-calculator-with-steps': '/gpa-calculator', '/weighted-gpa-calculator': '/gpa-calculator',
     '/degree-calculator': '/degree-classification-calculator', '/uk-degree-calculator': '/degree-classification-calculator', '/degree-classification': '/degree-classification-calculator',
+    '/kg-to-lbs': '/kg-to-lbs-converter', '/kg-to-pounds': '/kg-to-lbs-converter', '/kg-to-lbs-calculator': '/kg-to-lbs-converter', '/lbs-to-kg': '/kg-to-lbs-converter', '/lbs-to-kg-converter': '/kg-to-lbs-converter', '/pounds-to-kg': '/kg-to-lbs-converter', '/lb-to-kg': '/kg-to-lbs-converter', '/kg-to-lb': '/kg-to-lbs-converter',
+    '/steel-weight': '/steel-weight-calculator', '/metal-weight-calculator': '/steel-weight-calculator', '/steel-calculator': '/steel-weight-calculator', '/pipe-weight-calculator': '/steel-weight-calculator',
     '/sitemap': '/site-map', '/sitemap.html': '/site-map', '/cookies': '/cookie-policy', '/disclaimer-policy': '/disclaimer'
   };
 

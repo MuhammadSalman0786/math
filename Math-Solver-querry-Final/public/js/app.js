@@ -150,6 +150,8 @@ function setupCalculatorUI() {
   setupMatrixInputs();
   setupGpaInputs();
   setupDegreeInputs();
+  setupWeightInputs();
+  setupSteelInputs();
   setupSymbols();
 
   // Calculate button
@@ -172,7 +174,7 @@ function setupCalculatorUI() {
   });
 
   // Enter in the GPA and matrix boxes calculates too (their rows are added on the fly)
-  ['gpaInputs', 'matrixInputs', 'degreeInputs'].forEach(id => document.getElementById(id)?.addEventListener('keydown', (e) => {
+  ['gpaInputs', 'matrixInputs', 'degreeInputs', 'weightInputs', 'steelInputs'].forEach(id => document.getElementById(id)?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); handleCalculate(); }
   }));
 
@@ -921,9 +923,11 @@ const CALC_MODES = {
   matrix: { panel: 'matrixInputs', h1: 'Matrix Calculator', sub: 'Determinant, inverse, transpose, rank, RREF, eigenvalues and matrix arithmetic, with every step and exact fractions.', pill: '<i class="fa-solid fa-table-cells"></i> Matrix Calculator' },
   gpa: { panel: 'gpaInputs', h1: 'GPA Calculator', sub: 'Work out your semester GPA and cumulative CGPA from credit hours and grades, step by step.', pill: '<i class="fa-solid fa-graduation-cap"></i> GPA Calculator' },
   degree: { panel: 'degreeInputs', h1: 'UK Degree Classification Calculator', sub: 'Work out your weighted average from your module marks and credits, and whether it is a First, 2:1, 2:2 or Third.', pill: '<i class="fa-solid fa-award"></i> Degree Calculator (UK)' },
+  weight: { panel: 'weightInputs', h1: 'Kg to Lbs Converter (and Lbs to Kg)', sub: 'Convert kilograms to pounds, pounds and ounces or stones, and pounds back to kilograms, with the working shown.', pill: '<i class="fa-solid fa-weight-scale"></i> Kg ⇄ Lbs Converter' },
+  steel: { panel: 'steelInputs', h1: 'Steel Weight Calculator', sub: 'Find the weight of steel bars, pipes, tubes, plates, angles, channels and beams in kg and lb, from any units.', pill: '<i class="fa-solid fa-ruler-combined"></i> Steel Weight Calculator' },
   acdc: { panel: 'acdcInputs', h1: 'AC to DC Voltage Calculator', sub: 'Calculate rectified DC output voltage from AC peak or RMS waveforms with diode formulas.', pill: '<i class="fa-solid fa-bolt"></i> AC to DC Calculator' }
 };
-const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs'];
+const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs', 'weightInputs', 'steelInputs'];
 const EXPRESSION_MODES = ['expression', 'induction'];
 
 function switchCalculatorMode(mode) {
@@ -1369,6 +1373,19 @@ const KEYBOARDS = {
     { title: 'Modules', keys: [kbA('+ Year 2 module', 'degadd:2', { w: 1 }), kbA('+ Final year module', 'degadd:3', { w: 1 }), kbA('Remove module', 'degdel', { w: 1 }), kbA('Clear all', 'degclear', { w: 1 })] },
     { title: 'Year weights', keys: [kbA('1 : 2', 'degw:1:2', { w: 1 }), kbA('40 / 60', 'degw:40:60', { w: 1 }), kbA('30 / 70', 'degw:30:70', { w: 1 }), kbA('50 / 50', 'degw:50:50', { w: 1 }), kbA('Final only', 'degw:0:100', { w: 1 })] }
   ] },
+  weight: { title: 'Weight Keys', btn: 'Keys', sections: [
+    { title: 'Convert', keys: [kbA('kg → lb', 'wtdir:kg2lb', { w: 1 }), kbA('lb → kg', 'wtdir:lb2kg', { w: 1 }), kbA('⇄ Swap', 'wtswap', { w: 1 })] },
+    { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.'), kbT('/', '/', { h: 'Fraction, e.g. 3/4' }), kbT('␣', ' ', { h: 'Space, for mixed numbers such as 2 1/2' })]) },
+    { title: 'Common weights', keys: ['1', '5', '10', '50', '70', '100'].map(v => kbA(v, 'wtset:' + v, { h: 'Put ' + v + ' in the box' })) },
+    { title: 'Edit', keys: EDIT_KEYS }
+  ] },
+  steel: { title: 'Steel Keys', btn: 'Keys', sections: [
+    { title: 'Shape', keys: [['round', 'Round'], ['square', 'Square'], ['flat', 'Flat'], ['hex', 'Hex'], ['plate', 'Plate'], ['pipe', 'Pipe'], ['sqtube', 'Sq. tube'], ['recttube', 'Rect. tube'], ['angle', 'Angle'], ['channel', 'Channel'], ['beam', 'I-beam'], ['tbar', 'T-bar']].map(([v, l]) => kbA(l, 'stshape:' + v, { w: 1 })) },
+    { title: 'Material', keys: [['mild', 'Mild steel'], ['ss304', 'SS 304'], ['ss316', 'SS 316'], ['castiron', 'Cast iron'], ['aluminium', 'Aluminium'], ['copper', 'Copper'], ['brass', 'Brass']].map(([v, l]) => kbA(l, 'stmat:' + v, { w: 1 })) },
+    { title: 'Unit of the highlighted size', keys: ['mm', 'cm', 'm', 'in', 'ft', 'yd'].map(u => kbA(u, 'stunit:' + u, { h: 'Set this size in ' + u })) },
+    { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.')]) },
+    { title: 'Edit', keys: EDIT_KEYS }
+  ] },
   gpa: { title: 'GPA Keys', btn: 'GPA keys', sections: [
     { title: 'Grade', keys: ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F'].map(g => kbA(g.replace('-', '−'), 'grade:' + g, { h: 'Set this grade for the highlighted course' })) },
     { title: 'Credit hours', keys: ['0.5', '1', '2', '3', '4', '5'].map(c => kbA(c + ' cr', 'credits:' + c, { h: c + ' credit hours for the highlighted course' })) },
@@ -1382,6 +1399,7 @@ const KEYBOARDS = {
 const KB_FIELDS = {
   quadratic: '#quadA, #quadB, #quadC', lcm: '#numbersInput', gcf: '#numbersInput', percentage: '#percentX, #percentY',
   proportion: '#propA, #propB, #propC, #propD', acdc: '#acdcVoltage', age: '#dobInput',
+  weight: '#wtValue, #wtOz', steel: '#steelDims input, #steelDensity, #steelQty, #steelPrice',
   matrix: '#matrixInputs .mx-cell, #matrixK, #matrixN', degree: '#degreeInputs .degree-row input, #degreeW2, #degreeW3', gpa: '#gpaRows input:not([hidden]), #gpaPrev, #gpaPrevCredits'
 };
 let kbTarget = null;
@@ -1401,7 +1419,7 @@ function currentKbTarget() {
   const fields = kbFields();
   if (kbTarget && fields.includes(kbTarget)) return kbTarget;
   // start in the box people fill most: the unknown (proportion), the mark (degree), the credits (GPA)
-  const prefer = { proportion: '#propD', degree: '.deg-mark', gpa: '.gpa-credits' }[currentMode];
+  const prefer = { proportion: '#propD', degree: '.deg-mark', gpa: '.gpa-credits', weight: '#wtValue' }[currentMode];
   const def = (prefer && fields.find(f => f.matches(prefer))) || fields[0];
   setKbTarget(def || null);
   return kbTarget;
@@ -1617,6 +1635,143 @@ function runKeyAction(a) {
   } else if (cmd.startsWith('mx') || cmd === 'mxswap') matrixKeyAction(cmd, p1);
   else if (cmd === 'grade' || cmd === 'credits' || cmd === 'gpa' || cmd === 'gtype') gpaKeyAction(cmd, p1);
   else if (cmd.startsWith('deg')) degreeKeyAction(cmd, p1, p2);
+  else if (cmd.startsWith('wt')) weightKeyAction(cmd, p1);
+  else if (cmd.startsWith('st')) steelKeyAction(cmd, p1, el);
+}
+
+/* ===================================================
+   KG <-> LB CONVERTER inputs
+   =================================================== */
+function wtDir() { return document.querySelector('.wt-dir-btn.active')?.dataset.wtDir === 'lb2kg' ? 'lb2kg' : 'kg2lb'; }
+function setWtDir(dir) {
+  document.querySelectorAll('.wt-dir-btn').forEach(b => { const on = b.dataset.wtDir === dir; b.classList.toggle('active', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  const lab = document.getElementById('wtValueLabel'), box = document.getElementById('wtValue');
+  if (lab) lab.textContent = dir === 'kg2lb' ? 'Weight in kilograms (kg)' : 'Weight in pounds (lb)';
+  if (box) box.placeholder = dir === 'kg2lb' ? 'e.g. 70' : 'e.g. 150';
+  const oz = document.getElementById('wtOzWrap');
+  if (oz) oz.hidden = dir !== 'lb2kg';
+  wtLive();
+}
+// exact live answer for plain decimals (1 lb = 0.45359237 kg), the full working comes from Calculate
+function wtLive() {
+  const out = document.getElementById('wtLive');
+  if (typeof BigInt !== 'function') return;
+  const B = BigInt;
+  if (!out) return;
+  const dec = (v) => {
+    v = String(v || '').trim();
+    if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(v)) v = v.replace(/,/g, ''); else v = v.replace(',', '.');
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(v) || v.length > 18) return null;
+    const [i, f = ''] = v.split('.');
+    return { n: BigInt((i || '0') + f), d: B(10) ** BigInt(f.length) };
+  };
+  const r4 = (n, d) => { const q = (n * B(20000) + d) / (B(2) * d); const i = q / B(10000), f = (q % B(10000)).toString().padStart(4, '0').replace(/0+$/, ''); return f ? `${i}.${f}` : `${i}`; };
+  const dir = wtDir();
+  const a = dec(document.getElementById('wtValue')?.value);
+  const ozRaw = dir === 'lb2kg' ? String(document.getElementById('wtOz')?.value || '').trim() : '';
+  const oz = ozRaw ? dec(ozRaw) : { n: B(0), d: B(1) };
+  if ((!a && !(ozRaw && oz)) || !oz) { out.textContent = ''; return; }
+  const v = a || { n: B(0), d: B(1) };
+  if (dir === 'kg2lb') out.textContent = `= ${r4(v.n * B(100000000), v.d * B(45359237))} lb`;
+  else {
+    const n = (v.n * oz.d * B(16) + oz.n * v.d) * B(45359237), d = v.d * oz.d * B(16) * B(100000000);
+    out.textContent = `= ${r4(n, d)} kg`;
+  }
+}
+function setupWeightInputs() {
+  if (!document.getElementById('weightInputs')) return;
+  document.querySelectorAll('.wt-dir-btn').forEach(b => b.addEventListener('click', () => setWtDir(b.dataset.wtDir)));
+  document.getElementById('btnWtSwap')?.addEventListener('click', () => setWtDir(wtDir() === 'kg2lb' ? 'lb2kg' : 'kg2lb'));
+  ['wtValue', 'wtOz'].forEach(id => document.getElementById(id)?.addEventListener('input', wtLive));
+}
+function weightKeyAction(cmd, p1) {
+  if (cmd === 'wtdir') setWtDir(p1);
+  else if (cmd === 'wtswap') setWtDir(wtDir() === 'kg2lb' ? 'lb2kg' : 'kg2lb');
+  else if (cmd === 'wtset') { const b = document.getElementById('wtValue'); if (b) { setKbTarget(b); setBox(b, p1, p1.length); } }
+}
+
+/* ===================================================
+   STEEL WEIGHT CALCULATOR inputs (sizes depend on the shape)
+   =================================================== */
+const STEEL_SHAPES = {
+  round: { dims: ['d', 'L'], labels: { d: 'Diameter', L: 'Length' } },
+  square: { dims: ['a', 'L'], labels: { a: 'Side', L: 'Length' } },
+  flat: { dims: ['w', 't', 'L'], labels: { w: 'Width', t: 'Thickness', L: 'Length' } },
+  hex: { dims: ['s', 'L'], labels: { s: 'Width across flats', L: 'Length' } },
+  octagon: { dims: ['s', 'L'], labels: { s: 'Width across flats', L: 'Length' } },
+  plate: { dims: ['L', 'w', 't'], labels: { L: 'Length', w: 'Width', t: 'Thickness' } },
+  pipe: { dims: ['d', 't', 'L'], labels: { d: 'Outside diameter', t: 'Wall thickness', L: 'Length' } },
+  sqtube: { dims: ['a', 't', 'L'], labels: { a: 'Outside side', t: 'Wall thickness', L: 'Length' } },
+  recttube: { dims: ['w', 'h', 't', 'L'], labels: { w: 'Outside width', h: 'Outside height', t: 'Wall thickness', L: 'Length' } },
+  angle: { dims: ['a', 'b', 't', 'L'], labels: { a: 'Leg A', b: 'Leg B', t: 'Thickness', L: 'Length' } },
+  channel: { dims: ['h', 'b', 'tw', 'tf', 'L'], labels: { h: 'Height (depth)', b: 'Flange width', tw: 'Web thickness', tf: 'Flange thickness', L: 'Length' } },
+  beam: { dims: ['h', 'b', 'tw', 'tf', 'L'], labels: { h: 'Height (depth)', b: 'Flange width', tw: 'Web thickness', tf: 'Flange thickness', L: 'Length' } },
+  tbar: { dims: ['b', 'h', 't', 'L'], labels: { b: 'Flange width', h: 'Height', t: 'Thickness', L: 'Length' } }
+};
+const STEEL_UNITS = ['mm', 'cm', 'm', 'in', 'ft', 'yd'];
+const steelSaved = {}; // sizes typed so far, kept when the shape changes (diameter -> outside diameter)
+function steelBuild() {
+  const box = document.getElementById('steelDims');
+  const shape = document.getElementById('steelShape')?.value || 'round';
+  const S = STEEL_SHAPES[shape] || STEEL_SHAPES.round;
+  if (!box) return;
+  box.querySelectorAll('.steel-dim').forEach(r => { steelSaved[r.dataset.dim] = { v: r.querySelector('input').value, u: r.querySelector('select').value }; });
+  box.textContent = '';
+  S.dims.forEach(k => {
+    const label = S.labels[k];
+    const old = steelSaved[k];
+    const row = document.createElement('div');
+    row.className = 'acdc-field steel-dim';
+    row.dataset.dim = k; row.dataset.label = label;
+    const id = 'steelDim_' + k;
+    row.innerHTML = `<label class="input-label" for="${id}"></label><div class="steel-dim-row"><input type="text" id="${id}" class="prop-input" inputmode="decimal" autocomplete="off"><select class="prop-select steel-unit" aria-label="Unit"></select></div>`;
+    row.querySelector('label').textContent = label;
+    const inp = row.querySelector('input'), sel = row.querySelector('select');
+    STEEL_UNITS.forEach(u => { const o = document.createElement('option'); o.value = u; o.textContent = u; sel.appendChild(o); });
+    inp.placeholder = k === 'L' ? (shape === 'plate' ? 'e.g. 2' : 'e.g. 6') : 'e.g. ' + ({ d: 25, a: 20, s: 20, w: 50, h: 100, b: 50, t: 5, tw: 5, tf: 8 }[k] || 10);
+    if (shape === 'plate' && k === 'w') inp.placeholder = 'e.g. 1';
+    const defU = (k === 'L' || (shape === 'plate' && k === 'w')) ? 'm' : 'mm';
+    inp.value = old ? old.v : '';
+    sel.value = old ? old.u : (steelUnitPref[k === 'L' || (shape === 'plate' && k === 'w') ? 'long' : 'short'] || defU);
+    sel.addEventListener('change', () => { steelUnitPref[(k === 'L' || (shape === 'plate' && k === 'w')) ? 'long' : 'short'] = sel.value; });
+    box.appendChild(row);
+  });
+  if (!document.getElementById('symbolsDrawer')?.classList.contains('hidden') && currentMode === 'steel') {
+    kbTarget = null; currentKbTarget();
+    if (isCoarse()) box.querySelectorAll('input').forEach(el => { el.setAttribute('data-im', 'decimal'); el.setAttribute('inputmode', 'none'); });
+  }
+}
+const steelUnitPref = {};
+function steelPayload() {
+  const shape = document.getElementById('steelShape').value;
+  const dims = {};
+  document.querySelectorAll('#steelDims .steel-dim').forEach(r => { dims[r.dataset.dim] = { v: r.querySelector('input').value, u: r.querySelector('select').value }; });
+  return {
+    shape, material: document.getElementById('steelMaterial').value,
+    density: document.getElementById('steelDensity').value, densityUnit: document.getElementById('steelDensityUnit').value,
+    dims, qty: document.getElementById('steelQty').value, price: document.getElementById('steelPrice').value
+  };
+}
+function steelMaterialChanged() {
+  const custom = document.getElementById('steelMaterial')?.value === 'custom';
+  const w = document.getElementById('steelDensityWrap');
+  if (w) w.hidden = !custom;
+}
+function setupSteelInputs() {
+  if (!document.getElementById('steelInputs')) return;
+  document.getElementById('steelShape')?.addEventListener('change', steelBuild);
+  document.getElementById('steelMaterial')?.addEventListener('change', steelMaterialChanged);
+  steelBuild();
+  steelMaterialChanged();
+}
+function steelKeyAction(cmd, p1, el) {
+  if (cmd === 'stshape') { const s = document.getElementById('steelShape'); if (s) { s.value = p1; steelBuild(); } }
+  else if (cmd === 'stmat') { const s = document.getElementById('steelMaterial'); if (s) { s.value = p1; steelMaterialChanged(); } }
+  else if (cmd === 'stunit') {
+    const row = el && el.closest('.steel-dim');
+    const sel = row ? row.querySelector('select') : document.querySelector('#steelDims select');
+    if (sel) { sel.value = p1; sel.dispatchEvent(new Event('change')); }
+  }
 }
 
 /* ===================================================
@@ -2169,6 +2324,19 @@ async function handleCalculate() {
     const op = document.getElementById('matrixOp').value;
     payload = { op, a: mxRead('a'), k: document.getElementById('matrixK').value, n: document.getElementById('matrixN').value };
     if (MX_TWO_OPS.includes(op)) payload.b = mxRead('b');
+  } else if (currentMode === 'weight') {
+    payload = { dir: wtDir(), value: document.getElementById('wtValue').value, oz: wtDir() === 'lb2kg' ? document.getElementById('wtOz').value : '' };
+    if (!String(payload.value).trim() && !String(payload.oz).trim()) {
+      showToast("Input Required", wtDir() === 'kg2lb' ? "Enter the weight in kilograms, e.g. 70." : "Enter the weight in pounds, e.g. 150.", "warning");
+      return;
+    }
+  } else if (currentMode === 'steel') {
+    payload = steelPayload();
+    const missing = Object.keys(payload.dims).find(k => !String(payload.dims[k].v).trim());
+    if (missing) {
+      showToast("Input Required", `Enter the ${STEEL_SHAPES[payload.shape].labels[missing].toLowerCase()}.`, "warning");
+      return;
+    }
   } else if (currentMode === 'degree') {
     payload = degreePayload();
     if (!payload.year2.concat(payload.year3).some(m => m.mark)) {

@@ -237,6 +237,53 @@ const CALC_CONTENT = {
       { q: 'Does this work for integrated masters or Scottish degrees?', a: 'You can use custom weights for any two stages, for example the third and fourth years of an integrated master\'s or a Scottish honours degree. Enter the modules of the earlier stage under Year 2 and the later stage under the final year.' }
     ]
   },
+  weight: {
+    answer: { q: 'How do you convert kg to lbs?', a: 'Divide the kilograms by 0.45359237, or multiply by about 2.20462, because one pound is exactly 0.45359237 kg. For example 70 kg ÷ 0.45359237 ≈ 154.32 lb, which is 154 lb 5.2 oz or 11 st 0.3 lb. To go back from pounds to kilograms, multiply by 0.45359237.' },
+    descCard: 'descWeight',
+    howTitle: 'How to use the kg to lbs converter',
+    how: [
+      'Choose <strong>kg → lb</strong> to change kilograms to pounds, or <strong>lb → kg</strong> to change pounds to kilograms. The ⇄ button swaps them.',
+      'Type the weight. Decimals (<code>2.5</code>), fractions (<code>3/4</code>) and mixed numbers (<code>2 1/2</code>) all work. In lb → kg you can also add <strong>ounces</strong>, for example 7 lb 8 oz.',
+      'The answer appears as you type. Press <strong>Calculate</strong> to see every step, plus pounds and ounces, stones and pounds, or grams.'
+    ],
+    example: { q: 'Convert 70 kg to pounds', a: '70 ÷ 0.45359237 ≈ 154.3236 lb = 154 lb 5.18 oz = 11 st 0.32 lb' },
+    examples: [
+      { title: 'Kilograms to pounds and ounces', q: 'Convert 50 kg to pounds', steps: ['1 lb = 0.45359237 kg, so divide: 50 ÷ 0.45359237 = 110.231131 lb.', 'Whole pounds: 110. Decimal part × 16: 0.231131 × 16 = 3.70 oz.', 'In stones: 110.231 ÷ 14 = 7 st, with 12.23 lb left over.'], a: '50 kg ≈ 110.2311 lb = 110 lb 3.7 oz = 7 st 12.23 lb' },
+      { title: 'Pounds and ounces to kilograms', q: 'Convert 7 lb 8 oz (a baby\'s weight) to kg', steps: ['Change the ounces to pounds: 8 ÷ 16 = 0.5 lb, so the weight is 7.5 lb.', 'Multiply by 0.45359237: 7.5 × 0.45359237 = 3.401942775 kg.', 'In grams: 3.401942775 × 1000 ≈ 3401.94 g.'], a: '7 lb 8 oz ≈ 3.4019 kg (about 3402 g)' }
+    ],
+    related: [['/steel-weight-calculator', 'Steel Weight Calculator'], ['/percentage-calculator', 'Percentage Calculator'], ['/proportion-calculator', 'Proportion Calculator']],
+    faqs: [
+      { q: 'How many pounds are in a kilogram?', a: 'One kilogram is about 2.20462 pounds (exactly 1 ÷ 0.45359237 lb). A quick mental rule is to double the kilograms and add 10%: 70 kg → 140 + 14 = 154 lb.' },
+      { q: 'How do I convert pounds to kilograms?', a: 'Multiply the pounds by 0.45359237. For example 150 lb × 0.45359237 = 68.0389 kg. If you also have ounces, divide them by 16 and add them to the pounds first.' },
+      { q: 'How many ounces are in a pound, and pounds in a stone?', a: 'There are 16 ounces in one pound and 14 pounds in one stone. So 1 kg is 2 lb 3.27 oz, and 70 kg is 11 st 0.32 lb.' },
+      { q: 'Is the US pound the same as the UK pound?', a: 'Yes. Since 1959 the US, the UK and other countries use the same international avoirdupois pound of exactly 0.45359237 kg. The troy pound used for gold is different (about 0.373 kg).' },
+      { q: 'How accurate is this converter?', a: 'It uses the exact definition 1 lb = 0.45359237 kg and exact fractions, and only rounds the final answer (4 decimal places for kg and lb, 2 for ounces).' }
+    ]
+  },
+  steel: {
+    answer: { q: 'How do you calculate the weight of steel?', a: 'Weight = volume × density. Find the volume from the shape (cross-section area × length for bars and pipes, length × width × thickness for plates) and multiply by the density of steel, 7850 kg/m³ (7.85 g/cm³). For example a 25 mm round bar, 1 m long: π/4 × 25² × 1000 mm³ = 490.87 cm³, × 7.85 g/cm³ ≈ 3.85 kg.' },
+    descCard: 'descSteel',
+    howTitle: 'How to use the steel weight calculator',
+    how: [
+      'Choose the <strong>material</strong>: mild steel, stainless steel 304 or 316, cast iron, aluminium, copper, brass and more, or enter your own density.',
+      'Choose the <strong>shape</strong>, then enter each size and pick its unit (mm, cm, m, in, ft or yd). For tubes and sections the thickness is the wall or plate thickness.',
+      'Add the <strong>quantity</strong> and, if you like, a <strong>price per kg</strong>, then press <strong>Calculate</strong> to see the weight of one piece and all pieces in kg and lb, the weight per metre and the cost.'
+    ],
+    example: { q: 'Mild steel round bar, diameter 25 mm, length 1 m', a: 'A = π/4 × 25² = 490.874 mm², V = 490.874 cm³, weight = 490.874 × 7.85 ≈ 3.853 kg (8.495 lb)' },
+    examples: [
+      { title: 'Steel plate', q: 'Weight of a mild steel plate 2 m × 1 m × 10 mm', steps: ['Sizes in mm: 2000 × 1000 × 10.', 'Volume = 2000 × 1000 × 10 = 20,000,000 mm³ = 20,000 cm³.', 'Weight = 20,000 cm³ × 7.85 g/cm³ = 157,000 g.'], a: '157 kg (346.13 lb), or 78.5 kg per square metre' },
+      { title: 'Steel pipe', q: 'Weight of 1 m of mild steel pipe, 60.3 mm outside diameter, 3.9 mm wall', steps: ['Ring area = π/4 × (60.3² − 52.5²) = π × 3.9 × (60.3 − 3.9) ≈ 691.025 mm².', 'Volume = 691.025 mm² × 1000 mm = 691.025 cm³.', 'Weight = 691.025 × 7.85 ≈ 5424.54 g.'], a: '≈ 5.425 kg per metre (11.959 lb)' },
+      { title: 'Aluminium flat bar', q: 'Weight of an aluminium flat bar 50 mm × 6 mm, 3 m long', steps: ['Area = 50 × 6 = 300 mm².', 'Volume = 300 × 3000 = 900,000 mm³ = 900 cm³.', 'Aluminium is 2.7 g/cm³: 900 × 2.7 = 2430 g.'], a: '2.43 kg (5.357 lb)' }
+    ],
+    related: [['/kg-to-lbs-converter', 'Kg to Lbs Converter'], ['/percentage-calculator', 'Percentage Calculator'], ['/', 'Math Solver']],
+    faqs: [
+      { q: 'What is the density of steel?', a: 'Mild (carbon) steel is about 7850 kg/m³, which is 7.85 g/cm³ or 0.2836 lb/in³. Stainless steel is slightly heavier: about 7930 kg/m³ for grade 304 and 7980 kg/m³ for 316.' },
+      { q: 'What is the formula for the weight of a steel round bar?', a: 'Weight = π/4 × D² × L × density. With D in mm and the answer in kg per metre for mild steel, this is D² × 0.006165, often written D²/162. A 12 mm bar weighs about 0.888 kg/m.' },
+      { q: 'How do I calculate the weight of a steel plate or sheet?', a: 'Multiply length × width × thickness to get the volume and then by the density. A plate 1 m × 1 m × 1 mm of mild steel weighs 7.85 kg, so each millimetre of thickness adds 7.85 kg per square metre.' },
+      { q: 'How do I calculate the weight of a steel pipe?', a: 'Use the ring area: A = π/4 × (D² − (D − 2t)²) = π × t × (D − t), where D is the outside diameter and t the wall thickness. Multiply by the length and the density. For mild steel, kg/m = 0.02466 × t × (D − t) with sizes in mm.' },
+      { q: 'Why is my answer slightly different from a steel table?', a: 'Steel tables for angles, channels and beams include the rounded corners (root radii) of rolled sections and use nominal sizes, so they can differ from the sharp-corner value by a few per cent. For bars, plates and pipes the answer matches the tables.' }
+    ]
+  },
   acdc: {
     answer: { q: 'How do you convert AC voltage to DC?', a: 'Find the peak voltage first: V_peak = V_RMS × √2. An ideal full-wave rectifier gives V_DC = 2 × V_peak / π ≈ 0.637 × V_peak, and a half-wave rectifier gives V_peak / π ≈ 0.318 × V_peak. So 230 V RMS gives about 207 V DC with a full-wave bridge.' },
     descCard: 'descAcdc',

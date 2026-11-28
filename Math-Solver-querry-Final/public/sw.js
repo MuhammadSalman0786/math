@@ -33,7 +33,7 @@ const CORE_FILES = [
 const EXTRA_PAGES = [
   '/mathematical-induction-solver', '/quadratic-equation-calculator', '/lcm-calculator', '/gcf-calculator',
   '/percentage-calculator', '/proportion-calculator', '/age-calculator', '/ac-to-dc-calculator',
-  '/matrix-calculator', '/gpa-calculator', '/degree-classification-calculator',
+  '/matrix-calculator', '/gpa-calculator', '/degree-classification-calculator', '/kg-to-lbs-converter', '/steel-weight-calculator',
   '/about', '/contact', '/privacy-policy', '/terms-and-conditions', '/disclaimer', '/cookie-policy', '/site-map'
 ];
 

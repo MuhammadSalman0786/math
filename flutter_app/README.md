@@ -4,13 +4,13 @@ Native Android app for allmathsolver.com, built with Flutter. It has its own scr
 
 - **Simple** – phone-style calculator with **History** (top-left of the calculator, kept on the phone, works offline)
 - **Solver** – Math Solver with its own maths keyboard in sections (123, Basic, Algebra, Trigonometry, Calculus, Matrices & Vectors, Statistics, Complex, Induction) and full step-by-step solutions
-- **Calculators** – Induction, Quadratic, Matrix, GPA (with US weighted GPA), UK Degree Classification, LCM, GCF/HCF, Percentage, Proportion, Age, AC to DC; each with its own keys
+- **Calculators** – Induction, Quadratic, Matrix, GPA (with US weighted GPA), UK Degree Classification, Kg to Lbs Converter, Steel Weight, LCM, GCF/HCF, Percentage, Proportion, Age, AC to DC; each with its own keys
 - **Recents** – solutions saved on the phone, plus the account history from the website when signed in
 - Login / sign up (same accounts as the website), light / dark theme, AdMob banner + occasional full-screen ad, Google consent form (EEA/UK)
 
 **Online + offline (hybrid).** With internet, every question goes to the website's server (`https://allmathsolver.com/api/solve`): newest engine, history saved to the account, ads load. Without internet, the **same engine runs on the phone** (`assets/offline/ams-engine.js`, the website's solver bundled into one JavaScript file and run in a hidden Android WebView), so every question still gets the same answer and steps. Offline answers show "Solved offline on your phone" and are kept in Recents on the phone.
 
-Package name: `com.allmathsolver.app` (same as the earlier app, so it installs as an update). Version 2.0.0 (version code 3).
+Package name: `com.allmathsolver.app` (same as the earlier app, so it installs as an update). Version 2.1.0 (version code 4).
 
 ---
 
@@ -55,7 +55,7 @@ storeFile=C:\\path\\to\\allmathsolver.keystore
 
 The keystore and passwords are kept on the server (`~/android-build/app/`). **Every update must be signed with the same key** – keep a safe backup and never put it on GitHub.
 
-A ready, signed build is in `release/` in this folder (built on the server): `all-math-solver-2.0.0.aab` (for Play) and `all-math-solver-2.0.0.apk` (for testing on a phone).
+A ready, signed build is in `release/` in this folder (built on the server): `all-math-solver-2.1.0.aab` (for Play) and `all-math-solver-2.1.0.apk` (for testing on a phone).
 
 ## 4. Play Console checklist
 
@@ -75,7 +75,7 @@ npm install --no-save esbuild@0.24.2
 node scripts/build-offline-engine.js ../flutter_app/assets/offline/ams-engine.js
 ```
 
-The file is about 1.6 MB. It was checked in Chrome (the engine inside Android WebView) and in QuickJS against the server on 1434 questions: every answer and step was identical.
+The file is about 1.6 MB. It was checked in Chrome (the engine inside Android WebView) and in QuickJS against the server on 1434 questions (and on 2334 kg/lb and steel weight questions in version 2.1.0): every answer and step was identical.
 
 ## Code map
 
@@ -91,5 +91,5 @@ The file is about 1.6 MB. It was checked in Chrome (the engine inside Android We
 | `lib/widgets/math_view.dart` | Draws formulas and step-by-step solutions |
 | `lib/screens/simple_calc.dart` | Simple calculator + history |
 | `lib/screens/solver.dart` | Math / Induction solver and the maths keyboard |
-| `lib/screens/calculators.dart`, `calculators2.dart` | All calculators |
+| `lib/screens/calculators.dart`, `calculators2.dart`, `calculators3.dart` | All calculators (calculators3: kg ⇄ lb and steel weight) |
 | `test/tex_test.dart` | Checks that 367 real solution formulas draw correctly |
