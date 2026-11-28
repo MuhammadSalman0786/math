@@ -200,6 +200,13 @@
               <span class="dropdown-item-desc">Bars, pipes, plates, beams and more</span>
             </div>
           </a>
+          <a href="/pipe-weight-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="pipe">
+            <div class="dropdown-icon-box bg-cyan"><i class="fa-solid fa-ring"></i></div>
+            <div class="dropdown-item-info">
+              <span class="dropdown-item-title">Pipe Weight Calculator</span>
+              <span class="dropdown-item-desc">Steel pipe kg/m, NPS Schedule 40 / 80</span>
+            </div>
+          </a>
           <a href="/age-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="age">
             <div class="dropdown-icon-box bg-amber"><i class="fa-solid fa-calendar-days"></i></div>
             <div class="dropdown-item-info">
@@ -475,6 +482,82 @@
               <div class="acdc-field">
                 <label class="input-label" for="steelPrice">Price per kg (optional)</label>
                 <input type="text" id="steelPrice" class="prop-input" placeholder="e.g. 1.2" inputmode="decimal" autocomplete="off">
+              </div>
+            </div>
+          </div>
+
+          <div id="pipeInputs" class="input-view hidden">
+            <div class="percent-pair">
+              <div class="acdc-field">
+                <label class="input-label" for="pipeMaterial"><i class="fa-solid fa-cubes"></i> Material</label>
+                <select id="pipeMaterial" class="prop-select">
+                  <option value="mild">Mild steel / carbon steel (7850 kg/m³)</option>
+                  <option value="ss304">Stainless steel 304 (7930 kg/m³)</option>
+                  <option value="ss316">Stainless steel 316 (7980 kg/m³)</option>
+                  <option value="castiron">Cast iron, grey (7200 kg/m³)</option>
+                  <option value="aluminium">Aluminium (2700 kg/m³)</option>
+                  <option value="copper">Copper (8960 kg/m³)</option>
+                  <option value="brass">Brass (8500 kg/m³)</option>
+                  <option value="bronze">Bronze (8800 kg/m³)</option>
+                  <option value="titanium">Titanium (4500 kg/m³)</option>
+                  <option value="custom">Other: enter density…</option>
+                </select>
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="pipeMode"><i class="fa-solid fa-ring"></i> Pipe size given as</label>
+                <select id="pipeMode" class="prop-select">
+                  <option value="wall">Outside diameter + wall thickness</option>
+                  <option value="id">Outside diameter + inside diameter</option>
+                  <option value="nps">Standard size (NPS, Schedule 40 / 80)</option>
+                </select>
+              </div>
+            </div>
+            <div class="percent-pair" id="pipeDensityWrap" hidden>
+              <div class="acdc-field">
+                <label class="input-label" for="pipeDensity">Density</label>
+                <input type="text" id="pipeDensity" class="prop-input" placeholder="e.g. 7850" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="pipeDensityUnit">Density unit</label>
+                <select id="pipeDensityUnit" class="prop-select"><option value="kgm3">kg/m³</option><option value="gcm3">g/cm³</option><option value="lbin3">lb/in³</option><option value="lbft3">lb/ft³</option></select>
+              </div>
+            </div>
+            <div class="percent-pair" id="pipeNpsWrap" hidden>
+              <div class="acdc-field">
+                <label class="input-label" for="pipeNps">Nominal pipe size (NPS)</label>
+                <select id="pipeNps" class="prop-select"><option value="1/8">1/8&quot;</option><option value="1/4">1/4&quot;</option><option value="3/8">3/8&quot;</option><option value="1/2">1/2&quot;</option><option value="3/4">3/4&quot;</option><option value="1">1&quot;</option><option value="1-1/4">1-1/4&quot;</option><option value="1-1/2">1-1/2&quot;</option><option value="2" selected>2&quot;</option><option value="2-1/2">2-1/2&quot;</option><option value="3">3&quot;</option><option value="4">4&quot;</option><option value="5">5&quot;</option><option value="6">6&quot;</option><option value="8">8&quot;</option><option value="10">10&quot;</option><option value="12">12&quot;</option></select>
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="pipeSch">Schedule</label>
+                <select id="pipeSch" class="prop-select"><option value="40">Schedule 40 (STD)</option><option value="80">Schedule 80 (XS)</option></select>
+              </div>
+            </div>
+            <div class="steel-dims" id="pipeSizeWrap">
+              <div class="acdc-field">
+                <label class="input-label" for="pipeOD">Outside diameter (OD)</label>
+                <div class="steel-dim-row"><input type="text" id="pipeOD" class="prop-input" placeholder="e.g. 60.3" inputmode="decimal" autocomplete="off"><select id="pipeODUnit" class="prop-select steel-unit" aria-label="Unit of the outside diameter"><option value="mm" selected>mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">in</option><option value="ft">ft</option><option value="yd">yd</option></select></div>
+              </div>
+              <div class="acdc-field" id="pipeWallWrap">
+                <label class="input-label" for="pipeWall">Wall thickness</label>
+                <div class="steel-dim-row"><input type="text" id="pipeWall" class="prop-input" placeholder="e.g. 3.9" inputmode="decimal" autocomplete="off"><select id="pipeWallUnit" class="prop-select steel-unit" aria-label="Unit of the wall thickness"><option value="mm" selected>mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">in</option><option value="ft">ft</option><option value="yd">yd</option></select></div>
+              </div>
+              <div class="acdc-field" id="pipeIDWrap" hidden>
+                <label class="input-label" for="pipeID">Inside diameter (ID)</label>
+                <div class="steel-dim-row"><input type="text" id="pipeID" class="prop-input" placeholder="e.g. 52.5" inputmode="decimal" autocomplete="off"><select id="pipeIDUnit" class="prop-select steel-unit" aria-label="Unit of the inside diameter"><option value="mm" selected>mm</option><option value="cm">cm</option><option value="m">m</option><option value="in">in</option><option value="ft">ft</option><option value="yd">yd</option></select></div>
+              </div>
+            </div>
+            <div class="steel-dims pipe-row">
+              <div class="acdc-field">
+                <label class="input-label" for="pipeL">Length</label>
+                <div class="steel-dim-row"><input type="text" id="pipeL" class="prop-input" placeholder="e.g. 6" inputmode="decimal" autocomplete="off"><select id="pipeLUnit" class="prop-select steel-unit" aria-label="Unit of the length"><option value="mm">mm</option><option value="cm">cm</option><option value="m" selected>m</option><option value="in">in</option><option value="ft">ft</option><option value="yd">yd</option></select></div>
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="pipeQty">Quantity (pieces)</label>
+                <input type="text" id="pipeQty" class="prop-input" value="1" inputmode="numeric" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="pipePrice">Price per kg (optional)</label>
+                <input type="text" id="pipePrice" class="prop-input" placeholder="e.g. 1.2" inputmode="decimal" autocomplete="off">
               </div>
             </div>
           </div>
@@ -875,6 +958,22 @@
             </p>
           </div>
 
+          <div class="calc-desc-card" id="descPipe">
+            <div class="desc-card-header">
+              <i class="fa-solid fa-ring desc-icon text-cyan"></i>
+              <div>
+                <h3 class="desc-card-title">About the Pipe Weight Calculator</h3>
+                <span class="desc-card-subtitle">Weight of round pipe and tube from OD and wall thickness, OD and ID, or NPS and schedule</span>
+              </div>
+            </div>
+            <p class="desc-paragraph">
+              A pipe's cross-section is a ring, so its area is <strong>π × t × (D − t)</strong>, where D is the outside diameter and t the wall thickness. Multiply the area by the length and the density of the metal to get the weight. For mild steel (7850 kg/m³) this gives the well-known rule <strong>kg/m = 0.02466 × t × (D − t)</strong> with sizes in mm.
+            </p>
+            <p class="desc-paragraph">
+              For standard steel pipe you can pick the nominal size (NPS ⅛" to 12") and Schedule 40 or 80; the outside diameter and wall come from the ASME B36.10 pipe table. The answer shows the weight of one pipe and of all pipes in kg and lb, the weight per metre and per foot, the cost and how much water the pipe holds.
+            </p>
+          </div>
+
           <div class="calc-desc-card" id="descSteel">
             <div class="desc-card-header">
               <i class="fa-solid fa-ruler-combined desc-icon text-blue"></i>
@@ -1271,6 +1370,7 @@
             <li><a href="/degree-classification-calculator" class="nav-link-action" data-target="solver" data-calc="degree" title="UK Degree Classification Calculator">UK Degree Calculator</a></li>
             <li><a href="/kg-to-lbs-converter" class="nav-link-action" data-target="solver" data-calc="weight" title="Kg to Lbs Converter">Kg to Lbs Converter</a></li>
             <li><a href="/steel-weight-calculator" class="nav-link-action" data-target="solver" data-calc="steel">Steel Weight Calculator</a></li>
+            <li><a href="/pipe-weight-calculator" class="nav-link-action" data-target="solver" data-calc="pipe">Pipe Weight Calculator</a></li>
             <li><a href="/age-calculator" class="nav-link-action" data-target="solver" data-calc="age">Age Calculator</a></li>
             <li><a href="/ac-to-dc-calculator" class="nav-link-action" data-target="solver" data-calc="acdc">AC to DC Calculator</a></li>
           </ul>
@@ -1338,50 +1438,61 @@
         <i class="fa-solid fa-envelope"></i> <span>Contact Us</span>
       </a>
       <div class="mobile-nav-divider"></div>
-      <div class="mobile-nav-subtitle">Calculators & Solvers</div>
-      <a href="/" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="expression">
-        <i class="fa-solid fa-square-root-variable"></i> <span>Math Solver</span>
-      </a>
-      <a href="/mathematical-induction-solver" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="induction">
-        <i class="fa-solid fa-stairs"></i> <span>Induction Solver</span>
-      </a>
-      <a href="/quadratic-equation-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="quadratic">
-        <i class="fa-solid fa-superscript"></i> <span>Quadratic Equation Calculator</span>
-      </a>
-      <a href="/matrix-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="matrix">
-        <i class="fa-solid fa-table-cells"></i> <span>Matrix Calculator</span>
-      </a>
-      <a href="/lcm-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="lcm">
-        <i class="fa-solid fa-layer-group"></i> <span>LCM Calculator</span>
-      </a>
-      <a href="/gcf-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="gcf">
-        <i class="fa-solid fa-object-group"></i> <span>GCF / HCF Calculator</span>
-      </a>
-      <a href="/percentage-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="percentage">
-        <i class="fa-solid fa-percent"></i> <span>Percentage Calculator</span>
-      </a>
-      <a href="/proportion-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="proportion">
-        <i class="fa-solid fa-divide"></i> <span>Proportion Calculator</span>
-      </a>
-      <div class="mobile-nav-subtitle">Other calculators</div>
-      <a href="/gpa-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="gpa">
-        <i class="fa-solid fa-graduation-cap"></i> <span>GPA Calculator</span>
-      </a>
-      <a href="/degree-classification-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="degree">
-        <i class="fa-solid fa-award"></i> <span>UK Degree Calculator</span>
-      </a>
-      <a href="/kg-to-lbs-converter" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="weight">
-        <i class="fa-solid fa-weight-scale"></i> <span>Kg to Lbs Converter</span>
-      </a>
-      <a href="/steel-weight-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="steel">
-        <i class="fa-solid fa-ruler-combined"></i> <span>Steel Weight Calculator</span>
-      </a>
-      <a href="/age-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="age">
-        <i class="fa-solid fa-calendar-days"></i> <span>Age Calculator</span>
-      </a>
-      <a href="/ac-to-dc-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="acdc">
-        <i class="fa-solid fa-bolt"></i> <span>AC to DC Calculator</span>
-      </a>
+      <details class="mobile-nav-group">
+        <summary class="mobile-nav-item mobile-nav-group-head"><i class="fa-solid fa-calculator"></i> <span>Math calculators</span><i class="fa-solid fa-chevron-down mobile-nav-chev" aria-hidden="true"></i></summary>
+        <div class="mobile-nav-group-list">
+        <a href="/" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="expression">
+          <i class="fa-solid fa-square-root-variable"></i> <span>Math Solver</span>
+        </a>
+        <a href="/mathematical-induction-solver" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="induction">
+          <i class="fa-solid fa-stairs"></i> <span>Induction Solver</span>
+        </a>
+        <a href="/quadratic-equation-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="quadratic">
+          <i class="fa-solid fa-superscript"></i> <span>Quadratic Equation Calculator</span>
+        </a>
+        <a href="/matrix-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="matrix">
+          <i class="fa-solid fa-table-cells"></i> <span>Matrix Calculator</span>
+        </a>
+        <a href="/lcm-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="lcm">
+          <i class="fa-solid fa-layer-group"></i> <span>LCM Calculator</span>
+        </a>
+        <a href="/gcf-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="gcf">
+          <i class="fa-solid fa-object-group"></i> <span>GCF / HCF Calculator</span>
+        </a>
+        <a href="/percentage-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="percentage">
+          <i class="fa-solid fa-percent"></i> <span>Percentage Calculator</span>
+        </a>
+        <a href="/proportion-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="proportion">
+          <i class="fa-solid fa-divide"></i> <span>Proportion Calculator</span>
+        </a>
+        </div>
+      </details>
+      <details class="mobile-nav-group">
+        <summary class="mobile-nav-item mobile-nav-group-head"><i class="fa-solid fa-shapes"></i> <span>Other calculators</span><i class="fa-solid fa-chevron-down mobile-nav-chev" aria-hidden="true"></i></summary>
+        <div class="mobile-nav-group-list">
+        <a href="/gpa-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="gpa">
+          <i class="fa-solid fa-graduation-cap"></i> <span>GPA Calculator</span>
+        </a>
+        <a href="/degree-classification-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="degree">
+          <i class="fa-solid fa-award"></i> <span>UK Degree Calculator</span>
+        </a>
+        <a href="/kg-to-lbs-converter" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="weight">
+          <i class="fa-solid fa-weight-scale"></i> <span>Kg to Lbs Converter</span>
+        </a>
+        <a href="/steel-weight-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="steel">
+          <i class="fa-solid fa-ruler-combined"></i> <span>Steel Weight Calculator</span>
+        </a>
+        <a href="/pipe-weight-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="pipe">
+          <i class="fa-solid fa-ring"></i> <span>Pipe Weight Calculator</span>
+        </a>
+        <a href="/age-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="age">
+          <i class="fa-solid fa-calendar-days"></i> <span>Age Calculator</span>
+        </a>
+        <a href="/ac-to-dc-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="acdc">
+          <i class="fa-solid fa-bolt"></i> <span>AC to DC Calculator</span>
+        </a>
+        </div>
+      </details>
       <div class="mobile-nav-divider"></div>
       <div class="mobile-nav-subtitle site-only">Legal & Policies</div>
       <a href="/privacy-policy" class="site-only mobile-nav-item nav-link-action" data-target="privacy">

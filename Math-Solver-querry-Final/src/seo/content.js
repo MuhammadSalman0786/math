@@ -275,13 +275,36 @@ const CALC_CONTENT = {
       { title: 'Steel pipe', q: 'Weight of 1 m of mild steel pipe, 60.3 mm outside diameter, 3.9 mm wall', steps: ['Ring area = π/4 × (60.3² − 52.5²) = π × 3.9 × (60.3 − 3.9) ≈ 691.025 mm².', 'Volume = 691.025 mm² × 1000 mm = 691.025 cm³.', 'Weight = 691.025 × 7.85 ≈ 5424.54 g.'], a: '≈ 5.425 kg per metre (11.959 lb)' },
       { title: 'Aluminium flat bar', q: 'Weight of an aluminium flat bar 50 mm × 6 mm, 3 m long', steps: ['Area = 50 × 6 = 300 mm².', 'Volume = 300 × 3000 = 900,000 mm³ = 900 cm³.', 'Aluminium is 2.7 g/cm³: 900 × 2.7 = 2430 g.'], a: '2.43 kg (5.357 lb)' }
     ],
-    related: [['/kg-to-lbs-converter', 'Kg to Lbs Converter'], ['/percentage-calculator', 'Percentage Calculator'], ['/', 'Math Solver']],
+    related: [['/pipe-weight-calculator', 'Pipe Weight Calculator'], ['/kg-to-lbs-converter', 'Kg to Lbs Converter'], ['/', 'Math Solver']],
     faqs: [
       { q: 'What is the density of steel?', a: 'Mild (carbon) steel is about 7850 kg/m³, which is 7.85 g/cm³ or 0.2836 lb/in³. Stainless steel is slightly heavier: about 7930 kg/m³ for grade 304 and 7980 kg/m³ for 316.' },
       { q: 'What is the formula for the weight of a steel round bar?', a: 'Weight = π/4 × D² × L × density. With D in mm and the answer in kg per metre for mild steel, this is D² × 0.006165, often written D²/162. A 12 mm bar weighs about 0.888 kg/m.' },
       { q: 'How do I calculate the weight of a steel plate or sheet?', a: 'Multiply length × width × thickness to get the volume and then by the density. A plate 1 m × 1 m × 1 mm of mild steel weighs 7.85 kg, so each millimetre of thickness adds 7.85 kg per square metre.' },
       { q: 'How do I calculate the weight of a steel pipe?', a: 'Use the ring area: A = π/4 × (D² − (D − 2t)²) = π × t × (D − t), where D is the outside diameter and t the wall thickness. Multiply by the length and the density. For mild steel, kg/m = 0.02466 × t × (D − t) with sizes in mm.' },
       { q: 'Why is my answer slightly different from a steel table?', a: 'Steel tables for angles, channels and beams include the rounded corners (root radii) of rolled sections and use nominal sizes, so they can differ from the sharp-corner value by a few per cent. For bars, plates and pipes the answer matches the tables.' }
+    ]
+  },
+  pipe: {
+    answer: { q: 'How do you calculate the weight of a pipe?', a: 'Find the ring area A = π × t × (D − t), where D is the outside diameter and t the wall thickness, then multiply by the length and the density. For mild steel with sizes in mm, kg per metre = 0.02466 × t × (D − t). Example: 60.3 mm OD, 3.9 mm wall → 0.02466 × 3.9 × 56.4 ≈ 5.42 kg/m.' },
+    descCard: 'descPipe',
+    howTitle: 'How to use the pipe weight calculator',
+    how: [
+      'Choose the <strong>material</strong>: mild steel, stainless steel 304 or 316, copper, aluminium and more, or enter your own density.',
+      'Give the size as <strong>outside diameter + wall thickness</strong>, <strong>outside + inside diameter</strong>, or pick a <strong>standard size</strong> (NPS ⅛" to 12", Schedule 40 or 80). Each size can be in mm, cm, m, in, ft or yd.',
+      'Enter the <strong>length</strong>, the number of pipes and, if you like, the price per kg, then press <strong>Calculate</strong>.'
+    ],
+    example: { q: 'Mild steel pipe, 60.3 mm OD × 3.9 mm wall, 6 m long', a: 'A = π × 3.9 × 56.4 = 691.025 mm², 5.425 kg/m, weight ≈ 32.547 kg (71.754 lb)' },
+    examples: [
+      { title: 'Standard pipe size', q: 'Weight of 2" Schedule 40 steel pipe per foot', steps: ['From the pipe table: OD = 2.375 in, wall = 0.154 in.', 'Area = π × 0.154 × (2.375 − 0.154) = 1.0745 in².', 'One foot is 12 in, and steel is 0.2836 lb/in³: 1.0745 × 12 × 0.2836 ≈ 3.657 lb.'], a: '≈ 3.66 lb/ft (5.44 kg/m)' },
+      { title: 'Outside and inside diameter', q: 'Stainless steel 304 tube, OD 50 mm, ID 44 mm, 3 m', steps: ['Wall t = (50 − 44) ÷ 2 = 3 mm.', 'Area = π × 3 × (50 − 3) = 442.965 mm².', 'Per metre: 442.965 × 7.93 ÷ 1000 = 3.513 kg/m; × 3 m = 10.538 kg.'], a: '≈ 10.538 kg (23.233 lb)' }
+    ],
+    related: [['/steel-weight-calculator', 'Steel Weight Calculator'], ['/kg-to-lbs-converter', 'Kg to Lbs Converter'], ['/percentage-calculator', 'Percentage Calculator']],
+    faqs: [
+      { q: 'What is the formula for pipe weight per metre?', a: 'Weight per metre = π × t × (D − t) × density. With D and t in mm and mild steel (7850 kg/m³), this is kg/m = 0.02466 × t × (D − t). For stainless steel 304 use about 0.02491 instead of 0.02466.' },
+      { q: 'What is the formula for pipe weight in pounds per foot?', a: 'For carbon steel with sizes in inches: lb/ft = 10.69 × t × (D − t), where D is the outside diameter and t the wall thickness. This is the formula used in the ASME B36.10 pipe tables.' },
+      { q: 'What do NPS and schedule mean?', a: 'NPS (nominal pipe size) is the trade size of a pipe, such as 2". For NPS 1/8" to 12" the real outside diameter is a little larger, for example 2.375 in for 2". The schedule sets the wall thickness: Schedule 80 has a thicker wall than Schedule 40.' },
+      { q: 'Does the weight depend on what flows inside the pipe?', a: 'No. The weight is for the empty pipe. The calculator also shows the inside volume in litres, so you can add the weight of water (1 kg per litre) if the pipe will be full.' },
+      { q: 'Is a tube the same as a pipe for this calculator?', a: 'Yes. Any round hollow section works: enter its outside diameter and wall thickness (or inside diameter). For square and rectangular tubes use the Steel Weight Calculator.' }
     ]
   },
   acdc: {

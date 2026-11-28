@@ -292,3 +292,139 @@ class _SteelState extends CalcState<SteelScreen> {
     }, q);
   }
 }
+
+// ============================================================================ Pipe weight
+class PipeScreen extends StatefulWidget {
+  const PipeScreen({super.key});
+  @override
+  State<PipeScreen> createState() => _PipeState();
+}
+
+class _PipeState extends CalcState<PipeScreen> {
+  static const nps = ['1/8', '1/4', '3/8', '1/2', '3/4', '1', '1-1/4', '1-1/2', '2', '2-1/2', '3', '4', '5', '6', '8', '10', '12'];
+  static const units = ['mm', 'cm', 'm', 'in', 'ft', 'yd'];
+  String material = 'mild', mode = 'wall', size = '2', sch = '40', densityUnit = 'kgm3';
+  late final od = newField();
+  late final wall = newField();
+  late final idc = newField();
+  late final len = newField();
+  late final qty = newField('1');
+  late final price = newField();
+  late final density = newField();
+  final Map<TextEditingController, String> unit = {};
+  String unitOf(TextEditingController c) => unit[c] ?? (c == len ? 'm' : 'mm');
+
+  @override
+  String get title => 'Pipe Weight Calculator';
+  @override
+  String get kbTitle => 'Pipe Keys';
+  @override
+  String get subtitle => 'Weight of steel and metal pipe in kg and lb, per metre and per foot, from OD and wall, OD and ID, or NPS and schedule.';
+  @override
+  List<TextEditingController> get order => [
+        if (mode != 'nps') od,
+        if (mode == 'wall') wall,
+        if (mode == 'id') idc,
+        len,
+        if (material == 'custom') density,
+        qty,
+        price,
+      ];
+  @override
+  List<KSection> get sections => const [
+        KSection('Size given as', [KKey.a('OD + wall', 'mode:wall', wide: true), KKey.a('OD + ID', 'mode:id', wide: true), KKey.a('NPS / Schedule', 'mode:nps', wide: true)]),
+        KSection('Unit of this size', [KKey.a('mm', 'u:mm'), KKey.a('cm', 'u:cm'), KKey.a('m', 'u:m'), KKey.a('in', 'u:in'), KKey.a('ft', 'u:ft'), KKey.a('yd', 'u:yd')]),
+        KSection('Numbers', [...digitKeys, KKey.t('.')]),
+        KSection('Material', [KKey.a('Mild steel', 'mat:mild', wide: true), KKey.a('SS 304', 'mat:ss304', wide: true), KKey.a('SS 316', 'mat:ss316', wide: true), KKey.a('Copper', 'mat:copper', wide: true), KKey.a('Aluminium', 'mat:aluminium', wide: true), KKey.a('Brass', 'mat:brass', wide: true)]),
+        KSection('Edit', editKeys),
+      ];
+
+  void setMode(String m) {
+    setState(() => mode = m);
+    final a = active;
+    if (a != null && !order.contains(a)) WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) focusField(order.first); });
+  }
+
+  @override
+  void onAction(String action) {
+    if (action.startsWith('mode:')) setMode(action.substring(5));
+    if (action.startsWith('mat:')) setState(() => material = action.substring(4));
+    if (action.startsWith('u:') && active != null && [od, wall, idc, len].contains(active)) unit[active!] = action.substring(2);
+  }
+
+  Widget sized(TextEditingController c, String label, String hint) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          FieldLabel(label),
+          Row(children: [
+            Expanded(child: box(c, hint: hint)),
+            const SizedBox(width: 8),
+            SizedBox(width: 92, child: Pick<String>(value: unitOf(c), items: [for (final u in units) (u, u)], onChanged: (v) => setState(() => unit[c] = v))),
+          ]),
+        ]),
+      );
+
+  @override
+  Widget buildForm(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const FieldLabel('Material', icon: Icons.category_outlined),
+        Pick<String>(value: material, items: const [
+          ('mild', 'Mild steel / carbon steel (7850 kg/m³)'), ('ss304', 'Stainless steel 304 (7930 kg/m³)'), ('ss316', 'Stainless steel 316 (7980 kg/m³)'),
+          ('castiron', 'Cast iron, grey (7200 kg/m³)'), ('aluminium', 'Aluminium (2700 kg/m³)'), ('copper', 'Copper (8960 kg/m³)'), ('brass', 'Brass (8500 kg/m³)'),
+          ('bronze', 'Bronze (8800 kg/m³)'), ('titanium', 'Titanium (4500 kg/m³)'), ('custom', 'Other: enter density…'),
+        ], onChanged: (v) => setState(() => material = v)),
+        if (material == 'custom') ...[
+          const SizedBox(height: 10),
+          const FieldLabel('Density'),
+          Row(children: [
+            Expanded(child: box(density, hint: 'e.g. 7850')),
+            const SizedBox(width: 8),
+            SizedBox(width: 110, child: Pick<String>(value: densityUnit, items: const [('kgm3', 'kg/m³'), ('gcm3', 'g/cm³'), ('lbin3', 'lb/in³'), ('lbft3', 'lb/ft³')], onChanged: (v) => setState(() => densityUnit = v))),
+          ]),
+        ],
+        const SizedBox(height: 12),
+        const FieldLabel('Pipe size given as', icon: Icons.radio_button_unchecked),
+        Pick<String>(value: mode, items: const [('wall', 'Outside diameter + wall thickness'), ('id', 'Outside diameter + inside diameter'), ('nps', 'Standard size (NPS, Schedule 40 / 80)')], onChanged: setMode),
+        const SizedBox(height: 12),
+        if (mode == 'nps')
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Row(children: [
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const FieldLabel('NPS'), Pick<String>(value: size, items: [for (final n in nps) (n, '$n"')], onChanged: (v) => setState(() => size = v))])),
+              const SizedBox(width: 10),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const FieldLabel('Schedule'), Pick<String>(value: sch, items: const [('40', 'Sch 40 (STD)'), ('80', 'Sch 80 (XS)')], onChanged: (v) => setState(() => sch = v))])),
+            ]),
+          )
+        else ...[
+          sized(od, 'Outside diameter (OD)', 'e.g. 60.3'),
+          if (mode == 'wall') sized(wall, 'Wall thickness', 'e.g. 3.9') else sized(idc, 'Inside diameter (ID)', 'e.g. 52.5'),
+        ],
+        sized(len, 'Length', 'e.g. 6'),
+        Row(children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const FieldLabel('Quantity'), box(qty, hint: '1')])),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [const FieldLabel('Price per kg'), box(price, hint: 'optional')])),
+        ]),
+      ]);
+
+  @override
+  (String, Map<String, dynamic>, String)? buildRequest() {
+    final need = <(TextEditingController, String)>[
+      if (mode != 'nps') (od, 'outside diameter'),
+      if (mode == 'wall') (wall, 'wall thickness'),
+      if (mode == 'id') (idc, 'inside diameter'),
+      (len, 'length'),
+    ];
+    for (final n in need) {
+      if (n.$1.text.trim().isEmpty) { snack('Enter the ${n.$2}.'); return null; }
+    }
+    if (material == 'custom' && density.text.trim().isEmpty) { snack('Enter the density of your material.'); return null; }
+    Map<String, String> s(TextEditingController c) => {'v': c.text, 'u': unitOf(c)};
+    final q = mode == 'nps'
+        ? 'NPS $size" Sch $sch, ${len.text.trim()} ${unitOf(len)}'
+        : 'Pipe ${od.text.trim()} ${unitOf(od)} × ${mode == 'wall' ? '${wall.text.trim()} ${unitOf(wall)} wall' : 'ID ${idc.text.trim()} ${unitOf(idc)}'}, ${len.text.trim()} ${unitOf(len)}';
+    return ('pipe', {
+      'material': material, 'density': density.text, 'densityUnit': densityUnit, 'mode': mode, 'nps': size, 'sch': sch,
+      'od': s(od), 'wall': s(wall), 'id': s(idc), 'L': s(len), 'qty': qty.text, 'price': price.text,
+    }, q);
+  }
+}

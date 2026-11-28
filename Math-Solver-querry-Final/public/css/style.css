@@ -3333,7 +3333,7 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
 .dropdown-group-label { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); padding: 8px 10px 2px; }
 .footer-subheading { margin-top: 22px; }
 .footer-col[aria-label="Calculators"] .footer-links { grid-template-rows: repeat(4, auto); }
-.footer-col[aria-label="Calculators"] .footer-links.footer-links-other { grid-template-rows: repeat(2, auto); }
+.footer-col[aria-label="Calculators"] .footer-links.footer-links-other { grid-template-rows: repeat(4, auto); }
 
 /* contact email (footer and contact page) */
 .footer-email { margin-top: 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
@@ -3370,3 +3370,17 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
   .dropdown-menu { position: fixed; top: var(--dd-top, 64px); left: 0; right: 0; margin: 0 auto; width: min(920px, calc(100vw - 32px)); max-height: calc(100vh - var(--dd-top, 64px) - 16px); overflow-y: auto; }
   .dropdown-menu.show { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+#pipeInputs [hidden] { display: none !important; }
+#pipeInputs { text-align: left; }
+#pipeInputs > .percent-pair, #pipeInputs .steel-dims { margin-bottom: 12px; }
+
+/* Mobile menu: calculators in two dropdowns (Math calculators / Other calculators) */
+.mobile-nav-group { border-radius: 8px; }
+.mobile-nav-group-head { cursor: pointer; list-style: none; font-weight: 600; }
+.mobile-nav-group-head::-webkit-details-marker { display: none; }
+.mobile-nav-group-head span { flex: 1; }
+.mobile-nav-group-head .mobile-nav-chev { font-size: 12px; width: auto; color: var(--text-muted); transition: transform .2s ease; }
+.mobile-nav-group[open] > .mobile-nav-group-head { background: var(--bg-secondary); }
+.mobile-nav-group[open] > .mobile-nav-group-head .mobile-nav-chev { transform: rotate(180deg); }
+.mobile-nav-group-list { display: flex; flex-direction: column; gap: 2px; padding: 4px 0 6px 14px; margin-left: 10px; border-left: 2px solid var(--border-subtle); }
+.mobile-nav-group-list .mobile-nav-item { padding: 8px 10px; font-size: 13.5px; }

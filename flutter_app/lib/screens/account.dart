@@ -151,7 +151,7 @@ Future<void> showMenuSheet(BuildContext context) async {
         ListTile(
           leading: const Icon(Icons.info_outline),
           title: const Text('About'),
-          onTap: () => showAboutDialog(context: c, applicationName: 'All Math Solver', applicationVersion: '2.0.0', applicationLegalese: 'Step-by-step maths solver and calculators.\nallmathsolver.com'),
+          onTap: () => showAboutDialog(context: c, applicationName: 'All Math Solver', applicationVersion: '2.2.0', applicationLegalese: 'Step-by-step maths solver and calculators.\nallmathsolver.com'),
         ),
       ]),
     ),

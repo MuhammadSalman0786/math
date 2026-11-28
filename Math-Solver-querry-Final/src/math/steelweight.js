@@ -8,7 +8,7 @@ const UNIT_TEX = { mm: '\\text{mm}', cm: '\\text{cm}', m: '\\text{m}', in: '\\te
 
 // densities in kg/m³
 const MATERIALS = {
-  mild: { name: 'Mild steel (carbon steel)', rho: 7850 },
+  mild: { name: 'Mild steel / carbon steel', rho: 7850 },
   ss304: { name: 'Stainless steel 304', rho: 7930 },
   ss316: { name: 'Stainless steel 316', rho: 7980 },
   castiron: { name: 'Cast iron (grey)', rho: 7200 },
@@ -199,7 +199,24 @@ function solveSteel(payload) {
   if (!S.plate && /angle|channel|beam|tbar/.test(shape)) {
     steps.push({ label: 'Note: rolled sections have rounded corners, so their table weight can differ from this sharp-corner value by a few per cent.', katex: '' });
   }
-  return { answer, steps, kg, lb, total, qty, cost, areaMm2: A, volumeCm3: Vmm3 / 1000, perMetre, perM2, rho, shapeName: S.name, material: matName };
+  // the whole working in one step (the website shows only this step for everyday calculators)
+  const lines = [];
+  if (S.plate) lines.push(`V &= L \\times w \\times t = ${f(Vmm3 / 1000)}\\ \\text{cm}^3`);
+  else {
+    const ar = S.area(d);
+    lines.push(`A &= ${ar.n} = ${f(A)}\\ \\text{mm}^2`);
+    lines.push(`V &= A \\times L = ${f(Vmm3 / 1000)}\\ \\text{cm}^3`);
+  }
+  lines.push(`m &= V \\times \\rho = ${f(Vmm3 / 1000)} \\times ${f(gcm3)} \\div 1000`);
+  lines.push(`&= \\mathbf{${f(kg)}\\ \\text{kg}}`);
+  lines.push(`&= ${f(lb)}\\ \\text{lb}`);
+  if (perMetre != null) lines.push(`\\text{per metre} &= ${f(perMetre)}\\ \\text{kg/m}`);
+  if (perM2 != null) lines.push(`\\text{per m}^2 &= ${f(perM2)}\\ \\text{kg/m}^2`);
+  if (qty > 1) lines.push(`\\text{Total} &= ${f(kg)} \\times ${qty} = ${f(total)}\\ \\text{kg}`);
+  if (cost != null) lines.push(`\\text{Cost} &= ${f(total)} \\times ${f(price)} = ${cost.toFixed(2)}`);
+  const sizeTxt = conv.map(c => `${S.labels[c.k].toLowerCase()} ${f(c.v)} ${c.u}`).join(', ');
+  const oneStep = { label: `${S.name}, ${texText(matName).toLowerCase()} (${f(rho)} kg/m³): ${sizeTxt}.${/angle|channel|beam|tbar/.test(shape) ? ' Sharp corners assumed (table weights of rolled sections can differ by a few per cent).' : ''}`, katex: `\\begin{aligned} ${lines.join(' \\\\ ')} \\end{aligned}` };
+  return { oneStep, answer, steps, kg, lb, total, qty, cost, areaMm2: A, volumeCm3: Vmm3 / 1000, perMetre, perM2, rho, shapeName: S.name, material: matName };
 }
 
 function steelTitle(payload, r) {

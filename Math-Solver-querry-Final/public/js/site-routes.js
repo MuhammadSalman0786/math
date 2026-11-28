@@ -71,6 +71,12 @@
       priority: '0.9', changefreq: 'monthly'
     },
     {
+      path: '/pipe-weight-calculator', section: 'home', calc: 'pipe',
+      title: 'Pipe Weight Calculator: kg/m & lb/ft | All Math Solver',
+      description: 'Free pipe weight calculator: weight of steel, stainless, copper or aluminium pipe from OD and wall, OD and ID, or NPS Schedule 40/80, in kg and lb.',
+      priority: '0.9', changefreq: 'monthly'
+    },
+    {
       path: '/proportion-calculator', section: 'home', calc: 'proportion',
       title: 'Proportion Calculator with Steps | All Math Solver',
       description: 'Free proportion calculator and proportion solver: solve A/B = C/D for the missing value using cross multiplication, explained step by step.',
@@ -145,7 +151,7 @@
     lcm: '/lcm-calculator', gcf: '/gcf-calculator', percentage: '/percentage-calculator',
     proportion: '/proportion-calculator', age: '/age-calculator', acdc: '/ac-to-dc-calculator',
     matrix: '/matrix-calculator', gpa: '/gpa-calculator', degree: '/degree-classification-calculator',
-    weight: '/kg-to-lbs-converter', steel: '/steel-weight-calculator'
+    weight: '/kg-to-lbs-converter', steel: '/steel-weight-calculator', pipe: '/pipe-weight-calculator'
   };
   const REDIRECTS = {
     '/index.html': '/', '/home': '/', '/math-solver': '/', '/solver': '/',
@@ -157,7 +163,7 @@
     '/cgpa-calculator': '/gpa-calculator', '/gpa-calculator-with-steps': '/gpa-calculator', '/weighted-gpa-calculator': '/gpa-calculator',
     '/degree-calculator': '/degree-classification-calculator', '/uk-degree-calculator': '/degree-classification-calculator', '/degree-classification': '/degree-classification-calculator',
     '/kg-to-lbs': '/kg-to-lbs-converter', '/kg-to-pounds': '/kg-to-lbs-converter', '/kg-to-lbs-calculator': '/kg-to-lbs-converter', '/lbs-to-kg': '/kg-to-lbs-converter', '/lbs-to-kg-converter': '/kg-to-lbs-converter', '/pounds-to-kg': '/kg-to-lbs-converter', '/lb-to-kg': '/kg-to-lbs-converter', '/kg-to-lb': '/kg-to-lbs-converter',
-    '/steel-weight': '/steel-weight-calculator', '/metal-weight-calculator': '/steel-weight-calculator', '/steel-calculator': '/steel-weight-calculator', '/pipe-weight-calculator': '/steel-weight-calculator',
+    '/steel-weight': '/steel-weight-calculator', '/metal-weight-calculator': '/steel-weight-calculator', '/steel-calculator': '/steel-weight-calculator', '/pipe-weight': '/pipe-weight-calculator', '/steel-pipe-weight-calculator': '/pipe-weight-calculator', '/pipe-weight-chart': '/pipe-weight-calculator', '/tube-weight-calculator': '/pipe-weight-calculator',
     '/sitemap': '/site-map', '/sitemap.html': '/site-map', '/cookies': '/cookie-policy', '/disclaimer-policy': '/disclaimer'
   };
 

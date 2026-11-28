@@ -797,6 +797,22 @@ function solveExpressionCore(rawQueryIn) {
   }
 }
 
+const ONE_STEP_TYPES = ['gpa', 'degree', 'weight', 'steel', 'pipe', 'age', 'acdc'];
+function oneStepOf(type, result) {
+  if (result.oneStep) return result.oneStep;
+  const st = result.steps.filter(x => x && x.katex);
+  const pick = {
+    gpa: [/^Divide|^Cumulative/, 'GPA = total quality points ÷ total credits:'],
+    degree: [/average:$|^Combine|gives:$/, 'Credit-weighted average of your marks and your classification:'],
+    age: [/^Step [345]:/, 'Your exact age from your date of birth:'],
+    acdc: [/^Step [24]:/, 'DC output voltage of the rectifier:']
+  }[type];
+  let chosen = pick ? st.filter(x => pick[0].test(x.label)) : [];
+  if (!chosen.length) chosen = st.slice(-1);
+  const katex = chosen.length === 1 ? chosen[0].katex : `\\begin{gathered} ${chosen.map(x => x.katex).join(' \\\\[4pt] ')} \\end{gathered}`;
+  return { label: pick ? pick[1] : chosen[0].label, katex };
+}
+
 // Works out one request from the website or the app: no database, no HTTP. The Android app runs
 // this same function offline (bundled by scripts/build-offline-engine.js).
 function solveRequest(type, payload) {
@@ -852,6 +868,12 @@ function solveRequest(type, payload) {
     if (result.error) return { error: result.error };
     title = W.weightTitle(payload, result);
     query = title;
+  } else if (type === 'pipe') {
+    const PW = require('../math/pipeweight');
+    result = PW.solvePipe(payload);
+    if (result.error) return { error: result.error };
+    title = PW.pipeTitle(payload, result);
+    query = title;
   } else if (type === 'steel') {
     const ST = require('../math/steelweight');
     result = ST.solveSteel(payload);
@@ -875,6 +897,10 @@ function solveRequest(type, payload) {
     result = solveExpression(rawQuery);
     title = rawQuery.substring(0, 35);
     query = rawQuery;
+  }
+  // everyday calculators (the "Other calculators" group) show the working in one step
+  if (result && ONE_STEP_TYPES.includes(type) && Array.isArray(result.steps) && result.steps.length > 1) {
+    result.steps = [oneStepOf(type, result)];
   }
   if (!result) {
     result = {

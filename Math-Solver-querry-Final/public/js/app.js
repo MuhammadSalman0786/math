@@ -152,6 +152,7 @@ function setupCalculatorUI() {
   setupDegreeInputs();
   setupWeightInputs();
   setupSteelInputs();
+  setupPipeInputs();
   setupSymbols();
 
   // Calculate button
@@ -174,7 +175,7 @@ function setupCalculatorUI() {
   });
 
   // Enter in the GPA and matrix boxes calculates too (their rows are added on the fly)
-  ['gpaInputs', 'matrixInputs', 'degreeInputs', 'weightInputs', 'steelInputs'].forEach(id => document.getElementById(id)?.addEventListener('keydown', (e) => {
+  ['gpaInputs', 'matrixInputs', 'degreeInputs', 'weightInputs', 'steelInputs', 'pipeInputs'].forEach(id => document.getElementById(id)?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); handleCalculate(); }
   }));
 
@@ -925,9 +926,10 @@ const CALC_MODES = {
   degree: { panel: 'degreeInputs', h1: 'UK Degree Classification Calculator', sub: 'Work out your weighted average from your module marks and credits, and whether it is a First, 2:1, 2:2 or Third.', pill: '<i class="fa-solid fa-award"></i> Degree Calculator (UK)' },
   weight: { panel: 'weightInputs', h1: 'Kg to Lbs Converter (and Lbs to Kg)', sub: 'Convert kilograms to pounds, pounds and ounces or stones, and pounds back to kilograms, with the working shown.', pill: '<i class="fa-solid fa-weight-scale"></i> Kg ⇄ Lbs Converter' },
   steel: { panel: 'steelInputs', h1: 'Steel Weight Calculator', sub: 'Find the weight of steel bars, pipes, tubes, plates, angles, channels and beams in kg and lb, from any units.', pill: '<i class="fa-solid fa-ruler-combined"></i> Steel Weight Calculator' },
+  pipe: { panel: 'pipeInputs', h1: 'Pipe Weight Calculator', sub: 'Weight of steel and metal pipe in kg and lb, per metre and per foot, from OD and wall thickness or NPS and schedule.', pill: '<i class="fa-solid fa-ring"></i> Pipe Weight Calculator' },
   acdc: { panel: 'acdcInputs', h1: 'AC to DC Voltage Calculator', sub: 'Calculate rectified DC output voltage from AC peak or RMS waveforms with diode formulas.', pill: '<i class="fa-solid fa-bolt"></i> AC to DC Calculator' }
 };
-const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs', 'weightInputs', 'steelInputs'];
+const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs', 'weightInputs', 'steelInputs', 'pipeInputs'];
 const EXPRESSION_MODES = ['expression', 'induction'];
 
 function switchCalculatorMode(mode) {
@@ -1388,6 +1390,13 @@ const KEYBOARDS = {
     { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.')]) },
     { title: 'Edit', keys: EDIT_KEYS }
   ] },
+  pipe: { title: 'Pipe Keys', btn: 'Keys', sections: [
+    { title: 'Size given as', keys: [kbA('OD + wall', 'pimode:wall', { w: 1 }), kbA('OD + ID', 'pimode:id', { w: 1 }), kbA('NPS / Schedule', 'pimode:nps', { w: 1 })] },
+    { title: 'Unit of the highlighted size', keys: ['mm', 'cm', 'm', 'in', 'ft', 'yd'].map(u => kbA(u, 'piunit:' + u, { h: 'Set this size in ' + u })) },
+    { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.')]) },
+    { title: 'Material', keys: [['mild', 'Mild steel'], ['ss304', 'SS 304'], ['ss316', 'SS 316'], ['copper', 'Copper'], ['aluminium', 'Aluminium'], ['brass', 'Brass']].map(([v, l]) => kbA(l, 'pimat:' + v, { w: 1 })) },
+    { title: 'Edit', keys: EDIT_KEYS }
+  ] },
   gpa: { title: 'GPA Keys', btn: 'GPA keys', sections: [
     { title: 'Grade', keys: ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F'].map(g => kbA(g.replace('-', '−'), 'grade:' + g, { h: 'Set this grade for the highlighted course' })) },
     { title: 'Credit hours', keys: ['0.5', '1', '2', '3', '4', '5'].map(c => kbA(c + ' cr', 'credits:' + c, { h: c + ' credit hours for the highlighted course' })) },
@@ -1401,7 +1410,7 @@ const KEYBOARDS = {
 const KB_FIELDS = {
   quadratic: '#quadA, #quadB, #quadC', lcm: '#numbersInput', gcf: '#numbersInput', percentage: '#percentX, #percentY',
   proportion: '#propA, #propB, #propC, #propD', acdc: '#acdcVoltage', age: '#dobInput',
-  weight: '#wtValue, #wtOz', steel: '#steelDims input, #steelDensity, #steelQty, #steelPrice',
+  weight: '#wtValue, #wtOz', pipe: '#pipeInputs input', steel: '#steelDims input, #steelDensity, #steelQty, #steelPrice',
   matrix: '#matrixInputs .mx-cell, #matrixK, #matrixN', degree: '#degreeInputs .degree-row input, #degreeW2, #degreeW3', gpa: '#gpaRows input:not([hidden]), #gpaPrev, #gpaPrevCredits'
 };
 let kbTarget = null;
@@ -1639,6 +1648,43 @@ function runKeyAction(a) {
   else if (cmd.startsWith('deg')) degreeKeyAction(cmd, p1, p2);
   else if (cmd.startsWith('wt')) weightKeyAction(cmd, p1);
   else if (cmd.startsWith('st')) steelKeyAction(cmd, p1, el);
+  else if (cmd.startsWith('pi')) pipeKeyAction(cmd, p1, el);
+}
+
+/* ===================================================
+   PIPE WEIGHT CALCULATOR inputs
+   =================================================== */
+function pipeModeChanged() {
+  const mode = document.getElementById('pipeMode')?.value || 'wall';
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.hidden = !on; };
+  show('pipeNpsWrap', mode === 'nps');
+  show('pipeSizeWrap', mode !== 'nps');
+  show('pipeWallWrap', mode === 'wall');
+  show('pipeIDWrap', mode === 'id');
+  show('pipeDensityWrap', document.getElementById('pipeMaterial')?.value === 'custom');
+}
+function pipePayload() {
+  const v = (id) => document.getElementById(id).value;
+  const size = (id) => ({ v: v(id), u: v(id + 'Unit') });
+  return {
+    material: v('pipeMaterial'), density: v('pipeDensity'), densityUnit: v('pipeDensityUnit'),
+    mode: v('pipeMode'), nps: v('pipeNps'), sch: v('pipeSch'),
+    od: size('pipeOD'), wall: size('pipeWall'), id: size('pipeID'), L: size('pipeL'),
+    qty: v('pipeQty'), price: v('pipePrice')
+  };
+}
+function setupPipeInputs() {
+  if (!document.getElementById('pipeInputs')) return;
+  ['pipeMode', 'pipeMaterial'].forEach(id => document.getElementById(id)?.addEventListener('change', pipeModeChanged));
+  pipeModeChanged();
+}
+function pipeKeyAction(cmd, p1, el) {
+  if (cmd === 'pimode') { const s = document.getElementById('pipeMode'); if (s) { s.value = p1; pipeModeChanged(); } }
+  else if (cmd === 'pimat') { const s = document.getElementById('pipeMaterial'); if (s) { s.value = p1; pipeModeChanged(); } }
+  else if (cmd === 'piunit') {
+    const sel = el && el.closest('.steel-dim-row') ? el.closest('.steel-dim-row').querySelector('select') : null;
+    if (sel) sel.value = p1;
+  }
 }
 
 /* ===================================================
@@ -2332,6 +2378,12 @@ async function handleCalculate() {
       showToast("Input Required", wtDir() === 'kg2lb' ? "Enter the weight in kilograms, e.g. 70." : "Enter the weight in pounds, e.g. 150.", "warning");
       return;
     }
+  } else if (currentMode === 'pipe') {
+    payload = pipePayload();
+    const need = payload.mode === 'nps' ? [] : [['od', 'outside diameter'], [payload.mode === 'id' ? 'id' : 'wall', payload.mode === 'id' ? 'inside diameter' : 'wall thickness']];
+    need.push(['L', 'length']);
+    const miss = need.find(([k]) => !String(payload[k].v).trim());
+    if (miss) { showToast("Input Required", `Enter the ${miss[1]}.`, "warning"); return; }
   } else if (currentMode === 'steel') {
     payload = steelPayload();
     const missing = Object.keys(payload.dims).find(k => !String(payload.dims[k].v).trim());
@@ -2481,7 +2533,7 @@ function renderResult(answer, steps, photo) {
   }
 
   const intro = document.getElementById('solutionIntro');
-  if (intro) intro.textContent = "Let's solve it step by step:";
+  if (intro) intro.textContent = steps.length === 1 ? 'How it is worked out:' : "Let's solve it step by step:";
   const stepsBox = document.getElementById('katexStepsList');
   stepsBox.innerHTML = '';
 

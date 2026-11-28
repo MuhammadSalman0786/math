@@ -80,7 +80,8 @@ function solveWeight(payload) {
     const sl = stLb(lb);
     steps.push({ label: 'Stones and pounds (UK body weight, 1 st = 14 lb):', katex: `${round(lb, 6)} \\div 14 \\Rightarrow ${sl.st}\\ \\text{st}\\ ${round(sl.lb, 2)}\\ \\text{lb}` });
     const out = round(lb, 4);
-    return {
+    const oneStep = { label: 'One pound is exactly 0.45359237 kg, so divide the kilograms by 0.45359237:', katex: `\\begin{aligned} ${kgS}\\ \\text{kg} \\div 0.45359237 &${eqShow(lb, 4)}\\ \\text{lb} \\\\ &\\approx ${lo.lb}\\ \\text{lb}\\ ${round(lo.oz, 2)}\\ \\text{oz} \\\\ &\\approx ${sl.st}\\ \\text{st}\\ ${round(sl.lb, 2)}\\ \\text{lb} \\end{aligned}` };
+    return { oneStep,
       answer: `${kgS}\\ \\text{kg} ${eqShow(lb, 4)}\\ \\text{lb}\\ \\ (${lo.lb}\\ \\text{lb}\\ ${round(lo.oz, 2)}\\ \\text{oz})`,
       steps, value: num(lb), out, lbs: lo.lb.toString(), oz: round(lo.oz, 2), st: sl.st.toString(), stLb: round(sl.lb, 2), dir
     };
@@ -105,7 +106,8 @@ function solveWeight(payload) {
   const g = mul(kg, R(1000n));
   steps.push({ label: 'In grams (1 kg = 1000 g):', katex: `${round(kg, 10)}\\ \\text{kg} \\times 1000 ${eqShow(g, 3)}\\ \\text{g}` });
   const lbLabel = ozIn.n !== 0n ? `${inShow(lbIn)}\\ \\text{lb}\\ ${inShow(ozIn)}\\ \\text{oz}` : `${lbS}\\ \\text{lb}`;
-  return {
+  const oneStep = { label: ozIn.n !== 0n ? 'Add the ounces as pounds (16 oz = 1 lb), then multiply by 0.45359237 (1 lb = 0.45359237 kg):' : 'One pound is exactly 0.45359237 kg, so multiply the pounds by 0.45359237:', katex: `\\begin{aligned} ${ozIn.n !== 0n ? `${inShow(lbIn)} + \\tfrac{${inShow(ozIn)}}{16} &${eqShow(lb, 8)}\\ \\text{lb} \\\\ ` : ''}${lbS}\\ \\text{lb} \\times 0.45359237 &${eqShow(kg, 4)}\\ \\text{kg} \\\\ &\\approx ${round(g, 2)}\\ \\text{g} \\end{aligned}` };
+  return { oneStep,
     answer: `${lbLabel} ${eqShow(kg, 4)}\\ \\text{kg}`,
     steps, value: num(kg), out: round(kg, 4), grams: round(g, 2), dir
   };
