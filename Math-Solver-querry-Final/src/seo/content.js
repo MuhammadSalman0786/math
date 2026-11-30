@@ -6,6 +6,35 @@
 // when the page text was last checked against the solver (shown on the page and as dateModified)
 const REVIEWED = '2026-11-27';
 
+// Age questions people search for by birth year. Ages are in whole years for today's date (UTC).
+const AGE_FAQS = [
+      { q: 'How is the exact age calculated?', a: 'The calculator counts whole years first, then whole months, then the remaining days, using the real length of each month instead of dividing by 365.' },
+      { q: 'Does it handle leap years and people born on 29 February?', a: 'Yes. Leap years are counted correctly, including birthdays on 29 February.' },
+      { q: 'What else does it show?', a: 'Besides years, months and days, it shows the total number of days lived and the total number of hours lived.' },
+      { q: 'Can I enter a future date?', a: 'No. A date of birth in the future is rejected with a clear message.' }
+];
+function ageOn(y, m, d, now) {
+  let a = now.getUTCFullYear() - y;
+  if (now.getUTCMonth() + 1 < m || (now.getUTCMonth() + 1 === m && now.getUTCDate() < d)) a--;
+  return a;
+}
+function ageKeywordFaqs() {
+  const now = new Date(), Y = now.getUTCFullYear();
+  const us = ageOn(1988, 2, 10, now), uk = ageOn(1988, 10, 2, now);
+  return [
+    { q: '1997 age now: how old is someone born in 1997?', a: `In ${Y}, someone born in 1997 turns ${Y - 1997}. They are ${Y - 1997} if their birthday has already passed this year, and ${Y - 1998} if it has not. Enter the full date of birth above to get the exact age in years, months and days.` },
+    { q: 'How old is someone born 2/10/1988?', a: `It depends on how the date is written. In the US 2/10/1988 means 10 February 1988, and that person is ${us} years old today. In the UK, India and most other countries it means 2 October 1988, and that person is ${uk} years old today. Pick the date in the box above to see the exact age.` },
+    { q: 'How do I find the age difference (age diff) between two people?', a: 'Find the gap between the two dates of birth: count the full years from the older person\'s birthday to the younger person\'s, then the months and days left over. For example, someone born on 10 February 1988 is 9 years, 3 months and 18 days older than someone born on 28 May 1997. You can also enter each date of birth here and compare the two ages.' }
+  ];
+}
+function ageExamples() {
+  const now = new Date(), Y = now.getUTCFullYear();
+  return [
+    { title: 'How old is someone born in 1997?', q: `Someone was born in 1997. How old are they in ${Y}?`, steps: [`Subtract the birth year from this year: ${Y} − 1997 = ${Y - 1997}.`, `If their birthday has not come yet this year, take 1 off: ${Y - 1998}.`], a: `${Y - 1997} after their birthday in ${Y}, ${Y - 1998} before it` },
+    { title: 'Age difference between two people', q: 'How much older is someone born on 10 February 1988 than someone born on 28 May 1997?', steps: ['Full years: 10 February 1988 to 10 February 1997 is 9 years.', 'Full months: 10 February to 10 May 1997 is 3 months.', 'Days left: 10 May to 28 May is 18 days.'], a: '9 years, 3 months and 18 days' }
+  ];
+}
+
 const CALC_CONTENT = {
   expression: {
     answer: { q: 'How does All Math Solver solve maths problems?', a: 'Type your question in words or symbols and press Calculate. All Math Solver works it out with exact arithmetic and shows every step with the rule it uses, such as BODMAS, the quadratic formula or the chain rule. It covers arithmetic, algebra, equations, calculus, matrices, series and differential equations, free and with no sign-up.' },
@@ -27,7 +56,11 @@ const CALC_CONTENT = {
       { q: 'Does it show the steps or only the answer?', a: 'It shows the full working: each step is written out with the rule used (for example BODMAS, the quadratic formula, the product rule or L\'Hôpital\'s rule), followed by the final answer.' },
       { q: 'How do I type powers, fractions and square roots?', a: 'Type ^ for powers (x^2), / for fractions (1/2), and use the fx button for symbols like √, π, ∫ and ∑. You can also paste a question copied from a worksheet or PDF.' },
       { q: 'Which topics are supported?', a: 'Arithmetic, algebra, linear and quadratic equations, exponential equations, derivatives, integrals, limits, eigenvalues, sequences and series, linear differential equations, and several advanced calculus topics, as listed above.' },
-      { q: 'Which courses and exams is it useful for?', a: 'High school, A-level and college math and maths in any country: for example GCSE and A-level maths in the UK, Common Core, SAT and AP Calculus in the US and Canada, CBSE and JEE maths in India, and first-year university calculus and linear algebra.' }
+      { q: 'Which courses and exams is it useful for?', a: 'High school, A-level and college math and maths in any country: for example GCSE and A-level maths in the UK, Common Core, SAT and AP Calculus in the US and Canada, CBSE and JEE maths in India, and first-year university calculus and linear algebra.' },
+      { q: 'Is it an integral step by step calculator too?', a: 'Yes. Type an integral such as "integrate x*e^x dx" or "integrate x^2 from 0 to 3" and press Calculate. It works as an integral step by step calculator: it names the method used at each step (power rule, substitution or integration by parts) and adds + C for indefinite integrals, or works out the value of a definite integral between its limits.' }
+    ],
+    examples: [
+      { title: 'An integral, step by step', q: 'integrate x*e^x dx', steps: ['Use integration by parts, ∫u dv = uv − ∫v du, with u = x and dv = e^x dx.', 'Then du = dx and v = e^x.', 'So ∫x e^x dx = x e^x − ∫e^x dx = x e^x − e^x + C.'], a: 'x e^x − e^x + C' }
     ]
   },
   induction: {
@@ -113,7 +146,8 @@ const CALC_CONTENT = {
       { q: 'Are GCF, HCF and GCD the same thing?', a: 'Yes. Greatest common factor (GCF, common in the US and Canada), highest common factor (HCF, common in the UK and India) and greatest common divisor (GCD) all mean the largest number that divides every given number exactly.' },
       { q: 'How does Euclid\'s algorithm work?', a: 'Divide the larger number by the smaller and keep the remainder. Then divide the previous divisor by that remainder, and repeat until the remainder is 0. The last non-zero remainder is the GCF.' },
       { q: 'What does a GCF of 1 mean?', a: 'If the GCF is 1 the numbers have no common factor other than 1. They are called co-prime or relatively prime, for example 8 and 15.' },
-      { q: 'Where is the GCF used?', a: 'To simplify fractions (divide the top and bottom by their GCF), to factorise algebraic expressions, and to split things into the largest equal groups.' }
+      { q: 'Where is the GCF used?', a: 'To simplify fractions (divide the top and bottom by their GCF), to factorise algebraic expressions, and to split things into the largest equal groups.' },
+      { q: 'Is this a greatest common calculator for more than two numbers?', a: 'Yes. People often search for a "greatest common calculator" when they mean a greatest common factor (GCF) calculator. Enter 2 to 10 whole numbers, for example 24, 36, 60, and it finds the largest number that divides all of them (here 12), with the prime factors and Euclid\'s algorithm shown.' }
     ]
   },
   percentage: {
@@ -130,14 +164,16 @@ const CALC_CONTENT = {
       { title: 'A percentage of a number', q: 'What is 15% of 80?', steps: ['15% = 15 / 100 = 0.15.', '0.15 × 80 = 12.'], a: '12' },
       { title: 'What percent one number is of another', q: '30 is what percent of 120?', steps: ['Divide the part by the whole: 30 / 120 = 0.25.', 'Multiply by 100: 0.25 × 100 = 25.'], a: '25%' },
       { title: 'Percentage change', q: 'A price goes from 50 to 65. What is the percentage change?', steps: ['Change = 65 − 50 = 15.', 'Divide by the original value: 15 / 50 = 0.3.', 'Multiply by 100: 30.'], a: '30% increase' },
-      { title: 'Increase and decrease by a percentage', q: 'Increase 200 by 15%, and decrease 80 by 25%', steps: ['Increase: 200 × (1 + 0.15) = 200 × 1.15 = 230.', 'Decrease: 80 × (1 − 0.25) = 80 × 0.75 = 60.'], a: '230 and 60' }
+      { title: 'Increase and decrease by a percentage', q: 'Increase 200 by 15%, and decrease 80 by 25%', steps: ['Increase: 200 × (1 + 0.15) = 200 × 1.15 = 230.', 'Decrease: 80 × (1 − 0.25) = 80 × 0.75 = 60.'], a: '230 and 60' },
+      { title: 'A discount in dollars', q: 'What is 30% off 15 dollars?', steps: ['30% of $15 = 0.30 × 15 = $4.50 (the saving).', 'Take it off the price: 15 − 4.50 = $10.50.', 'Or in one step: 15 × (1 − 0.30) = 15 × 0.70 = $10.50.'], a: '30% off $15 is $10.50 (you save $4.50)' }
     ],
     related: [['/proportion-calculator', 'Proportion Calculator'], ['/lcm-calculator', 'LCM Calculator'], ['/age-calculator', 'Age Calculator']],
     faqs: [
       { q: 'How do I calculate a percentage of a number?', a: 'Divide the percentage by 100 and multiply by the number. For example, 20% of 150 = 0.2 × 150 = 30.' },
       { q: 'How do I work out percentage increase or decrease?', a: 'Subtract the original value from the new value, divide by the original value and multiply by 100. A positive answer is an increase and a negative answer is a decrease.' },
       { q: 'How do I add VAT or sales tax?', a: 'Use "Increase Y by X%". For example, adding 20% UK VAT to £50 gives 50 × 1.2 = £60, and adding 13% Canadian HST to $80 gives 80 × 1.13 = $90.40.' },
-      { q: 'How do I find a discount price?', a: 'Use "Decrease Y by X%". For example, 25% off $40 is 40 × 0.75 = $30.' }
+      { q: 'How do I find a discount price?', a: 'Use "Decrease Y by X%". For example, 25% off $40 is 40 × 0.75 = $30.' },
+      { q: 'What is 30% off 15 dollars?', a: '30% off $15 is $10.50. The discount is 0.30 × 15 = $4.50, and 15 − 4.50 = $10.50. In the calculator choose "Decrease Y by X%" and enter 30 and 15.' }
     ]
   },
   proportion: {
@@ -169,13 +205,11 @@ const CALC_CONTENT = {
       'You get your exact age in <strong>years, months and days</strong>, plus the total number of days and hours you have lived.'
     ],
     example: { q: 'Born on 29 February 2000, checked on 12 November 2026', a: '26 years, 8 months, 14 days' },
-    faqs: [
-      { q: 'How is the exact age calculated?', a: 'The calculator counts whole years first, then whole months, then the remaining days, using the real length of each month instead of dividing by 365.' },
-      { q: 'Does it handle leap years and people born on 29 February?', a: 'Yes. Leap years are counted correctly, including birthdays on 29 February.' },
-      { q: 'What else does it show?', a: 'Besides years, months and days, it shows the total number of days lived and the total number of hours lived.' },
-      { q: 'Can I enter a future date?', a: 'No. A date of birth in the future is rejected with a clear message.' }
-    ]
+    // the year-based questions are worked out on each request, so the ages stay right every year
+    get faqs() { return AGE_FAQS.concat(ageKeywordFaqs()); },
+    get examples() { return ageExamples(); }
   },
+
   matrix: {
     answer: { q: 'How do you find the determinant and inverse of a matrix?', a: 'For a 2 × 2 matrix [[a, b], [c, d]] the determinant is ad − bc. If it is not 0, the inverse is 1/(ad − bc) × [[d, −b], [−c, a]]. Larger matrices use cofactor expansion for the determinant and Gauss–Jordan row reduction for the inverse.' },
     descCard: 'descMatrix',
@@ -192,7 +226,8 @@ const CALC_CONTENT = {
       { q: 'When does a matrix have an inverse?', a: 'Only a square matrix can have an inverse, and only when its determinant is not 0. If the determinant is 0 the matrix is called singular and the calculator tells you that no inverse exists.' },
       { q: 'When can two matrices be multiplied?', a: 'A × B is defined when the number of columns of A equals the number of rows of B. A 2 × 3 matrix times a 3 × 2 matrix gives a 2 × 2 matrix. In general A × B is not equal to B × A.' },
       { q: 'What is RREF and rank?', a: 'Reduced row echelon form (RREF) is what remains after row operations make every pivot 1 and clear the rest of its column. The rank is the number of non-zero rows in that form, which is the number of independent rows or columns.' },
-      { q: 'Are the answers exact?', a: 'Yes. The calculator works with exact fractions, so an inverse such as [[−2, 1], [3/2, −1/2]] is shown with fractions instead of rounded decimals.' }
+      { q: 'Are the answers exact?', a: 'Yes. The calculator works with exact fractions, so an inverse such as [[−2, 1], [3/2, −1/2]] is shown with fractions instead of rounded decimals.' },
+      { q: 'How do I use this matrices calculator for multiplication?', a: 'Choose A × B, set the size of each matrix and type the entries; the number of columns of A must equal the number of rows of B. Each entry of the answer is a row of A times a column of B, added up. For [[1, 2], [3, 4]] × [[5, 6], [7, 8]] the top-left entry is 1·5 + 2·7 = 19, and the result is [[19, 22], [43, 50]]. Every product is shown step by step.' }
     ]
   },
   gpa: {
@@ -215,7 +250,8 @@ const CALC_CONTENT = {
       { q: 'My university uses a different scale. Can I still use it?', a: 'Yes. Switch to "Grade points" and type the grade points printed on your transcript for each course (from 0 up to 4 or 4.33); the calculation is the same weighted average.' },
       { q: 'What is a weighted GPA?', a: 'Many US high schools add extra points for harder classes: usually +0.5 for Honors and +1.0 for AP or IB, so an A in an AP class counts as 5.0 instead of 4.0. Tick "Weighted GPA" to see both GPAs. Schools set their own rules, so check yours; an F gets no extra points.' },
       { q: 'Is there a GPA in the UK?', a: 'UK universities usually classify degrees (First, 2:1, 2:2, Third) from percentage marks instead of a GPA. Use our UK Degree Classification Calculator for that.' },
-      { q: 'What grade points does each letter get?', a: 'On the 4.0 scale: A+ and A = 4.0, A− = 3.7, B+ = 3.3, B = 3.0, B− = 2.7, C+ = 2.3, C = 2.0, C− = 1.7, D+ = 1.3, D = 1.0, D− = 0.7 and F = 0. On the 4.33 scale A+ is 4.33 and the minus and plus grades use thirds (3.67, 3.33 and so on).' }
+      { q: 'What grade points does each letter get?', a: 'On the 4.0 scale: A+ and A = 4.0, A− = 3.7, B+ = 3.3, B = 3.0, B− = 2.7, C+ = 2.3, C = 2.0, C− = 1.7, D+ = 1.3, D = 1.0, D− = 0.7 and F = 0. On the 4.33 scale A+ is 4.33 and the minus and plus grades use thirds (3.67, 3.33 and so on).' },
+      { q: 'Can I use this as an average GPA calculator for several semesters?', a: 'Yes. To average GPAs from different semesters, weight each GPA by its credits instead of taking a plain average. A 3.2 GPA over 15 credits and a 3.8 GPA over 12 credits give (3.2 × 15 + 3.8 × 12) ÷ 27 = 93.6 ÷ 27 ≈ 3.47, not 3.5. Enter your previous CGPA and credits under "Add previous semesters" and the calculator works out this average GPA for you.' }
     ]
   },
   degree: {
@@ -249,7 +285,9 @@ const CALC_CONTENT = {
     example: { q: 'Convert 70 kg to pounds', a: '70 ÷ 0.45359237 ≈ 154.3236 lb = 154 lb 5.18 oz = 11 st 0.32 lb' },
     examples: [
       { title: 'Kilograms to pounds and ounces', q: 'Convert 50 kg to pounds', steps: ['1 lb = 0.45359237 kg, so divide: 50 ÷ 0.45359237 = 110.231131 lb.', 'Whole pounds: 110. Decimal part × 16: 0.231131 × 16 = 3.70 oz.', 'In stones: 110.231 ÷ 14 = 7 st, with 12.23 lb left over.'], a: '50 kg ≈ 110.2311 lb = 110 lb 3.7 oz = 7 st 12.23 lb' },
-      { title: 'Pounds and ounces to kilograms', q: 'Convert 7 lb 8 oz (a baby\'s weight) to kg', steps: ['Change the ounces to pounds: 8 ÷ 16 = 0.5 lb, so the weight is 7.5 lb.', 'Multiply by 0.45359237: 7.5 × 0.45359237 = 3.401942775 kg.', 'In grams: 3.401942775 × 1000 ≈ 3401.94 g.'], a: '7 lb 8 oz ≈ 3.4019 kg (about 3402 g)' }
+      { title: 'Pounds and ounces to kilograms', q: 'Convert 7 lb 8 oz (a baby\'s weight) to kg', steps: ['Change the ounces to pounds: 8 ÷ 16 = 0.5 lb, so the weight is 7.5 lb.', 'Multiply by 0.45359237: 7.5 × 0.45359237 = 3.401942775 kg.', 'In grams: 3.401942775 × 1000 ≈ 3401.94 g.'], a: '7 lb 8 oz ≈ 3.4019 kg (about 3402 g)' },
+      { title: '1500 kg to lbs', q: 'Convert 1500 kg to lbs', steps: ['Divide by 0.45359237: 1500 ÷ 0.45359237 = 3306.933933 lb.', 'Whole pounds: 3306. Decimal part × 16: 0.933933 × 16 ≈ 14.94 oz.', 'In stones: 3306.934 ÷ 14 = 236 st, with 2.93 lb left over.'], a: '1500 kg ≈ 3306.9339 lb = 3306 lb 14.94 oz = 236 st 2.93 lb' },
+      { title: '40 kg to lb', q: 'Convert 40kg to lb', steps: ['Divide by 0.45359237: 40 ÷ 0.45359237 = 88.184905 lb.', 'Whole pounds: 88. Decimal part × 16: 0.184905 × 16 ≈ 2.96 oz.', 'In stones: 88.185 ÷ 14 = 6 st, with 4.18 lb left over.'], a: '40 kg ≈ 88.1849 lb = 88 lb 2.96 oz = 6 st 4.18 lb' }
     ],
     related: [['/steel-weight-calculator', 'Steel Weight Calculator'], ['/percentage-calculator', 'Percentage Calculator'], ['/proportion-calculator', 'Proportion Calculator']],
     faqs: [
@@ -257,7 +295,10 @@ const CALC_CONTENT = {
       { q: 'How do I convert pounds to kilograms?', a: 'Multiply the pounds by 0.45359237. For example 150 lb × 0.45359237 = 68.0389 kg. If you also have ounces, divide them by 16 and add them to the pounds first.' },
       { q: 'How many ounces are in a pound, and pounds in a stone?', a: 'There are 16 ounces in one pound and 14 pounds in one stone. So 1 kg is 2 lb 3.27 oz, and 70 kg is 11 st 0.32 lb.' },
       { q: 'Is the US pound the same as the UK pound?', a: 'Yes. Since 1959 the US, the UK and other countries use the same international avoirdupois pound of exactly 0.45359237 kg. The troy pound used for gold is different (about 0.373 kg).' },
-      { q: 'How accurate is this converter?', a: 'It uses the exact definition 1 lb = 0.45359237 kg and exact fractions, and only rounds the final answer (4 decimal places for kg and lb, 2 for ounces).' }
+      { q: 'How accurate is this converter?', a: 'It uses the exact definition 1 lb = 0.45359237 kg and exact fractions, and only rounds the final answer (4 decimal places for kg and lb, 2 for ounces).' },
+      { q: 'How much is 1 kg to a pound?', a: '1 kg is 2.2046 pounds (2.20462262 lb), or 2 lb 3.27 oz. The other way, 1 pound is 0.45359237 kg, about 454 grams.' },
+      { q: 'How do I translate kg to lbs quickly?', a: 'To translate kg to lbs, multiply the kilograms by 2.20462 (or divide by 0.45359237). Common values: 1 kg = 2.2046 lb, 10 kg = 22.0462 lb, 40 kg = 88.1849 lb, 100 kg = 220.4623 lb and 1500 kg = 3306.9339 lb.' },
+      { q: 'What is the conversion from kg a pounds (kg to pounds) formula?', a: 'The conversion from kg to pounds is pounds = kilograms ÷ 0.45359237, which is the same as kilograms × 2.20462262. For pounds back to kilograms, multiply by 0.45359237.' }
     ]
   },
   steel: {
@@ -273,7 +314,8 @@ const CALC_CONTENT = {
     examples: [
       { title: 'Steel plate', q: 'Weight of a mild steel plate 2 m × 1 m × 10 mm', steps: ['Sizes in mm: 2000 × 1000 × 10.', 'Volume = 2000 × 1000 × 10 = 20,000,000 mm³ = 20,000 cm³.', 'Weight = 20,000 cm³ × 7.85 g/cm³ = 157,000 g.'], a: '157 kg (346.13 lb), or 78.5 kg per square metre' },
       { title: 'Steel pipe', q: 'Weight of 1 m of mild steel pipe, 60.3 mm outside diameter, 3.9 mm wall', steps: ['Ring area = π/4 × (60.3² − 52.5²) = π × 3.9 × (60.3 − 3.9) ≈ 691.025 mm².', 'Volume = 691.025 mm² × 1000 mm = 691.025 cm³.', 'Weight = 691.025 × 7.85 ≈ 5424.54 g.'], a: '≈ 5.425 kg per metre (11.959 lb)' },
-      { title: 'Aluminium flat bar', q: 'Weight of an aluminium flat bar 50 mm × 6 mm, 3 m long', steps: ['Area = 50 × 6 = 300 mm².', 'Volume = 300 × 3000 = 900,000 mm³ = 900 cm³.', 'Aluminium is 2.7 g/cm³: 900 × 2.7 = 2430 g.'], a: '2.43 kg (5.357 lb)' }
+      { title: 'Aluminium flat bar', q: 'Weight of an aluminium flat bar 50 mm × 6 mm, 3 m long', steps: ['Area = 50 × 6 = 300 mm².', 'Volume = 300 × 3000 = 900,000 mm³ = 900 cm³.', 'Aluminium is 2.7 g/cm³: 900 × 2.7 = 2430 g.'], a: '2.43 kg (5.357 lb)' },
+      { title: 'Weight of a steel bar (rebar)', q: 'Weight of a 16 mm mild steel bar, 12 m long', steps: ['Area = π/4 × 16² = 201.062 mm².', 'Volume = 201.062 × 12,000 mm = 2,412,743 mm³ = 2412.743 cm³.', 'Weight = 2412.743 × 7.85 g/cm³ ≈ 18,940 g. (Check: 16² ÷ 162 ≈ 1.58 kg/m × 12 m.)'], a: '≈ 18.94 kg (41.756 lb), or 1.578 kg per metre' }
     ],
     related: [['/pipe-weight-calculator', 'Pipe Weight Calculator'], ['/kg-to-lbs-converter', 'Kg to Lbs Converter'], ['/', 'Math Solver']],
     faqs: [
@@ -281,7 +323,9 @@ const CALC_CONTENT = {
       { q: 'What is the formula for the weight of a steel round bar?', a: 'Weight = π/4 × D² × L × density. With D in mm and the answer in kg per metre for mild steel, this is D² × 0.006165, often written D²/162. A 12 mm bar weighs about 0.888 kg/m.' },
       { q: 'How do I calculate the weight of a steel plate or sheet?', a: 'Multiply length × width × thickness to get the volume and then by the density. A plate 1 m × 1 m × 1 mm of mild steel weighs 7.85 kg, so each millimetre of thickness adds 7.85 kg per square metre.' },
       { q: 'How do I calculate the weight of a steel pipe?', a: 'Use the ring area: A = π/4 × (D² − (D − 2t)²) = π × t × (D − t), where D is the outside diameter and t the wall thickness. Multiply by the length and the density. For mild steel, kg/m = 0.02466 × t × (D − t) with sizes in mm.' },
-      { q: 'Why is my answer slightly different from a steel table?', a: 'Steel tables for angles, channels and beams include the rounded corners (root radii) of rolled sections and use nominal sizes, so they can differ from the sharp-corner value by a few per cent. For bars, plates and pipes the answer matches the tables.' }
+      { q: 'Why is my answer slightly different from a steel table?', a: 'Steel tables for angles, channels and beams include the rounded corners (root radii) of rolled sections and use nominal sizes, so they can differ from the sharp-corner value by a few per cent. For bars, plates and pipes the answer matches the tables.' },
+      { q: 'How much does steel weigh?', a: 'The weight of steel is about 7850 kg per cubic metre (7.85 tonnes per m³), 7.85 g per cm³ or 490 lb per cubic foot, because that is the density of steel. So the steel weight of any piece is its volume × 7850 kg/m³: one metre of 10 mm round bar weighs 0.617 kg and a 1 m² sheet 1 mm thick weighs 7.85 kg.' },
+      { q: 'How do I use this as a weight of steel bar calculator?', a: 'Choose the bar shape (round, square, flat, hex or octagon), enter the diameter or sides and the length, each in any unit, and the number of bars. You get the weight of one bar and all bars in kg and lb, plus kg per metre. For round mild steel bars in mm, kg/m = D² ÷ 162, so a 16 mm bar is about 1.58 kg/m.' }
     ]
   },
   pipe: {
