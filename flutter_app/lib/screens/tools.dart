@@ -3,6 +3,7 @@ import '../theme.dart';
 import 'calculators.dart';
 import 'calculators2.dart';
 import 'calculators3.dart';
+import 'calculators4.dart';
 import 'solver.dart';
 
 class Tool {
@@ -27,6 +28,7 @@ final tools = <Tool>[
   Tool('Kg to Lbs Converter', 'Kilograms to pounds and pounds to kg', Icons.scale_outlined, const Color(0xFF10B981), () => const WeightScreen(), other: true),
   Tool('Steel Weight Calculator', 'Bars, pipes, plates, beams and more', Icons.straighten, const Color(0xFF3B82F6), () => const SteelScreen(), other: true),
   Tool('Pipe Weight Calculator', 'Pipe kg/m and lb/ft, NPS Schedule 40/80', Icons.radio_button_unchecked, const Color(0xFF06B6D4), () => const PipeScreen(), other: true),
+  Tool('Auto Loan Calculator', 'Car payment, interest and total cost', Icons.directions_car_outlined, const Color(0xFF3B82F6), () => const AutoLoanScreen(), other: true),
   Tool('Age Calculator', 'Exact age in years, months and days', Icons.cake_outlined, const Color(0xFFD97706), () => const AgeScreen(), other: true),
   Tool('AC to DC Calculator', 'Rectifier DC output from AC voltage', Icons.bolt, const Color(0xFF06B6D4), () => const AcDcScreen(), other: true),
 ];

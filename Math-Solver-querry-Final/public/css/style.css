@@ -3333,7 +3333,7 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
 .dropdown-group-label { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); padding: 8px 10px 2px; }
 .footer-subheading { margin-top: 22px; }
 .footer-col[aria-label="Calculators"] .footer-links { grid-template-rows: repeat(4, auto); }
-.footer-col[aria-label="Calculators"] .footer-links.footer-links-other { grid-template-rows: repeat(4, auto); }
+.footer-col[aria-label="Calculators"] .footer-links.footer-links-other { grid-template-rows: repeat(5, auto); }
 
 /* contact email (footer and contact page) */
 .footer-email { margin-top: 14px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
@@ -3384,3 +3384,23 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
 .mobile-nav-group[open] > .mobile-nav-group-head .mobile-nav-chev { transform: rotate(180deg); }
 .mobile-nav-group-list { display: flex; flex-direction: column; gap: 2px; padding: 4px 0 6px 14px; margin-left: 10px; border-left: 2px solid var(--border-subtle); }
 .mobile-nav-group-list .mobile-nav-item { padding: 8px 10px; font-size: 13.5px; }
+
+/* ===== Auto loan + BAC calculators ===== */
+#autoloanInputs, #bacInputs { text-align: left; }
+#autoloanInputs [hidden], #bacInputs [hidden] { display: none !important; }
+.al-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 14px; margin: 12px 0; }
+#autoloanInputs .gpa-weight-toggle, #bacInputs .gpa-weight-toggle { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; font-size: 14px; color: var(--text-main); }
+.bac-warning { margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid #f59e0b; background: rgba(245, 158, 11, 0.1); color: var(--text-main); font-size: 14px; line-height: 1.45; }
+.bac-warning i { color: #d97706; margin-right: 4px; }
+.bac-time { display: flex; align-items: center; gap: 6px; }
+.bac-time input { min-width: 0; flex: 1; }
+.bac-time span { color: var(--text-muted); font-size: 14px; }
+.bac-drinks-head { margin: 4px 0 6px; }
+.bac-row { display: grid; grid-template-columns: 1.1fr 0.6fr 1.4fr 0.8fr 34px; gap: 8px; align-items: end; margin-bottom: 8px; }
+.bac-row label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 3px; }
+.bac-row .steel-dim-row { display: flex; gap: 4px; }
+.bac-row .steel-dim-row input { min-width: 0; }
+@media (max-width: 640px) {
+  .bac-row { grid-template-columns: 1fr 1fr; padding: 8px; border: 1px solid var(--border-color); border-radius: 8px; }
+  .bac-row .bac-del { grid-column: 2; justify-self: end; }
+}

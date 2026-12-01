@@ -351,6 +351,59 @@ const CALC_CONTENT = {
       { q: 'Is a tube the same as a pipe for this calculator?', a: 'Yes. Any round hollow section works: enter its outside diameter and wall thickness (or inside diameter). For square and rectangular tubes use the Steel Weight Calculator.' }
     ]
   },
+  autoloan: {
+    answer: { q: 'How do you calculate a car payment?', a: 'Use the loan formula M = P × r ÷ (1 − (1 + r)^−n), where P is the amount borrowed, r is the annual interest rate divided by 12 and n is the number of monthly payments. For a $27,000 loan at 6.5% for 60 months, r = 0.065 ÷ 12 and the payment is about $528.29 a month, with $4,697.16 of interest in total.' },
+    descCard: 'descAutoloan',
+    howTitle: 'How to use the auto loan calculator',
+    how: [
+      'Choose what you want to find: your <strong>monthly payment</strong> from the car price, or the <strong>car price you can afford</strong> from a monthly budget.',
+      'Enter the car price (or the monthly payment), the <strong>loan term</strong> in months or years and the <strong>interest rate (APR)</strong>. Use 0 for a 0% finance deal.',
+      'Add any <strong>down payment</strong>, <strong>trade-in value</strong>, amount still owed on the trade-in, cash rebate, <strong>sales tax %</strong> and fees. Leave a box empty if it does not apply.',
+      'Tick whether the tax and fees are added to the loan, then press <strong>Calculate</strong> to see the payment, the total interest, the total cost and a year-by-year amortization schedule.'
+    ],
+    example: { q: '$30,000 car, $3,000 down, 6.5% APR for 60 months', a: 'Loan $27,000, payment ≈ $528.29 a month, total interest ≈ $4,697.16' },
+    examples: [
+      { title: 'Calculate my car payment', q: 'A $30,000 car with $3,000 down, financed at 6.5% APR for 60 months', steps: ['Amount borrowed: P = 30,000 − 3,000 = $27,000.', 'Monthly rate r = 6.5% ÷ 12 = 0.5417%, and n = 60 payments.', 'M = 27,000 × r ÷ (1 − (1 + r)^−60) ≈ $528.29.', 'Total paid = 528.29 × 60 ≈ $31,697.16, so the interest is about $4,697.16.'], a: '≈ $528.29 a month, $4,697.16 interest' },
+      { title: 'Trade-in, sales tax and fees in the loan', q: '$35,000 car, $5,000 down, $8,000 trade-in with $2,000 still owed, 7% sales tax on the price after trade-in, $500 fees, all financed at 6% for 60 months', steps: ['Sales tax = 7% × (35,000 − 8,000) = $1,890.', 'Loan = 35,000 − 5,000 − 8,000 + 2,000 owed + 1,890 tax + 500 fees = $26,390.', 'M = 26,390 × 0.005 ÷ (1 − 1.005^−60) ≈ $510.19.'], a: '≈ $510.19 a month, $4,221.56 interest' },
+      { title: 'What car price fits my budget?', q: 'I can pay $500 a month for 60 months at 6.5% and have $3,000 down', steps: ['Loan you can afford: P = 500 × (1 − (1 + r)^−60) ÷ r with r = 6.5% ÷ 12, about $25,554.34.', 'Add the down payment: 25,554.34 + 3,000.'], a: 'A car price of about $28,554 (before tax and fees)' }
+    ],
+    related: [['/percentage-calculator', 'Percentage Calculator'], ['/kg-to-lbs-converter', 'Kg to Lbs Converter'], ['/', 'Math Solver']],
+    faqs: [
+      { q: 'How do I estimate car payments before I buy?', a: 'Use this auto payment calculator with the price you expect to pay, your down payment and trade-in, and the interest rate you have been offered or pre-approved for. It works as a car buying estimator: it shows the monthly payment, the total interest and the total cost, so you can compare cars, terms and lenders before you visit a dealer.' },
+      { q: 'How is interest on a car loan worked out?', a: 'Each month the lender charges interest on the balance still owed: balance × APR ÷ 12. The rest of your payment reduces the balance. Early payments are mostly interest and later ones mostly principal, which the amortization schedule shows year by year. This car payment interest calculator adds up all of it as the total interest.' },
+      { q: 'Is a longer loan term better?', a: 'A longer term lowers the monthly payment but raises the total interest. For a $27,000 loan at 6.5%, 48 months costs $640.30 a month and $3,734.58 interest, 60 months $528.29 and $4,697.16, and 72 months $453.87 and $5,678.50. A long loan can also leave you owing more than the car is worth for several years.' },
+      { q: 'Is sales tax charged before or after the trade-in?', a: 'In most US states sales tax is charged on the price minus the trade-in value, which saves tax. A few states, including California, Hawaii, Kentucky, Maryland, Michigan, Montana and Virginia, and the District of Columbia, tax the full price. Untick the box if your state taxes the full price, or set the tax to 0 where there is no sales tax.' },
+      { q: 'Should I choose a cash rebate or a low interest rate?', a: 'Work out the total cost of both. On a $30,000 car over 60 months, a 0% deal costs $30,000, while a $3,000 rebate with 5.9% finance costs $27,000 plus $4,243.87 interest, $31,243.87. Here the 0% deal is cheaper; with a bigger rebate or a lower rate the answer can change.' },
+      { q: 'Can I use it as a general loan calculator?', a: 'Yes. For any fixed-rate loan repaid monthly, enter the amount as the price, leave tax, trade-in and fees empty, and set the term and rate. It gives the same payment as any standard loan calculator, which makes it a handy payment calculator for car loans, personal loans and other instalment loans.' }
+    ]
+  },
+  bac: {
+    answer: { q: 'How is blood alcohol concentration (BAC) calculated?', a: 'With the Widmark formula: BAC (%) = grams of alcohol ÷ (body weight in grams × r) × 100 − 0.015 × hours since drinking started, where r is about 0.68 for men and 0.55 for women. Three 12 oz (355 mL) beers at 5% contain about 42 g of alcohol, which gives an 80 kg man a peak of about 0.077%, or about 0.062% one hour later. It is only an estimate.' },
+    descCard: 'descBac',
+    howTitle: 'How to use the BAC calculator',
+    how: [
+      'Choose <strong>male or female</strong> and enter your <strong>body weight</strong> in kg or lb.',
+      'Enter the <strong>time since your first drink</strong> in hours and minutes.',
+      'Add each drink: pick beer, wine or spirits (the size and alcohol % fill in, and you can change them), and enter <strong>how many</strong>. Use “Add another drink” for different drinks.',
+      'Press <strong>Calculate</strong> to see the estimated BAC, what that level usually means, and roughly how long until it is back to zero.'
+    ],
+    example: { q: 'Man, 80 kg, three 355 mL beers at 5%, first drink 1 hour ago', a: '42 g alcohol → 0.0772% − 0.015 = about 0.062% BAC, back to zero in about 4 hours' },
+    examples: [
+      { title: 'How many beers does it take to get to .08?', q: 'Roughly how many 12 oz (355 mL) 5% beers bring an 80 kg man and a 65 kg woman to 0.08% BAC?', steps: ['One beer contains 355 × 0.05 × 0.789 ≈ 14 g of alcohol (one US standard drink).', 'Man: 0.08% needs 0.0008 × 80,000 g × 0.68 ≈ 43.5 g, about 3.1 beers drunk quickly.', 'Woman: 0.0008 × 65,000 g × 0.55 ≈ 28.6 g, about 2 beers.', 'The body removes about 0.015% an hour, so drinking more slowly lowers the peak.'], a: 'About 3 beers for the man and 2 for the woman (estimates only; impairment starts well before 0.08%)' },
+      { title: 'Mixed drinks over an evening', q: 'A 140 lb woman has two 5 oz glasses of 12% wine and one 44 mL shot of 40% spirit; her first drink was 2 h 30 min ago', steps: ['Wine: 2 × 5 fl oz (147.9 mL) × 12% × 0.789 ≈ 28.0 g. Spirit: 44 × 40% × 0.789 ≈ 13.9 g. Total ≈ 41.9 g.', 'Body weight 63.5 kg, r = 0.55: peak = 41.9 ÷ (63,503 × 0.55) × 100 ≈ 0.120%.', 'Minus 0.015 × 2.5 h = 0.0375.'], a: '≈ 0.082% BAC, about 5 h 30 min until zero' }
+    ],
+    related: [['/kg-to-lbs-converter', 'Kg to Lbs Converter'], ['/percentage-calculator', 'Percentage Calculator'], ['/age-calculator', 'Age Calculator']],
+    faqs: [
+      { q: 'What alcohol level is considered drunk?', a: 'Legally, a BAC of 0.08% or more counts as impaired driving in every US state except Utah, where the limit is 0.05%, and in Canada, England, Wales and Northern Ireland. Scotland and most of Europe use 0.05%, and many countries set lower limits for new and professional drivers. Judgement and reaction time are affected well below these limits.' },
+      { q: '.08 BAC is how many drinks?', a: 'By the Widmark estimate, about 3 US standard drinks in a short time bring an 80 kg (176 lb) man to around 0.08%, and about 2 do the same for a 65 kg (143 lb) woman. A standard drink is 14 g of alcohol: 12 oz of 5% beer, 5 oz of 12% wine or 1.5 oz of 40% spirits. Real values vary a lot, so never count drinks to decide whether to drive.' },
+      { q: 'How long does it take to get drunk?', a: 'Alcohol reaches the blood within minutes, and BAC usually peaks about 30 to 90 minutes after drinking. It rises faster on an empty stomach, with stronger drinks, when drinking quickly, and in people with less body weight. The calculator assumes all the alcohol has been absorbed, which gives the highest likely value for the time entered.' },
+      { q: 'How long does alcohol stay in the blood?', a: 'The liver removes alcohol at a fairly steady rate, on average about 0.015% BAC per hour (typically 0.010 to 0.020%). So a BAC of 0.08% takes over 5 hours to reach zero. Coffee, cold showers and sleep do not speed this up; only time does.' },
+      { q: 'How does BAC testing work?', a: 'Police usually measure breath alcohol with a breathalyser and convert it to blood alcohol (US devices assume 2,100 mL of breath holds as much alcohol as 1 mL of blood). An evidential breath test or a blood test is used for court. A calculator like this cannot replace a test, because food, health, medicines and drinking speed all change the real value.' },
+      { q: 'How are alcohol levels in blood written?', a: 'In the US BAC is a percentage: 0.08% means 0.08 g of alcohol per 100 mL of blood. The UK writes the same limit as 80 mg per 100 mL, and much of Europe uses per mille (‰), so 0.08% = 0.8‰. The calculator shows all three.' },
+      { q: 'Can I use it as a beverage calculator for standard drinks?', a: 'Yes. Grams of alcohol = volume in mL × ABV × 0.789, and the working shows the grams in each drink and the total in US standard drinks (14 g). For UK units divide the grams by 7.89 (one unit is 10 mL of pure alcohol): a 750 mL bottle of 13% wine holds about 77 g of alcohol, roughly 5.5 US standard drinks or 9.75 UK units.' },
+      { q: 'Is BAC alcohol driving advice?', a: 'No. Use the result to learn how alcohol, body weight and time affect BAC, not to decide whether you can drive. Any alcohol slows reaction time, and the only safe BAC for driving is zero. If you have been drinking, use a taxi, public transport or a sober driver.' }
+    ]
+  },
   acdc: {
     answer: { q: 'How do you convert AC voltage to DC?', a: 'Find the peak voltage first: V_peak = V_RMS × √2. An ideal full-wave rectifier gives V_DC = 2 × V_peak / π ≈ 0.637 × V_peak, and a half-wave rectifier gives V_peak / π ≈ 0.318 × V_peak. So 230 V RMS gives about 207 V DC with a full-wave bridge.' },
     descCard: 'descAcdc',

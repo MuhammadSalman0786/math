@@ -7,13 +7,14 @@ const fs = require('fs');
 const path = require('path');
 const SITE = require('../../public/js/site-routes.js');
 const { CALC_CONTENT, REVIEWED } = require('./content');
+const { GUIDES } = require('./guides');
 
 const PUBLIC_DIR = path.join(__dirname, '../../public');
 // sitemap <lastmod>: the date the page text last changed (newest of the files it is built from),
 // not the date the server was restarted, so Google can trust it
 const BUILD_DATE = (() => {
   let t = 0;
-  for (const f of ['public/index.html', 'public/js/site-routes.js', 'src/seo/content.js']) {
+  for (const f of ['public/index.html', 'public/js/site-routes.js', 'src/seo/content.js', 'src/seo/guides.js']) {
     try { t = Math.max(t, fs.statSync(path.join(__dirname, '../..', f)).mtimeMs); } catch (e) { /* missing */ }
   }
   return new Date(t || Date.now()).toISOString().slice(0, 10);
@@ -69,12 +70,14 @@ const CALC_TEXT = {
   degree: { h1: 'UK Degree Classification Calculator', sub: 'Work out your weighted average from your module marks and credits, and whether it is a First, 2:1, 2:2 or Third.', pill: '<i class="fa-solid fa-award"></i> Degree Calculator (UK)', panel: 'degreeInputs' },
   weight: { h1: 'Kg to Lbs Converter (and Lbs to Kg)', sub: 'Convert kilograms to pounds, pounds and ounces or stones, and pounds back to kilograms, with the working shown.', pill: '<i class="fa-solid fa-weight-scale"></i> Kg ⇄ Lbs Converter', panel: 'weightInputs' },
   steel: { h1: 'Steel Weight Calculator', sub: 'Find the weight of steel bars, pipes, tubes, plates, angles, channels and beams in kg and lb, from any units.', pill: '<i class="fa-solid fa-ruler-combined"></i> Steel Weight Calculator', panel: 'steelInputs' },
+  autoloan: { h1: 'Auto Loan Calculator', sub: 'Estimate your monthly car payment, total interest and total cost, or the car price you can afford, with tax, fees and trade-in.', pill: '<i class="fa-solid fa-car"></i> Auto Loan Calculator', panel: 'autoloanInputs' },
+  bac: { h1: 'BAC Calculator (Blood Alcohol)', sub: 'Estimate blood alcohol concentration from your drinks, body weight and time, and how long until it is back to zero.', pill: '<i class="fa-solid fa-wine-glass"></i> BAC Calculator', panel: 'bacInputs' },
   pipe: { h1: 'Pipe Weight Calculator', sub: 'Weight of steel and metal pipe in kg and lb, per metre and per foot, from OD and wall thickness or NPS and schedule.', pill: '<i class="fa-solid fa-ring"></i> Pipe Weight Calculator', panel: 'pipeInputs' },
   acdc: { h1: 'AC to DC Voltage Calculator', sub: 'Calculate rectified DC output voltage from AC peak or RMS waveforms with diode formulas.', pill: '<i class="fa-solid fa-bolt"></i> AC to DC Calculator', panel: 'acdcInputs' }
 };
 
 // everyday tools that are not maths solvers: listed in their own group
-const OTHER_CALCS = ['gpa', 'degree', 'weight', 'steel', 'pipe', 'age', 'acdc'];
+const OTHER_CALCS = ['gpa', 'degree', 'weight', 'steel', 'pipe', 'autoloan', 'bac', 'age', 'acdc'];
 
 function setHidden(html, id, hidden) {
   // find the opening tag that has id="..." (class may come before or after the id)
@@ -152,7 +155,14 @@ function calculatorContentHtml(calc, tpl) {
               <p class="desc-paragraph"><strong>Answer:</strong> ${esc(e.a)}</p>
             </div>`).join('\n            ')}
           </div>` : '';
-  return answer + card + how + examples + faq;
+  // a longer guide in full paragraphs (src/seo/guides.js)
+  const g = GUIDES[calc];
+  const guide = g ? `
+          <div class="calc-desc-card calc-guide-card">
+            <h2 class="desc-card-title">${esc(g.title)}</h2>
+            ${g.paras.map(t => `<p class="desc-paragraph">${esc(t)}</p>`).join('\n            ')}
+          </div>` : '';
+  return answer + card + how + guide + examples + faq;
 }
 
 const MATH_SOLVER_TYPES = [
@@ -302,7 +312,7 @@ function renderPage(req, route, opts = {}) {
       .replace(/(<p class="sub-heading" id="dynamicCalcSubheading">)[^<]*(<\/p>)/, `$1${t.sub}$2`)
       .replace(/(<span class="active-mode-pill" id="currentModeLabel">)[\s\S]*?(<\/span>)/, `$1${t.pill}$2`);
     // only this calculator's form is in the page (the others open as their own pages)
-    ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs', 'weightInputs', 'steelInputs', 'pipeInputs'].forEach(id => {
+    ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs', 'weightInputs', 'steelInputs', 'pipeInputs', 'autoloanInputs', 'bacInputs'].forEach(id => {
       html = id === t.panel ? setHidden(html, id, false) : removeElement(html, id);
     });
     if (route.calc === 'induction') html = html.replace(/(<span class="mf-placeholder" id="mfPlaceholder"[^>]*>)[^<]*/, '$1e.g. 1+3+5+...+(2n-1)=n^2 or 4^n-1 is divisible by 3');

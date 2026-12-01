@@ -809,7 +809,7 @@ function oneStepOf(type, result) {
   }[type];
   let chosen = pick ? st.filter(x => pick[0].test(x.label)) : [];
   if (!chosen.length) chosen = st.slice(-1);
-  const katex = chosen.length === 1 ? chosen[0].katex : `\\begin{gathered} ${chosen.map(x => x.katex).join(' \\\\[4pt] ')} \\end{gathered}`;
+  const katex = chosen.length === 1 ? chosen[0].katex : `\\begin{array}{c} ${chosen.map(x => x.katex).join(" \\\\[4pt] ")} \\end{array}`;
   return { label: pick ? pick[1] : chosen[0].label, katex };
 }
 
@@ -867,6 +867,18 @@ function solveRequest(type, payload) {
     result = W.solveWeight(payload);
     if (result.error) return { error: result.error };
     title = W.weightTitle(payload, result);
+    query = title;
+  } else if (type === 'autoloan') {
+    const AL = require('../math/autoloan');
+    result = AL.solveAutoLoan(payload);
+    if (result.error) return { error: result.error };
+    title = AL.autoLoanTitle(payload, result);
+    query = title;
+  } else if (type === 'bac') {
+    const BA = require('../math/bac');
+    result = BA.solveBac(payload);
+    if (result.error) return { error: result.error };
+    title = BA.bacTitle(payload, result);
     query = title;
   } else if (type === 'pipe') {
     const PW = require('../math/pipeweight');

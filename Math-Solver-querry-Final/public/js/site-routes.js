@@ -77,6 +77,18 @@
       priority: '0.9', changefreq: 'monthly'
     },
     {
+      path: '/auto-loan-calculator', section: 'home', calc: 'autoloan',
+      title: 'Auto Loan Calculator: Car Payment & Interest | All Math Solver',
+      description: 'Free auto loan calculator: estimate your monthly car payment, total interest and total cost with tax, fees, down payment and trade-in, or the car price you can afford.',
+      priority: '0.9', changefreq: 'monthly'
+    },
+    {
+      path: '/bac-calculator', section: 'home', calc: 'bac',
+      title: 'BAC Calculator: Blood Alcohol Concentration | All Math Solver',
+      description: 'Free BAC calculator: estimate your blood alcohol level from your drinks, weight, sex and time with the Widmark formula, and how long until it reaches zero.',
+      priority: '0.8', changefreq: 'monthly'
+    },
+    {
       path: '/proportion-calculator', section: 'home', calc: 'proportion',
       title: 'Proportion Calculator with Steps | All Math Solver',
       description: 'Free proportion calculator and proportion solver: solve A/B = C/D for the missing value using cross multiplication, explained step by step.',
@@ -151,7 +163,8 @@
     lcm: '/lcm-calculator', gcf: '/gcf-calculator', percentage: '/percentage-calculator',
     proportion: '/proportion-calculator', age: '/age-calculator', acdc: '/ac-to-dc-calculator',
     matrix: '/matrix-calculator', gpa: '/gpa-calculator', degree: '/degree-classification-calculator',
-    weight: '/kg-to-lbs-converter', steel: '/steel-weight-calculator', pipe: '/pipe-weight-calculator'
+    weight: '/kg-to-lbs-converter', steel: '/steel-weight-calculator', pipe: '/pipe-weight-calculator',
+    autoloan: '/auto-loan-calculator', bac: '/bac-calculator'
   };
   const REDIRECTS = {
     '/index.html': '/', '/home': '/', '/math-solver': '/', '/solver': '/',
@@ -164,6 +177,8 @@
     '/degree-calculator': '/degree-classification-calculator', '/uk-degree-calculator': '/degree-classification-calculator', '/degree-classification': '/degree-classification-calculator',
     '/kg-to-lbs': '/kg-to-lbs-converter', '/kg-to-pounds': '/kg-to-lbs-converter', '/kg-to-lbs-calculator': '/kg-to-lbs-converter', '/lbs-to-kg': '/kg-to-lbs-converter', '/lbs-to-kg-converter': '/kg-to-lbs-converter', '/pounds-to-kg': '/kg-to-lbs-converter', '/lb-to-kg': '/kg-to-lbs-converter', '/kg-to-lb': '/kg-to-lbs-converter',
     '/steel-weight': '/steel-weight-calculator', '/metal-weight-calculator': '/steel-weight-calculator', '/steel-calculator': '/steel-weight-calculator', '/pipe-weight': '/pipe-weight-calculator', '/steel-pipe-weight-calculator': '/pipe-weight-calculator', '/pipe-weight-chart': '/pipe-weight-calculator', '/tube-weight-calculator': '/pipe-weight-calculator',
+    '/car-loan-calculator': '/auto-loan-calculator', '/car-payment-calculator': '/auto-loan-calculator', '/auto-loan': '/auto-loan-calculator', '/car-loan': '/auto-loan-calculator', '/auto-payment-calculator': '/auto-loan-calculator',
+    '/blood-alcohol-calculator': '/bac-calculator', '/bac': '/bac-calculator', '/blood-alcohol-content-calculator': '/bac-calculator', '/alcohol-calculator': '/bac-calculator',
     '/sitemap': '/site-map', '/sitemap.html': '/site-map', '/cookies': '/cookie-policy', '/disclaimer-policy': '/disclaimer'
   };
 

@@ -207,6 +207,20 @@
               <span class="dropdown-item-desc">Steel pipe kg/m, NPS Schedule 40 / 80</span>
             </div>
           </a>
+          <a href="/auto-loan-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="autoloan">
+            <div class="dropdown-icon-box bg-blue"><i class="fa-solid fa-car"></i></div>
+            <div class="dropdown-item-info">
+              <span class="dropdown-item-title">Auto Loan Calculator</span>
+              <span class="dropdown-item-desc">Car payment, interest and total cost</span>
+            </div>
+          </a>
+          <a href="/bac-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="bac">
+            <div class="dropdown-icon-box bg-amber"><i class="fa-solid fa-wine-glass"></i></div>
+            <div class="dropdown-item-info">
+              <span class="dropdown-item-title">BAC Calculator</span>
+              <span class="dropdown-item-desc">Blood alcohol estimate and time to zero</span>
+            </div>
+          </a>
           <a href="/age-calculator" class="dropdown-item nav-link-action" data-target="solver" data-calc="age">
             <div class="dropdown-icon-box bg-amber"><i class="fa-solid fa-calendar-days"></i></div>
             <div class="dropdown-item-info">
@@ -560,6 +574,85 @@
                 <input type="text" id="pipePrice" class="prop-input" placeholder="e.g. 1.2" inputmode="decimal" autocomplete="off">
               </div>
             </div>
+          </div>
+
+          <div id="autoloanInputs" class="input-view hidden">
+            <div class="wt-dir" role="radiogroup" aria-label="What do you want to find?">
+              <button type="button" class="wt-dir-btn al-mode-btn active" data-al-mode="price" role="radio" aria-checked="true">Monthly payment</button>
+              <button type="button" class="wt-dir-btn al-mode-btn" data-al-mode="payment" role="radio" aria-checked="false">Car price I can afford</button>
+            </div>
+            <div class="al-grid">
+              <div class="acdc-field" id="alPriceWrap">
+                <label class="input-label" for="alPrice"><i class="fa-solid fa-car"></i> Car price</label>
+                <input type="text" id="alPrice" class="prop-input" value="30000" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field" id="alPaymentWrap" hidden>
+                <label class="input-label" for="alPayment"><i class="fa-solid fa-wallet"></i> Monthly payment</label>
+                <input type="text" id="alPayment" class="prop-input" placeholder="e.g. 500" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="alTerm">Loan term</label>
+                <div class="steel-dim-row"><input type="text" id="alTerm" class="prop-input" value="60" inputmode="numeric" autocomplete="off"><select id="alTermUnit" class="prop-select steel-unit" aria-label="Unit of the loan term"><option value="months" selected>months</option><option value="years">years</option></select></div>
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="alRate">Interest rate (APR %)</label>
+                <input type="text" id="alRate" class="prop-input" value="6.5" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="alDown">Down payment</label>
+                <input type="text" id="alDown" class="prop-input" placeholder="0" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="alTradeIn">Trade-in value</label>
+                <input type="text" id="alTradeIn" class="prop-input" placeholder="0" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="alOwed">Still owed on trade-in</label>
+                <input type="text" id="alOwed" class="prop-input" placeholder="0" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="alIncentives">Cash rebate / incentive</label>
+                <input type="text" id="alIncentives" class="prop-input" placeholder="0" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="alTaxRate">Sales tax (%)</label>
+                <input type="text" id="alTaxRate" class="prop-input" placeholder="e.g. 7" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="alFees">Title, registration &amp; other fees</label>
+                <input type="text" id="alFees" class="prop-input" placeholder="0" inputmode="decimal" autocomplete="off">
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="alCurrency">Currency</label>
+                <select id="alCurrency" class="prop-select"><option value="$" selected>$ (dollar)</option><option value="£">£ (pound)</option><option value="€">€ (euro)</option><option value="₹">₹ (rupee)</option><option value="Rs">Rs (rupee)</option><option value="">None</option></select>
+              </div>
+            </div>
+            <label class="gpa-weight-toggle"><input type="checkbox" id="alInclude"> <span>Add the sales tax and fees to the loan (instead of paying them upfront)</span></label>
+            <label class="gpa-weight-toggle"><input type="checkbox" id="alTaxAfterTrade" checked> <span>Charge sales tax on the price minus the trade-in (most US states)</span></label>
+          </div>
+
+          <div id="bacInputs" class="input-view hidden">
+            <p class="bac-warning"><i class="fa-solid fa-triangle-exclamation"></i> An estimate for learning only. It cannot tell you whether you are safe to drive. If you have been drinking, do not drive.</p>
+            <div class="al-grid">
+              <div class="acdc-field">
+                <span class="input-label">Sex</span>
+                <div class="seg-toggle" role="radiogroup" aria-label="Sex">
+                  <button type="button" class="seg-btn active" data-bac-sex="male" role="radio" aria-checked="true">Male</button>
+                  <button type="button" class="seg-btn" data-bac-sex="female" role="radio" aria-checked="false">Female</button>
+                </div>
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="bacWeight">Body weight</label>
+                <div class="steel-dim-row"><input type="text" id="bacWeight" class="prop-input" value="75" inputmode="decimal" autocomplete="off"><select id="bacWeightUnit" class="prop-select steel-unit" aria-label="Unit of the body weight"><option value="kg" selected>kg</option><option value="lb">lb</option></select></div>
+              </div>
+              <div class="acdc-field">
+                <label class="input-label" for="bacHours">Time since first drink</label>
+                <div class="bac-time"><input type="text" id="bacHours" class="prop-input" value="1" inputmode="numeric" autocomplete="off" aria-label="Hours"><span>h</span><input type="text" id="bacMinutes" class="prop-input" value="0" inputmode="numeric" autocomplete="off" aria-label="Minutes"><span>min</span></div>
+              </div>
+            </div>
+            <div class="bac-drinks-head input-label"><i class="fa-solid fa-wine-glass"></i> Drinks</div>
+            <div id="bacDrinks"></div>
+            <button type="button" class="gpa-add" id="bacAdd"><i class="fa-solid fa-plus"></i> Add another drink</button>
           </div>
 
           <div id="gpaInputs" class="input-view hidden">
@@ -974,6 +1067,38 @@
             </p>
           </div>
 
+          <div class="calc-desc-card" id="descAutoloan">
+            <div class="desc-card-header">
+              <i class="fa-solid fa-car desc-icon text-blue"></i>
+              <div>
+                <h3 class="desc-card-title">About the Auto Loan Calculator</h3>
+                <span class="desc-card-subtitle">Monthly car payment, total interest and total cost, with tax, fees, down payment and trade-in</span>
+              </div>
+            </div>
+            <p class="desc-paragraph">
+              A car loan is repaid in equal monthly instalments. The payment comes from the standard loan formula <strong>M = P × r ÷ (1 − (1 + r)<sup>−n</sup>)</strong>, where P is the amount you borrow, r the monthly interest rate (the APR divided by 12) and n the number of months. Each payment first covers that month's interest on the balance, and the rest pays down the loan.
+            </p>
+            <p class="desc-paragraph">
+              The amount you borrow is the car price minus any cash rebate, down payment and trade-in value, plus anything still owed on the trade-in, and plus the sales tax and fees if you add them to the loan. The calculator shows the monthly payment, the total of all payments, the total interest, what you pay upfront, the total cost and a year-by-year amortization schedule. It can also work backwards from a monthly budget to the car price you can afford.
+            </p>
+          </div>
+
+          <div class="calc-desc-card" id="descBac">
+            <div class="desc-card-header">
+              <i class="fa-solid fa-wine-glass desc-icon text-amber"></i>
+              <div>
+                <h3 class="desc-card-title">About the BAC Calculator</h3>
+                <span class="desc-card-subtitle">Blood alcohol concentration estimated with the Widmark formula</span>
+              </div>
+            </div>
+            <p class="desc-paragraph">
+              Blood alcohol concentration (BAC) is the amount of alcohol in the blood, written as a percentage: 0.08% means 0.08 g of alcohol in every 100 mL of blood. This calculator uses the <strong>Widmark formula</strong>, BAC = A ÷ (W × r) × 100 − 0.015 × t, where A is the grams of alcohol you drank, W your body weight in grams, r the share of the body that holds the alcohol (about 0.68 for men and 0.55 for women) and t the hours since your first drink.
+            </p>
+            <p class="desc-paragraph">
+              The grams of alcohol in each drink are its volume × its alcohol strength (ABV) × 0.789 g/mL, the density of alcohol. The result is an average estimate: food, health, medicines and how quickly you drink can make your real BAC higher or lower. <strong>Never use it to decide whether you can drive.</strong>
+            </p>
+          </div>
+
           <div class="calc-desc-card" id="descSteel">
             <div class="desc-card-header">
               <i class="fa-solid fa-ruler-combined desc-icon text-blue"></i>
@@ -1371,6 +1496,8 @@
             <li><a href="/kg-to-lbs-converter" class="nav-link-action" data-target="solver" data-calc="weight" title="Kg to Lbs Converter">Kg to Lbs Converter</a></li>
             <li><a href="/steel-weight-calculator" class="nav-link-action" data-target="solver" data-calc="steel">Steel Weight Calculator</a></li>
             <li><a href="/pipe-weight-calculator" class="nav-link-action" data-target="solver" data-calc="pipe">Pipe Weight Calculator</a></li>
+            <li><a href="/auto-loan-calculator" class="nav-link-action" data-target="solver" data-calc="autoloan">Auto Loan Calculator</a></li>
+            <li><a href="/bac-calculator" class="nav-link-action" data-target="solver" data-calc="bac">BAC Calculator</a></li>
             <li><a href="/age-calculator" class="nav-link-action" data-target="solver" data-calc="age">Age Calculator</a></li>
             <li><a href="/ac-to-dc-calculator" class="nav-link-action" data-target="solver" data-calc="acdc">AC to DC Calculator</a></li>
           </ul>
@@ -1484,6 +1611,12 @@
         </a>
         <a href="/pipe-weight-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="pipe">
           <i class="fa-solid fa-ring"></i> <span>Pipe Weight Calculator</span>
+        </a>
+        <a href="/auto-loan-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="autoloan">
+          <i class="fa-solid fa-car"></i> <span>Auto Loan Calculator</span>
+        </a>
+        <a href="/bac-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="bac">
+          <i class="fa-solid fa-wine-glass"></i> <span>BAC Calculator</span>
         </a>
         <a href="/age-calculator" class="mobile-nav-item nav-link-action" data-target="solver" data-calc="age">
           <i class="fa-solid fa-calendar-days"></i> <span>Age Calculator</span>

@@ -153,6 +153,8 @@ function setupCalculatorUI() {
   setupWeightInputs();
   setupSteelInputs();
   setupPipeInputs();
+  setupAutoLoanInputs();
+  setupBacInputs();
   setupSymbols();
 
   // Calculate button
@@ -175,7 +177,7 @@ function setupCalculatorUI() {
   });
 
   // Enter in the GPA and matrix boxes calculates too (their rows are added on the fly)
-  ['gpaInputs', 'matrixInputs', 'degreeInputs', 'weightInputs', 'steelInputs', 'pipeInputs'].forEach(id => document.getElementById(id)?.addEventListener('keydown', (e) => {
+  ['gpaInputs', 'matrixInputs', 'degreeInputs', 'weightInputs', 'steelInputs', 'pipeInputs', 'autoloanInputs', 'bacInputs'].forEach(id => document.getElementById(id)?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); handleCalculate(); }
   }));
 
@@ -927,9 +929,11 @@ const CALC_MODES = {
   weight: { panel: 'weightInputs', h1: 'Kg to Lbs Converter (and Lbs to Kg)', sub: 'Convert kilograms to pounds, pounds and ounces or stones, and pounds back to kilograms, with the working shown.', pill: '<i class="fa-solid fa-weight-scale"></i> Kg ⇄ Lbs Converter' },
   steel: { panel: 'steelInputs', h1: 'Steel Weight Calculator', sub: 'Find the weight of steel bars, pipes, tubes, plates, angles, channels and beams in kg and lb, from any units.', pill: '<i class="fa-solid fa-ruler-combined"></i> Steel Weight Calculator' },
   pipe: { panel: 'pipeInputs', h1: 'Pipe Weight Calculator', sub: 'Weight of steel and metal pipe in kg and lb, per metre and per foot, from OD and wall thickness or NPS and schedule.', pill: '<i class="fa-solid fa-ring"></i> Pipe Weight Calculator' },
+  autoloan: { panel: 'autoloanInputs', h1: 'Auto Loan Calculator', sub: 'Estimate your monthly car payment, total interest and total cost, or the car price you can afford, with tax, fees and trade-in.', pill: '<i class="fa-solid fa-car"></i> Auto Loan Calculator' },
+  bac: { panel: 'bacInputs', h1: 'BAC Calculator (Blood Alcohol)', sub: 'Estimate blood alcohol concentration from your drinks, body weight and time, and how long until it is back to zero.', pill: '<i class="fa-solid fa-wine-glass"></i> BAC Calculator' },
   acdc: { panel: 'acdcInputs', h1: 'AC to DC Voltage Calculator', sub: 'Calculate rectified DC output voltage from AC peak or RMS waveforms with diode formulas.', pill: '<i class="fa-solid fa-bolt"></i> AC to DC Calculator' }
 };
-const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs', 'weightInputs', 'steelInputs', 'pipeInputs'];
+const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs', 'weightInputs', 'steelInputs', 'pipeInputs', 'autoloanInputs', 'bacInputs'];
 const EXPRESSION_MODES = ['expression', 'induction'];
 
 function switchCalculatorMode(mode) {
@@ -1397,6 +1401,17 @@ const KEYBOARDS = {
     { title: 'Material', keys: [['mild', 'Mild steel'], ['ss304', 'SS 304'], ['ss316', 'SS 316'], ['copper', 'Copper'], ['aluminium', 'Aluminium'], ['brass', 'Brass']].map(([v, l]) => kbA(l, 'pimat:' + v, { w: 1 })) },
     { title: 'Edit', keys: EDIT_KEYS }
   ] },
+  autoloan: { title: 'Car Loan Keys', btn: 'Keys', sections: [
+    { title: 'Find', keys: [kbA('Monthly payment', 'almode:price', { w: 1 }), kbA('Car price', 'almode:payment', { w: 1 })] },
+    { title: 'Term', keys: ['36', '48', '60', '72', '84'].map(m => kbA(m + ' mo', 'alterm:' + m, { h: m + ' months' })) },
+    { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.'), kbT('00', '00'), kbT('000', '000')]) },
+    { title: 'Edit', keys: EDIT_KEYS }
+  ] },
+  bac: { title: 'BAC Keys', btn: 'Keys', sections: [
+    { title: 'Add a drink', keys: [kbA('+ Beer', 'bacadd:beer', { w: 1 }), kbA('+ Wine', 'bacadd:wine', { w: 1 }), kbA('+ Spirits', 'bacadd:spirits', { w: 1 })] },
+    { title: 'Numbers', keys: DIGIT_KEYS.concat([kbT('.')]) },
+    { title: 'Edit', keys: EDIT_KEYS }
+  ] },
   gpa: { title: 'GPA Keys', btn: 'GPA keys', sections: [
     { title: 'Grade', keys: ['A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D+', 'D', 'D-', 'F'].map(g => kbA(g.replace('-', '−'), 'grade:' + g, { h: 'Set this grade for the highlighted course' })) },
     { title: 'Credit hours', keys: ['0.5', '1', '2', '3', '4', '5'].map(c => kbA(c + ' cr', 'credits:' + c, { h: c + ' credit hours for the highlighted course' })) },
@@ -1410,7 +1425,7 @@ const KEYBOARDS = {
 const KB_FIELDS = {
   quadratic: '#quadA, #quadB, #quadC', lcm: '#numbersInput', gcf: '#numbersInput', percentage: '#percentX, #percentY',
   proportion: '#propA, #propB, #propC, #propD', acdc: '#acdcVoltage', age: '#dobInput',
-  weight: '#wtValue, #wtOz', pipe: '#pipeInputs input', steel: '#steelDims input, #steelDensity, #steelQty, #steelPrice',
+  weight: '#wtValue, #wtOz', pipe: '#pipeInputs input', autoloan: '#autoloanInputs input[type=text]:not([hidden])', bac: '#bacInputs input[type=text]', steel: '#steelDims input, #steelDensity, #steelQty, #steelPrice',
   matrix: '#matrixInputs .mx-cell, #matrixK, #matrixN', degree: '#degreeInputs .degree-row input, #degreeW2, #degreeW3', gpa: '#gpaRows input:not([hidden]), #gpaPrev, #gpaPrevCredits'
 };
 let kbTarget = null;
@@ -1649,6 +1664,78 @@ function runKeyAction(a) {
   else if (cmd.startsWith('wt')) weightKeyAction(cmd, p1);
   else if (cmd.startsWith('st')) steelKeyAction(cmd, p1, el);
   else if (cmd.startsWith('pi')) pipeKeyAction(cmd, p1, el);
+  else if (cmd === 'almode') setAlMode(p1);
+  else if (cmd === 'alterm') { const t = document.getElementById('alTerm'), u = document.getElementById('alTermUnit'); if (t) t.value = p1; if (u) u.value = 'months'; }
+  else if (cmd === 'bacadd') bacAddRow(p1);
+}
+
+/* ===================================================
+   AUTO LOAN CALCULATOR inputs
+   =================================================== */
+function alMode() { return document.querySelector('.al-mode-btn.active')?.dataset.alMode === 'payment' ? 'payment' : 'price'; }
+function setAlMode(mode) {
+  document.querySelectorAll('.al-mode-btn').forEach(b => { const on = b.dataset.alMode === mode; b.classList.toggle('active', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  const pw = document.getElementById('alPriceWrap'), mw = document.getElementById('alPaymentWrap');
+  if (pw) pw.hidden = mode === 'payment';
+  if (mw) mw.hidden = mode !== 'payment';
+}
+function setupAutoLoanInputs() {
+  if (!document.getElementById('autoloanInputs')) return;
+  document.querySelectorAll('.al-mode-btn').forEach(b => b.addEventListener('click', () => setAlMode(b.dataset.alMode)));
+  setAlMode('price');
+}
+function autoLoanPayload() {
+  const v = (id) => document.getElementById(id)?.value ?? '';
+  return {
+    mode: alMode(), price: v('alPrice'), payment: v('alPayment'), term: v('alTerm'), termUnit: v('alTermUnit'), rate: v('alRate'),
+    down: v('alDown'), tradeIn: v('alTradeIn'), owed: v('alOwed'), incentives: v('alIncentives'), taxRate: v('alTaxRate'), fees: v('alFees'),
+    currency: v('alCurrency'), includeTaxFees: !!document.getElementById('alInclude')?.checked, taxAfterTrade: !!document.getElementById('alTaxAfterTrade')?.checked
+  };
+}
+
+/* ===================================================
+   BAC CALCULATOR inputs
+   =================================================== */
+const BAC_PRESETS = { beer: ['330', 'ml', '5'], wine: ['150', 'ml', '12'], spirits: ['44', 'ml', '40'], other: ['', 'ml', ''] };
+function bacAddRow(type, count) {
+  const box = document.getElementById('bacDrinks');
+  if (!box || box.children.length >= 20) return;
+  const pr = BAC_PRESETS[type] || BAC_PRESETS.beer;
+  const n = box.children.length + 1;
+  const row = document.createElement('div');
+  row.className = 'bac-row';
+  row.innerHTML = `
+    <div><label for="bacType${n}">Drink</label><select id="bacType${n}" class="prop-select bac-type"><option value="beer">Beer</option><option value="wine">Wine</option><option value="spirits">Spirits / shot</option><option value="other">Other</option></select></div>
+    <div><label for="bacCount${n}">How many</label><input type="text" id="bacCount${n}" class="prop-input bac-count" value="${count == null ? 1 : count}" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="bacVol${n}">Size of one</label><div class="steel-dim-row"><input type="text" id="bacVol${n}" class="prop-input bac-vol" inputmode="decimal" autocomplete="off"><select class="prop-select steel-unit bac-unit" aria-label="Unit of the drink size"><option value="ml">mL</option><option value="cl">cL</option><option value="l">L</option><option value="floz">US fl oz</option><option value="flozuk">UK fl oz</option><option value="pint">US pint</option><option value="pintuk">UK pint</option></select></div></div>
+    <div><label for="bacAbv${n}">Alcohol %</label><input type="text" id="bacAbv${n}" class="prop-input bac-abv" inputmode="decimal" autocomplete="off"></div>
+    <button type="button" class="gpa-del bac-del" aria-label="Remove this drink" title="Remove this drink"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`;
+  const typeSel = row.querySelector('.bac-type');
+  const apply = (t) => { const p = BAC_PRESETS[t] || BAC_PRESETS.other; row.querySelector('.bac-vol').value = p[0]; row.querySelector('.bac-unit').value = p[1]; row.querySelector('.bac-abv').value = p[2]; };
+  typeSel.value = BAC_PRESETS[type] ? type : 'beer';
+  apply(typeSel.value);
+  typeSel.addEventListener('change', () => apply(typeSel.value));
+  row.querySelector('.bac-del').addEventListener('click', () => { row.remove(); if (!box.children.length) bacAddRow('beer'); });
+  box.appendChild(row);
+}
+function bacSex() { return document.querySelector('[data-bac-sex].active')?.dataset.bacSex === 'female' ? 'female' : 'male'; }
+function setupBacInputs() {
+  if (!document.getElementById('bacInputs')) return;
+  document.querySelectorAll('[data-bac-sex]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-bac-sex]').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+  }));
+  document.getElementById('bacAdd')?.addEventListener('click', () => bacAddRow('beer'));
+  if (!document.querySelector('#bacDrinks .bac-row')) bacAddRow('beer', 2);
+}
+function bacPayload() {
+  const v = (id) => document.getElementById(id)?.value ?? '';
+  return {
+    sex: bacSex(), weight: v('bacWeight'), weightUnit: v('bacWeightUnit'), hours: v('bacHours'), minutes: v('bacMinutes'),
+    drinks: [...document.querySelectorAll('#bacDrinks .bac-row')].map(r => ({
+      type: r.querySelector('.bac-type').value, count: r.querySelector('.bac-count').value,
+      volume: r.querySelector('.bac-vol').value, unit: r.querySelector('.bac-unit').value, abv: r.querySelector('.bac-abv').value
+    }))
+  };
 }
 
 /* ===================================================
@@ -2378,6 +2465,15 @@ async function handleCalculate() {
       showToast("Input Required", wtDir() === 'kg2lb' ? "Enter the weight in kilograms, e.g. 70." : "Enter the weight in pounds, e.g. 150.", "warning");
       return;
     }
+  } else if (currentMode === 'autoloan') {
+    payload = autoLoanPayload();
+    if (!String(payload.mode === 'price' ? payload.price : payload.payment).trim()) {
+      showToast("Input Required", payload.mode === 'price' ? "Enter the price of the car." : "Enter the monthly payment you can afford.", "warning");
+      return;
+    }
+  } else if (currentMode === 'bac') {
+    payload = bacPayload();
+    if (!String(payload.weight).trim()) { showToast("Input Required", "Enter your body weight.", "warning"); return; }
   } else if (currentMode === 'pipe') {
     payload = pipePayload();
     const need = payload.mode === 'nps' ? [] : [['od', 'outside diameter'], [payload.mode === 'id' ? 'id' : 'wall', payload.mode === 'id' ? 'inside diameter' : 'wall thickness']];
@@ -2533,7 +2629,7 @@ function renderResult(answer, steps, photo) {
   }
 
   const intro = document.getElementById('solutionIntro');
-  if (intro) intro.textContent = steps.length === 1 ? 'How it is worked out:' : "Let's solve it step by step:";
+  if (intro) intro.textContent = (steps.length === 1 || currentMode === 'autoloan' || currentMode === 'bac') ? 'How it is worked out:' : "Let's solve it step by step:";
   const stepsBox = document.getElementById('katexStepsList');
   stepsBox.innerHTML = '';
 

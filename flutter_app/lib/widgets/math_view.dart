@@ -22,7 +22,9 @@ class TexView extends StatelessWidget {
   final bool display;
   final Color? color;
   final FontWeight? weight;
-  const TexView(this.tex, {super.key, this.size = 17, this.display = true, this.color, this.weight});
+  /// shrink to fit the width instead of scrolling sideways (used for the final answer)
+  final bool fit;
+  const TexView(this.tex, {super.key, this.size = 17, this.display = true, this.color, this.weight, this.fit = false});
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +35,7 @@ class TexView extends StatelessWidget {
       textStyle: TextStyle(fontSize: size, color: c, fontWeight: weight),
       onErrorFallback: (err) => Text(tex, style: TextStyle(fontSize: size * 0.85, color: c, fontFamily: 'monospace')),
     );
+    if (fit) return FittedBox(fit: BoxFit.scaleDown, child: math);
     return SingleChildScrollView(scrollDirection: Axis.horizontal, physics: const BouncingScrollPhysics(), child: math);
   }
 }
@@ -174,7 +177,7 @@ class ResultView extends StatelessWidget {
                   bottom: BorderSide(color: p.answerBorder),
                 ),
               ),
-              child: Center(child: TexView(result.answer, size: 24)),
+              child: Center(child: TexView(result.answer, size: 24, fit: true)),
             ),
           ],
         ),

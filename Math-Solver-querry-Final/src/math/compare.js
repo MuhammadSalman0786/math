@@ -147,7 +147,7 @@ function checkConstantStatement(parts, rels, nodes) {
       if (Number.isFinite(diff) && rels[i] === '=') lines.push(`\\text{(the left side is ${diff > 0 ? 'greater' : 'smaller'} by } ${useExact ? qt(exact[i].sub(exact[i + 1]).abs()) : fmt(Math.abs(diff))}\\text{)}`);
     }
   }
-  steps.push({ label: useLabel(rels), katex: lines.join(R` \\ `).replace(/^(.*)$/, lines.length > 1 ? R`\begin{gathered} $1 \end{gathered}` : '$1') });
+  steps.push({ label: useLabel(rels), katex: lines.join(R` \\ `).replace(/^(.*)$/, lines.length > 1 ? R`\begin{array}{c} $1 \end{array}` : '$1') });
   steps.push({ label: 'Final Answer:', katex: `\\mathbf{\\text{${ok ? 'TRUE' : 'FALSE'}}}` });
   return { answer: `\\text{${ok ? 'True' : 'False'}}`, steps };
 }
