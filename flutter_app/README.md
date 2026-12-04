@@ -10,7 +10,7 @@ Native Android app for allmathsolver.com, built with Flutter. It has its own scr
 
 **Online + offline (hybrid).** With internet, every question goes to the website's server (`https://allmathsolver.com/api/solve`): newest engine, history saved to the account, ads load. Without internet, the **same engine runs on the phone** (`assets/offline/ams-engine.js`, the website's solver bundled into one JavaScript file and run in a hidden Android WebView), so every question still gets the same answer and steps. Offline answers show "Solved offline on your phone" and are kept in Recents on the phone.
 
-Package name: `com.allmathsolver.app` (same as the earlier app, so it installs as an update). Version 2.2.0 (version code 5).
+Package name: `com.allmathsolver.app` (same as the earlier app, so it installs as an update). Version 2.3.1 (version code 7).
 
 ---
 
@@ -55,7 +55,7 @@ storeFile=C:\\path\\to\\allmathsolver.keystore
 
 The keystore and passwords are kept on the server (`~/android-build/app/`). **Every update must be signed with the same key** – keep a safe backup and never put it on GitHub.
 
-A ready, signed build is in `release/` in this folder (built on the server): `all-math-solver-2.2.0.aab` (for Play) and `all-math-solver-2.2.0.apk` (for testing on a phone).
+A ready, signed build is in `release/` in this folder (built on the server): `all-math-solver-2.3.1.aab` (for Play) and `all-math-solver-2.3.1.apk` (for testing on a phone).
 
 ## 4. Play Console checklist
 

@@ -244,18 +244,32 @@ class _SimpleCalcScreenState extends State<SimpleCalcScreen> {
       ['1', 'num'], ['2', 'num'], ['3', 'num'], ['+', 'op'],
       ['±', 'num'], ['0', 'num'], ['.', 'num'], ['=', 'eq'],
     ];
-    return Center(
+    // Fill the whole screen height (no empty space under the calculator on tall phones):
+    // the keys grow first (up to 112 px), anything left over makes the display taller.
+    return LayoutBuilder(builder: (context, outer) {
+      const gap = 10.0, outerPad = 8.0 + 12.0, cardPad = 32.0, divider = 20.0, minDisplay = 160.0;
+      final keyW = (math.min(outer.maxWidth, 440.0) - 32 - cardPad - gap * 3) / 4;
+      double keyH = math.min(keyW * 0.86, 72.0);
+      double displayH = minDisplay;
+      if (outer.maxHeight.isFinite) {
+        final fixed = outerPad + cardPad + divider + gap * 4;
+        keyH = ((outer.maxHeight - fixed - minDisplay) / 5).clamp(52.0, 112.0);
+        // small screens: a shorter display keeps all the keys on the screen
+        if (outer.maxHeight - fixed - minDisplay < 52.0 * 5) keyH = ((outer.maxHeight - fixed - 112.0) / 5).clamp(44.0, 52.0);
+        displayH = math.max(112.0, outer.maxHeight - fixed - keyH * 5);
+      }
+      return SingleChildScrollView(child: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 440),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 // display, with History in its top-left corner
                 SizedBox(
-                  height: 160,
+                  height: displayH,
                   child: Stack(children: [
                     Positioned(
                       top: 0,
@@ -271,10 +285,12 @@ class _SimpleCalcScreenState extends State<SimpleCalcScreen> {
                       top: 40,
                       child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.end, children: [
                         Text(lastLine, style: TextStyle(fontSize: 15, color: p.muted), maxLines: 1, overflow: TextOverflow.ellipsis),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: Text(shown, style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, color: justEvaluated ? AppColors.brand : p.text, fontFeatures: const [FontFeature.tabularFigures()])),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(shown, style: TextStyle(fontSize: size, fontWeight: FontWeight.w600, color: justEvaluated ? AppColors.brand : p.text, fontFeatures: const [FontFeature.tabularFigures()])),
+                          ),
                         ),
                         SizedBox(
                           height: 28,
@@ -286,9 +302,8 @@ class _SimpleCalcScreenState extends State<SimpleCalcScreen> {
                 ),
                 Divider(color: p.border, height: 20),
                 LayoutBuilder(builder: (context, c) {
-                  const gap = 10.0;
                   final w = (c.maxWidth - gap * 3) / 4;
-                  final h = math.min(w * 0.86, 72.0);
+                  final h = keyH;
                   return Wrap(spacing: gap, runSpacing: gap, children: [
                     for (final k in keys)
                       SizedBox(
@@ -322,7 +337,8 @@ class _SimpleCalcScreenState extends State<SimpleCalcScreen> {
           ),
         ),
       ),
-    );
+      ));
+    });
   }
 }
 
