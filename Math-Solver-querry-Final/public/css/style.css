@@ -3167,6 +3167,15 @@ html:not(.is-app) #btnGetAppMobile { display: none !important; }
   .is-app .simple-hint { max-width: 420px; margin: 14px auto 0; text-align: center; font-size: 13.5px; color: var(--text-muted); }
   .is-app .simple-link { background: none; border: none; padding: 0; font: inherit; color: var(--brand-green); font-weight: 700; text-decoration: underline; cursor: pointer; }
   .is-app #navSimpleCalc.active, .is-app .mobile-nav-item.active { color: var(--brand-green); }
+
+  /* the simple calculator fills the screen: no empty space under it on tall phones
+     (header 60px + main padding 4px top / 12px bottom); the keys grow, the display a little */
+  .is-app.simple-on .main-content { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .is-app.simple-on #sectionSimple { display: flex; flex-direction: column; min-height: calc(100vh - 76px - env(safe-area-inset-bottom, 0px)); min-height: calc(100dvh - 76px - env(safe-area-inset-bottom, 0px)); }
+  .is-app.simple-on #sectionSimple > .simple-calc-card { flex: 1 1 auto; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; }
+  .is-app.simple-on .simple-display { flex: 1 1 150px; }
+  .is-app.simple-on .simple-keypad { flex: 3 1 auto; grid-auto-rows: 1fr; }
+  .is-app.simple-on .sk { aspect-ratio: auto; height: 100%; }
 }
 @media (max-width: 768px) {
   .is-app .app-mode-switch { width: 100%; box-sizing: border-box; }
