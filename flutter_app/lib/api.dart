@@ -117,6 +117,13 @@ class Api {
     }
   }
 
+  /// Permanently deletes the signed-in account and its saved history on the server, then signs out.
+  static Future<void> deleteAccount(String password) async {
+    final email = Store.user?.email ?? '';
+    await _send(http.post(Uri.parse('$kApiBase/api/auth/delete-account'), headers: _headers(), body: jsonEncode({'password': password, 'confirm': email})));
+    await Store.clearSession();
+  }
+
   static Future<List<Map<String, dynamic>>> history() async {
     if (Store.token == null) return [];
     final d = await _send(http.get(Uri.parse('$kApiBase/api/history'), headers: _headers()));

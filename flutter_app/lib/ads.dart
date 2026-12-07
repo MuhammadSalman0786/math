@@ -4,14 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// ============================================================================
-///  AdMob settings. These are GOOGLE'S TEST IDs: they show "Test Ad" and earn nothing.
-///  Before publishing, replace them with the IDs from your AdMob account
-///  (AdMob → Apps → All Math Solver → Ad units), and also replace the App ID in
-///  android/app/src/main/AndroidManifest.xml (com.google.android.gms.ads.APPLICATION_ID).
+///  AdMob settings. Release builds use the real All Math Solver ad units; debug and
+///  profile builds use GOOGLE'S TEST IDs, so testing never clicks real ads.
+///  The App ID is in android/app/src/main/AndroidManifest.xml (com.google.android.gms.ads.APPLICATION_ID).
 /// ============================================================================
 class AdsConfig {
-  static const bannerId = 'ca-app-pub-3940256099942544/9214589741'; // test adaptive banner
-  static const interstitialId = 'ca-app-pub-3940256099942544/1033173712'; // test interstitial
+  static const bannerId = kReleaseMode ? 'ca-app-pub-4241222204485980/6951207992' : 'ca-app-pub-3940256099942544/9214589741'; // test adaptive banner in debug
+  static const interstitialId = kReleaseMode ? 'ca-app-pub-4241222204485980/9577371337' : 'ca-app-pub-3940256099942544/1033173712'; // test interstitial in debug
   /// a full-screen ad at most this often, and never before the 3rd solution
   static const interstitialGap = Duration(minutes: 3);
   static const solutionsBeforeFirstInterstitial = 3;

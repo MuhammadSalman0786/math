@@ -1,11 +1,13 @@
-# Release 2.3.1 (version code 7)
+# Release 2.3.3 (version code 9)
 
-New in 2.3.1:
-- **Simple calculator fills the screen**: no empty space under it on tall phones. The keys grow with the screen, and on small phones the display gets shorter so every key stays visible.
+The first build for Google Play.
 
-Earlier: 2.3.0 Auto Loan Calculator; 2.2.0 Pipe Weight Calculator, one-step answers for other calculators, Calculators tab in two groups; 2.1.0 Kg to Lbs Converter and Steel Weight Calculator.
+- **Real AdMob ads** (All Math Solver App ID, banner and interstitial). Debug builds still use Google's test ads.
+- **Delete account**: account icon → Delete account (password to confirm) deletes the account and its saved history; Menu → Delete account opens https://allmathsolver.com/delete-account.
+- 2.3.1: the Simple calculator fills the screen.
 
-- `all-math-solver-2.3.1.aab` – upload this to Google Play Console (signed with the All Math Solver upload key).
-- `all-math-solver-2.3.1.apk` – install directly on a phone to test (64-bit ARM).
+Files:
+- `all-math-solver-2.3.3.aab` – upload this to Google Play Console (signed with the All Math Solver upload key).
+- `all-math-solver-2.3.3.apk` – install directly on a phone to test (64-bit ARM). It shows REAL ads: do not tap them.
 
-Both use Google's TEST AdMob IDs. Put your real AdMob IDs in (see ../README.md) and build again before the Production release.
+Step-by-step publishing guide: ../PLAY_STORE_GUIDE.md

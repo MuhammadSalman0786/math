@@ -110,9 +110,59 @@ class _Profile extends StatelessWidget {
             icon: const Icon(Icons.logout),
             label: const Text('Sign out'),
           ),
+          const SizedBox(height: 6),
+          TextButton.icon(
+            onPressed: () => _confirmDelete(context),
+            style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+            icon: const Icon(Icons.delete_forever_outlined),
+            label: const Text('Delete account'),
+          ),
         ]),
       ),
     );
+  }
+}
+
+/// Asks for the password, then deletes the account and its saved history for good.
+Future<void> _confirmDelete(BuildContext context) async {
+  final pass = TextEditingController();
+  String? error;
+  bool busy = false;
+  final deleted = await showDialog<bool>(
+    context: context,
+    builder: (dc) => StatefulBuilder(
+      builder: (dc, setState) => AlertDialog(
+        title: const Text('Delete account?'),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('This permanently deletes your account and all solutions saved to it, in the app and on allmathsolver.com. It cannot be undone.'),
+          const SizedBox(height: 12),
+          TextField(controller: pass, obscureText: true, autofocus: true, decoration: const InputDecoration(labelText: 'Password', prefixIcon: Icon(Icons.lock_outline))),
+          if (error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: const TextStyle(color: AppColors.danger))),
+        ]),
+        actions: [
+          TextButton(onPressed: busy ? null : () => Navigator.pop(dc, false), child: const Text('Cancel')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: busy
+                ? null
+                : () async {
+                    setState(() { busy = true; error = null; });
+                    try {
+                      await Api.deleteAccount(pass.text);
+                      if (dc.mounted) Navigator.pop(dc, true);
+                    } on ApiException catch (e) {
+                      setState(() { error = e.message; busy = false; });
+                    }
+                  },
+            child: Text(busy ? 'Deleting…' : 'Delete'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (deleted == true && context.mounted) {
+    Navigator.pop(context);
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Your account has been deleted.')));
   }
 }
 
@@ -148,10 +198,11 @@ Future<void> showMenuSheet(BuildContext context) async {
           builder: (_, req, _) => req ? ListTile(leading: const Icon(Icons.privacy_tip_outlined), title: const Text('Ad privacy choices'), onTap: () { Navigator.pop(c); Ads.showPrivacyOptions(); }) : const SizedBox.shrink(),
         ),
         ListTile(leading: const Icon(Icons.mail_outline), title: const Text('Contact us'), onTap: () => open('/contact')),
+        ListTile(leading: const Icon(Icons.person_remove_outlined), title: const Text('Delete account'), onTap: () => open('/delete-account')),
         ListTile(
           leading: const Icon(Icons.info_outline),
           title: const Text('About'),
-          onTap: () => showAboutDialog(context: c, applicationName: 'All Math Solver', applicationVersion: '2.3.0', applicationLegalese: 'Step-by-step maths solver and calculators.\nallmathsolver.com'),
+          onTap: () => showAboutDialog(context: c, applicationName: 'All Math Solver', applicationVersion: '2.3.3', applicationLegalese: 'Step-by-step maths solver and calculators.\nallmathsolver.com'),
         ),
       ]),
     ),

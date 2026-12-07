@@ -10,7 +10,7 @@ Native Android app for allmathsolver.com, built with Flutter. It has its own scr
 
 **Online + offline (hybrid).** With internet, every question goes to the website's server (`https://allmathsolver.com/api/solve`): newest engine, history saved to the account, ads load. Without internet, the **same engine runs on the phone** (`assets/offline/ams-engine.js`, the website's solver bundled into one JavaScript file and run in a hidden Android WebView), so every question still gets the same answer and steps. Offline answers show "Solved offline on your phone" and are kept in Recents on the phone.
 
-Package name: `com.allmathsolver.app` (same as the earlier app, so it installs as an update). Version 2.3.1 (version code 7).
+Package name: `com.allmathsolver.app` (same as the earlier app, so it installs as an update). Version 2.3.3 (version code 9).
 
 ---
 
@@ -25,7 +25,7 @@ Built with Flutter 3.47.9.
 
 ## 2. Before publishing: put in your AdMob IDs
 
-The app now uses **Google's test ad IDs** (they show "Test Ad" and earn nothing). In your AdMob account:
+**Done in 2.3.3:** the real All Math Solver IDs are in (App ID in AndroidManifest.xml; banner and interstitial in `lib/ads.dart`, used only in release builds, debug builds keep Google's test IDs), and `https://allmathsolver.com/app-ads.txt` is live. How they were set up, for reference:
 
 1. **Apps → Add app → Android →** "Is the app listed on Google Play?" → No (for now) → name: All Math Solver.
 2. Copy the **App ID** (looks like `ca-app-pub-1234567890123456~1234567890`) and put it in
@@ -55,7 +55,7 @@ storeFile=C:\\path\\to\\allmathsolver.keystore
 
 The keystore and passwords are kept on the server (`~/android-build/app/`). **Every update must be signed with the same key** – keep a safe backup and never put it on GitHub.
 
-A ready, signed build is in `release/` in this folder (built on the server): `all-math-solver-2.3.1.aab` (for Play) and `all-math-solver-2.3.1.apk` (for testing on a phone).
+A ready, signed build is in `release/` in this folder (built on the server): `all-math-solver-2.3.3.aab` (for Play) and `all-math-solver-2.3.3.apk` (for testing on a phone).
 
 ## 4. Play Console checklist
 
