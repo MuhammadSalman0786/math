@@ -50,6 +50,9 @@ app.get('/admin/messages', (req, res) => {
   res.sendFile(path.join(__dirname, 'admin', 'messages.html'));
 });
 
+// Account deletion page (linked from the app and from Google Play's Data safety section)
+app.get('/delete-account', (req, res) => res.sendFile(path.join(__dirname, 'public', 'delete-account.html')));
+
 // Installable app: service worker (always revalidated) and the offline page (not indexed)
 app.get('/sw.js', pwa.serviceWorker);
 app.get('/offline.html', (req, res, next) => { res.setHeader('X-Robots-Tag', 'noindex'); next(); });

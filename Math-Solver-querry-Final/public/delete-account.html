@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your account | All Math Solver</title>
+<meta name="description" content="How to delete your All Math Solver account and its saved history, in the Android app or on this page.">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="/favicon.ico">
+<style>
+  :root { --brand: #7a8dd3; --text: #1e293b; --muted: #64748b; --bg: #f5f7fb; --card: #fff; --border: #e2e8f0; --danger: #dc2626; }
+  @media (prefers-color-scheme: dark) { :root { --text: #e2e8f0; --muted: #94a3b8; --bg: #0f172a; --card: #1e293b; --border: #334155; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  header img { width: 40px; height: 40px; border-radius: 10px; }
+  header a { color: var(--text); text-decoration: none; font-weight: 800; font-size: 18px; }
+  h1 { font-size: 1.6rem; margin: 0 0 8px; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin: 16px 0; }
+  ol, ul { padding-left: 22px; margin: 8px 0; }
+  a { color: var(--brand); }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--bg); color: var(--text); }
+  button { margin-top: 16px; width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--danger); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  .muted { color: var(--muted); font-size: 14px; }
+  #msg { margin-top: 12px; font-weight: 600; }
+  #msg.ok { color: #16a34a; } #msg.err { color: var(--danger); }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="/icons/app-logo.svg" alt="" width="40" height="40"><a href="/">All Math Solver</a></header>
+  <h1>Delete your account</h1>
+  <p>You can delete your All Math Solver account at any time, in the Android app or on this page. Deleting it removes, straight away and permanently:</p>
+  <ul>
+    <li>your account (name, email address and password or Google sign-in link), and</li>
+    <li>all solutions saved to your account history.</li>
+  </ul>
+  <p class="muted">Solutions kept only on your phone (Recents and the Simple calculator history) are not on our server: they are removed when you clear them in the app or uninstall it. Messages you sent through the contact form are not linked to your account; email us if you want them deleted too.</p>
+
+  <div class="card">
+    <h2>In the Android app</h2>
+    <ol>
+      <li>Open All Math Solver and tap the <strong>account</strong> icon at the top right.</li>
+      <li>Tap <strong>Delete account</strong>.</li>
+      <li>Enter your password and tap <strong>Delete</strong>.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>On this page (email and password accounts)</h2>
+    <form id="delForm" autocomplete="on">
+      <label for="email">Email address</label>
+      <input id="email" type="email" required autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" type="password" required autocomplete="current-password">
+      <button type="submit" id="delBtn">Delete my account permanently</button>
+      <div id="msg" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Signed in with Google, or can't sign in?</h2>
+    <p>Use the app as shown above, or email <a href="mailto:allmathsolver@gmail.com?subject=Delete%20my%20account">allmathsolver@gmail.com</a> from the email address of your account with the subject “Delete my account”. We delete the account and its history within 7 days and reply to confirm.</p>
+  </div>
+  <p class="muted"><a href="/privacy-policy">Privacy Policy</a> · <a href="/contact">Contact</a></p>
+</main>
+<script>
+(function () {
+  var form = document.getElementById('delForm'), msg = document.getElementById('msg'), btn = document.getElementById('delBtn');
+  function show(text, ok) { msg.textContent = text; msg.className = ok ? 'ok' : 'err'; }
+  async function post(url, body, token) {
+    var h = { 'Content-Type': 'application/json' };
+    if (token) h.Authorization = 'Bearer ' + token;
+    var r = await fetch(url, { method: 'POST', headers: h, body: JSON.stringify(body) });
+    return r.json();
+  }
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var email = document.getElementById('email').value.trim(), password = document.getElementById('password').value;
+    if (!confirm('Delete the account ' + email + ' and all of its saved history? This cannot be undone.')) return;
+    btn.disabled = true; show('', true);
+    try {
+      var login = await post('/api/auth/login', { email: email, password: password });
+      if (!login.success) { show(login.error || 'Could not sign in.', false); return; }
+      var del = await post('/api/auth/delete-account', { password: password }, login.token);
+      if (!del.success) { show(del.error || 'Could not delete the account.', false); return; }
+      try { localStorage.removeItem('allmath_user'); localStorage.removeItem('allmath_token'); } catch (err) { /* storage blocked */ }
+      form.reset();
+      show(del.message || 'Your account has been deleted.', true);
+    } catch (err) {
+      show('Network error. Please try again.', false);
+    } finally { btn.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>

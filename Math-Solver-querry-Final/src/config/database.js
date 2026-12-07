@@ -105,6 +105,8 @@ module.exports = {
     const userKey = keyOf(userEmail);
     if (!userKey) return null;
     const db = await readData();
+    // a token that outlived its account (deleted) must not bring history back
+    if (!db.users.some(u => keyOf(u.email) === userKey)) return null;
     const cleanQuery = String(item.query || item.title || '').trim().toLowerCase();
 
     // Remove an older copy of the same question for this user
@@ -179,6 +181,18 @@ module.exports = {
     db.messages = db.messages.filter(m => String(m.id) !== String(id));
     await writeData(db);
     return db.messages.length !== before;
+  }),
+
+  // Deletes the account and all of its saved history. Returns true if the account existed.
+  deleteUser: (email) => withLock(async () => {
+    const key = keyOf(email);
+    if (!key) return false;
+    const db = await readData();
+    const before = db.users.length;
+    db.users = db.users.filter(u => keyOf(u.email) !== key);
+    db.calculations = db.calculations.filter(c => keyOf(c.userEmail) !== key);
+    await writeData(db);
+    return db.users.length !== before;
   }),
 
   findUser: async (email) => {

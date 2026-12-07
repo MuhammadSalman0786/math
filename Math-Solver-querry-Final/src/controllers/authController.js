@@ -149,3 +149,30 @@ exports.me = async (req, res) => {
   if (!user) return res.status(401).json({ success: false, error: 'Session expired. Please sign in again.' });
   res.json({ success: true, user: db.publicUser(user) });
 };
+
+// Permanently deletes the signed-in account and its saved history (Google Play account-deletion rule).
+// Password accounts confirm with the password; Google accounts confirm by typing their email.
+exports.deleteAccount = async (req, res) => {
+  try {
+    const user = await db.findUser(req.userEmail);
+    if (!user) return res.status(401).json({ success: false, error: 'Session expired. Please sign in again.' });
+    const body = req.body || {};
+    if (user.passwordHash) {
+      if (tooManyAttempts(user.email)) {
+        return res.status(429).json({ success: false, error: 'Too many failed attempts. Please wait 15 minutes and try again.' });
+      }
+      if (!checkPassword(String(body.password || ''), user.passwordHash)) {
+        recordFailure(user.email);
+        return res.status(401).json({ success: false, error: 'Incorrect password. Your account was not deleted.' });
+      }
+    } else if (String(body.confirm || '').trim().toLowerCase() !== String(user.email).toLowerCase()) {
+      return res.status(400).json({ success: false, error: 'Type your email address exactly to confirm.' });
+    }
+    await db.deleteUser(user.email);
+    failedAttempts.delete(user.email);
+    res.json({ success: true, message: 'Your account and its saved history have been deleted.' });
+  } catch (err) {
+    console.error('Delete Account Error:', err);
+    res.status(500).json({ success: false, error: 'Could not delete the account. Please try again.' });
+  }
+};
