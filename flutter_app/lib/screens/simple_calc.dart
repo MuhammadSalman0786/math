@@ -247,9 +247,10 @@ class _SimpleCalcScreenState extends State<SimpleCalcScreen> {
     // Fill the whole screen height (no empty space under the calculator on tall phones):
     // the keys grow first (up to 112 px), anything left over makes the display taller.
     return LayoutBuilder(builder: (context, outer) {
+      if (outer.maxWidth < 120 || (outer.maxHeight.isFinite && outer.maxHeight < 200)) return const SizedBox.shrink();
       const gap = 10.0, outerPad = 8.0 + 12.0, cardPad = 32.0, divider = 20.0, minDisplay = 160.0;
       final keyW = (math.min(outer.maxWidth, 440.0) - 32 - cardPad - gap * 3) / 4;
-      double keyH = math.min(keyW * 0.86, 72.0);
+      double keyH = math.max(0.0, math.min(keyW * 0.86, 72.0));
       double displayH = minDisplay;
       if (outer.maxHeight.isFinite) {
         final fixed = outerPad + cardPad + divider + gap * 4;
@@ -302,7 +303,7 @@ class _SimpleCalcScreenState extends State<SimpleCalcScreen> {
                 ),
                 Divider(color: p.border, height: 20),
                 LayoutBuilder(builder: (context, c) {
-                  final w = (c.maxWidth - gap * 3) / 4;
+                  final w = math.max(0.0, (c.maxWidth - gap * 3) / 4);
                   final h = keyH;
                   return Wrap(spacing: gap, runSpacing: gap, children: [
                     for (final k in keys)

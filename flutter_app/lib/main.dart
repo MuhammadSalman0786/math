@@ -90,7 +90,7 @@ class _HomeShellState extends State<HomeShell> {
       ),
       body: IndexedStack(index: tab, children: pages),
       bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
-        const BannerAdBar(),
+        if (tab != 0) const BannerAdBar(), // no ads on the Simple calculator tab
         NavigationBar(
           selectedIndex: tab,
           onDestinationSelected: (i) {

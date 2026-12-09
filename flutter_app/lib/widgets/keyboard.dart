@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme.dart';
@@ -167,7 +168,7 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
                     LayoutBuilder(builder: (context, cons) {
                       const gap = 6.0;
                       final cols = (cons.maxWidth / 52).floor().clamp(5, 10);
-                      final unit = (cons.maxWidth - gap * (cols - 1)) / cols;
+                      final unit = math.max(0.0, (cons.maxWidth - gap * (cols - 1)) / cols);
                       return Wrap(
                         spacing: gap,
                         runSpacing: gap,

@@ -10,7 +10,7 @@ Native Android app for allmathsolver.com, built with Flutter. It has its own scr
 
 **Online + offline (hybrid).** With internet, every question goes to the website's server (`https://allmathsolver.com/api/solve`): newest engine, history saved to the account, ads load. Without internet, the **same engine runs on the phone** (`assets/offline/ams-engine.js`, the website's solver bundled into one JavaScript file and run in a hidden Android WebView), so every question still gets the same answer and steps. Offline answers show "Solved offline on your phone" and are kept in Recents on the phone.
 
-Package name: `com.allmathsolver.app` (same as the earlier app, so it installs as an update). Version 2.3.3 (version code 9).
+Package name: `com.allmathsolver.app` (same as the earlier app, so it installs as an update). Version 2.3.4 (version code 10).
 
 ---
 
@@ -21,7 +21,7 @@ Package name: `com.allmathsolver.app` (same as the earlier app, so it installs a
 3. In a terminal inside the folder: `flutter pub get`
 4. Connect your phone (USB debugging on) and run: `flutter run`
 
-Built with Flutter 3.47.9.
+Built with Flutter 3.47.9. Android Gradle Plugin 9.3.1 needs **JDK 21** for release builds (Android Studio's bundled JDK is fine; with JDK 17 the release lint step fails with `NoSuchMethodError: List.removeLast()`).
 
 ## 2. Before publishing: put in your AdMob IDs
 
