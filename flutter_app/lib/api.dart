@@ -75,7 +75,8 @@ class Api {
     return data;
   }
 
-  /// type: expression, induction, quadratic, lcm, gcf, percentage, proportion, age, acdc, matrix, gpa, degree, weight, steel
+  /// type: expression, induction, quadratic, lcm, gcf, percentage, proportion, age, acdc, matrix, gpa, degree, weight, steel,
+  /// and the topic calculators (derivative, integral, limit, ...; see solverTopics)
   /// Online first (newest engine, history synced, ads load); with no internet the same engine
   /// runs on the phone instead.
   static Future<SolveResult> solve(String type, Map<String, dynamic> payload) async {

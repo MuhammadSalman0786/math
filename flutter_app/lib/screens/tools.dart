@@ -16,6 +16,17 @@ class Tool {
 }
 
 final tools = <Tool>[
+  Tool('Derivative Calculator', 'Differentiate with every rule shown', Icons.show_chart, const Color(0xFF8B5CF6), () => SolverScreen(topic: solverTopics['derivative'], standalone: true)),
+  Tool('Integral Calculator', 'Definite and indefinite integrals', Icons.area_chart, const Color(0xFF10B981), () => SolverScreen(topic: solverTopics['integral'], standalone: true)),
+  Tool('Limit Calculator', 'Limits at a point or at infinity', Icons.trending_up, const Color(0xFFD97706), () => SolverScreen(topic: solverTopics['limit'], standalone: true)),
+  Tool('System of Equations', 'Simultaneous equations, 2 or 3 unknowns', Icons.drag_handle, const Color(0xFF06B6D4), () => SolverScreen(topic: solverTopics['system'], standalone: true)),
+  Tool('Inequality Calculator', 'Linear, quadratic and absolute value', Icons.compare_arrows, const Color(0xFF3B82F6), () => SolverScreen(topic: solverTopics['inequality'], standalone: true)),
+  Tool('Factoring Calculator', 'Factor polynomials step by step', Icons.extension_outlined, const Color(0xFF8B5CF6), () => SolverScreen(topic: solverTopics['factoring'], standalone: true)),
+  Tool('Simplify Calculator', 'Like terms, fractions and roots', Icons.compress, const Color(0xFF10B981), () => SolverScreen(topic: solverTopics['simplify'], standalone: true)),
+  Tool('Fraction Calculator', 'Add, subtract, multiply and divide', Icons.pie_chart_outline, const Color(0xFFD97706), () => SolverScreen(topic: solverTopics['fraction'], standalone: true)),
+  Tool('Logarithm Calculator', 'Logs, ln and log equations', Icons.signal_cellular_alt, const Color(0xFF06B6D4), () => SolverScreen(topic: solverTopics['logarithm'], standalone: true)),
+  Tool('Trigonometry Calculator', 'sin, cos, tan, equations, identities', Icons.architecture, const Color(0xFF3B82F6), () => SolverScreen(topic: solverTopics['trigonometry'], standalone: true)),
+  Tool('Laplace Transform', 'Transforms and inverse transforms', Icons.swap_horiz, const Color(0xFF8B5CF6), () => SolverScreen(topic: solverTopics['laplace'], standalone: true)),
   Tool('Induction Solver', 'Prove sums & divisibility by induction', Icons.stairs_outlined, const Color(0xFF8B5CF6), () => const SolverScreen(induction: true, standalone: true)),
   Tool('Quadratic Equation', 'Solve ax² + bx + c = 0 with steps', Icons.superscript, const Color(0xFF3B82F6), () => const QuadraticScreen()),
   Tool('Matrix Calculator', 'Determinant, inverse, multiply & more', Icons.grid_on, const Color(0xFF8B5CF6), () => const MatrixScreen()),

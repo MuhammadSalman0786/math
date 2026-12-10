@@ -74,6 +74,7 @@ class _RecentsScreenState extends State<RecentsScreen> {
   static const _names = {
     'expression': 'Math Solver', 'induction': 'Induction', 'quadratic': 'Quadratic', 'lcm': 'LCM', 'gcf': 'GCF', 'percentage': 'Percentage',
     'proportion': 'Proportion', 'age': 'Age', 'acdc': 'AC to DC', 'matrix': 'Matrix', 'gpa': 'GPA', 'degree': 'UK Degree', 'weight': 'Kg ⇄ Lbs', 'steel': 'Steel Weight', 'pipe': 'Pipe Weight', 'autoloan': 'Auto Loan', 'bac': 'BAC', 'math': 'Math Solver',
+    'derivative': 'Derivative', 'integral': 'Integral', 'limit': 'Limit', 'system': 'System of Equations', 'inequality': 'Inequality', 'factoring': 'Factoring', 'simplify': 'Simplify', 'fraction': 'Fraction', 'logarithm': 'Logarithm', 'trigonometry': 'Trigonometry', 'laplace': 'Laplace Transform',
   };
 
   @override

@@ -69,12 +69,41 @@ const inductionSections = [
   ]),
 ];
 
-/// Math Solver (type "expression") and Induction Solver (type "induction").
+/// A topic calculator: the maths solver opened for one topic, like the website's topic pages.
+/// Only the expression has to be typed; the solver adds the operation from [type].
+class SolverTopic {
+  final String type, title, hint;
+  final List<String> examples;
+  final List<String> first; // keyboard sections shown first (by title)
+  const SolverTopic(this.type, this.title, this.hint, this.examples, [this.first = const ['123', 'Basic', 'Algebra']]);
+
+  List<KSection> get sections => [
+        for (final t in first) mathSections.firstWhere((s) => s.title == t),
+        for (final s in mathSections) if (!first.contains(s.title) && const ['Basic', 'Algebra', 'Trigonometry', 'Calculus'].contains(s.title)) s,
+      ];
+}
+
+const solverTopics = {
+  'derivative': SolverTopic('derivative', 'Derivative Calculator', 'e.g. x^2*sin(3x)', ['3x^4-5x^2+7', 'x^2*sin(3x)', '(x^2+1)/(x-1)', 'ln(x^2+1)'], ['123', 'Calculus', 'Trigonometry']),
+  'integral': SolverTopic('integral', 'Integral Calculator', 'e.g. x^2*e^x', ['x^2*e^x', '2x*cos(x^2)', '3x^2-4x+5', 'integral from 0 to 3 of x^2 dx'], ['123', 'Calculus', 'Trigonometry']),
+  'limit': SolverTopic('limit', 'Limit Calculator', 'e.g. lim x->0 sin(3x)/x', ['lim x->2 (x^2-4)/(x-2)', 'lim x->0 sin(3x)/x', 'lim x->infinity (3x^2+2x)/(5x^2-1)'], ['Calculus', '123', 'Trigonometry']),
+  'system': SolverTopic('system', 'System of Equations', 'e.g. 2x+3y=12, x-y=1', ['2x+3y=12, x-y=1', 'x+y+z=6, 2x-y+z=3, x+2y-z=2', 'x^2+y^2=25, y=x+1']),
+  'inequality': SolverTopic('inequality', 'Inequality Calculator', 'e.g. x^2-5x+6<0', ['5-2x>9', 'x^2-5x+6<0', '(x-1)/(x+2)>=0', 'abs(2x-1)<5'], ['123', 'Basic', 'Algebra']),
+  'factoring': SolverTopic('factoring', 'Factoring Calculator', 'e.g. 6x^2+11x-10', ['x^2+7x+12', '6x^2+11x-10', '2x^3+3x^2-8x-12']),
+  'simplify': SolverTopic('simplify', 'Simplify Calculator', 'e.g. 3(2x-5)-4(x-2)', ['3(2x-5)-4(x-2)', '(x^2-9)/(x^2+5x+6)', 'sqrt(72)']),
+  'fraction': SolverTopic('fraction', 'Fraction Calculator', 'e.g. 3/4 + 5/6 or 2 1/3 + 1 3/4', ['3/4 + 5/6', '(5/6)/(10/9)', '2 1/3 + 1 3/4', '0.375']),
+  'logarithm': SolverTopic('logarithm', 'Logarithm Calculator', 'e.g. log_2(32) or 3^x=20', ['log_2(8)+log_2(4)', 'log_2(x)+log_2(x-2)=3', '3^x=20'], ['Algebra', '123', 'Basic']),
+  'trigonometry': SolverTopic('trigonometry', 'Trigonometry Calculator', 'e.g. 2sin(x)-1=0 or tan(45°)', ['tan(45°)+cos(60°)', '2sin(x)-1=0 for 0<=x<2pi', 'prove tan(x)^2+1=sec(x)^2'], ['Trigonometry', '123', 'Basic']),
+  'laplace': SolverTopic('laplace', 'Laplace Transform', 'e.g. e^(2t)*sin(3t)', ['3t^2+4e^(-t)', 'e^(2t)*sin(3t)', '(2s+3)/(s^2+4)'], ['123', 'Calculus', 'Trigonometry']),
+};
+
+/// Math Solver (type "expression"), Induction Solver (type "induction") and the topic calculators.
 class SolverScreen extends StatefulWidget {
   final bool induction;
   final String? initialQuery;
+  final SolverTopic? topic;
   final bool standalone; // opened from the Calculators list (own app bar)
-  const SolverScreen({super.key, this.induction = false, this.initialQuery, this.standalone = false});
+  const SolverScreen({super.key, this.induction = false, this.initialQuery, this.topic, this.standalone = false});
   @override
   State<SolverScreen> createState() => _SolverScreenState();
 }
@@ -88,9 +117,9 @@ class _SolverScreenState extends State<SolverScreen> {
   SolveResult? _result;
   String? _resultQuery;
 
-  List<String> get _examples => widget.induction
+  List<String> get _examples => widget.topic?.examples ?? (widget.induction
       ? ['1+3+5+...+(2n-1)=n^2', 'Prove by induction that 4^n-1 is divisible by 3', '1+2+...+n=n(n+1)/2']
-      : ['x^2-5x+6=0', 'd/dx(x^3 sin(x))', 'integrate x*sin(x) dx', 'lim x->0 sin(x)/x', 'determinant of [[1,2],[3,4]]', '1/2+1/3'];
+      : ['x^2-5x+6=0', 'd/dx(x^3 sin(x))', 'integrate x*sin(x) dx', 'lim x->0 sin(x)/x', 'determinant of [[1,2],[3,4]]', '1/2+1/3']);
 
   @override
   void initState() {
@@ -138,7 +167,7 @@ class _SolverScreenState extends State<SolverScreen> {
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
     try {
-      final type = widget.induction ? 'induction' : 'expression';
+      final type = widget.topic?.type ?? (widget.induction ? 'induction' : 'expression');
       final r = await Api.solve(type, {'query': q});
       await Store.addRecent(type: type, query: q, result: r);
       setState(() { _result = r; _resultQuery = q; });
@@ -192,7 +221,7 @@ class _SolverScreenState extends State<SolverScreen> {
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _solve(),
                   style: TextStyle(fontSize: 19, color: p.text, fontFamily: 'monospace'),
-                  decoration: InputDecoration(hintText: widget.induction ? 'e.g. 1+3+5+...+(2n-1)=n^2' : 'e.g. x^2-5x+6=0 or integrate x*sin(x) dx'),
+                  decoration: InputDecoration(hintText: widget.topic?.hint ?? (widget.induction ? 'e.g. 1+3+5+...+(2n-1)=n^2' : 'e.g. x^2-5x+6=0 or integrate x*sin(x) dx')),
                 ),
                 const SizedBox(height: 12),
                 Row(children: [
@@ -236,7 +265,7 @@ class _SolverScreenState extends State<SolverScreen> {
         TextFieldTapRegion(
           child: KeyboardPanel(
             title: widget.induction ? 'Induction Keyboard' : 'Math Keyboard',
-            sections: widget.induction ? inductionSections : mathSections,
+            sections: widget.topic?.sections ?? (widget.induction ? inductionSections : mathSections),
             onKey: _onKey,
             pinned: pinnedKeys,
             maxHeight: 340,
@@ -245,6 +274,6 @@ class _SolverScreenState extends State<SolverScreen> {
         ),
     ]);
     if (!widget.standalone) return body;
-    return Scaffold(appBar: AppBar(title: Text(widget.induction ? 'Induction Solver' : 'Math Solver')), body: body);
+    return Scaffold(appBar: AppBar(title: Text(widget.topic?.title ?? (widget.induction ? 'Induction Solver' : 'Math Solver'))), body: body);
   }
 }
