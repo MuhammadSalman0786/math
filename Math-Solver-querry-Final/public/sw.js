@@ -30,6 +30,9 @@ const CORE_FILES = [
 
 // Pages cached in the background after install so they open offline too
 const EXTRA_PAGES = [
+  '/derivative-calculator', '/integral-calculator', '/limit-calculator', '/system-of-equations-solver',
+  '/inequality-calculator', '/factoring-calculator', '/simplify-calculator', '/fraction-calculator',
+  '/logarithm-calculator', '/trigonometry-calculator', '/laplace-transform-calculator',
   '/mathematical-induction-solver', '/quadratic-equation-calculator', '/lcm-calculator', '/gcf-calculator',
   '/percentage-calculator', '/proportion-calculator', '/age-calculator', '/ac-to-dc-calculator',
   '/matrix-calculator', '/gpa-calculator', '/degree-classification-calculator', '/kg-to-lbs-converter', '/steel-weight-calculator', '/pipe-weight-calculator', '/auto-loan-calculator', '/bac-calculator',

@@ -77,6 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
   safe(setupMobileSidebar);
   safe(setupFaqAccordion);
   safe(setupContactForm);
+  safe(setupTryExamples);
   safe(loadHistory);
   safe(renderPageMath);
   document.getElementById('btnClearHistory')?.addEventListener('click', clearAllHistory);
@@ -168,7 +169,8 @@ function setupCalculatorUI() {
       if (e.key === 'Enter') { e.preventDefault(); handleCalculate(); }
     });
     mf.addEventListener('touchstart', () => { if (typeof mf.focus === 'function') mf.focus(); }, { passive: true });
-    setupMathFieldTyping(mf);
+    // MathLive loads on demand: its shortcuts can only be adjusted once the maths box is ready
+    if (window.customElements) customElements.whenDefined('math-field').then(() => setupMathFieldTyping(mf));
   }
   ['propA', 'propB', 'propC', 'propD', 'dobInput', 'acdcVoltage', 'quadA', 'quadB', 'quadC', 'numbersInput', 'percentX', 'percentY'].forEach(id => {
     document.getElementById(id)?.addEventListener('keydown', (e) => {
@@ -675,6 +677,12 @@ function applyRoute(path, opts = {}) {
   closeDropdown();
   closeMobileSidebar();
   showSection(route.section);
+  // another calculator in the same page: the last solution and question belong to the old one
+  if (route.calc && route.calc !== currentMode) {
+    document.getElementById('resultCard')?.classList.add('hidden');
+    const mf = document.getElementById('mainExprInput');
+    if (mf && mf.value) { mf.value = ''; syncMfPlaceholder(); }
+  }
   if (route.calc) switchCalculatorMode(route.calc);
 
   document.title = route.title;
@@ -935,6 +943,11 @@ const CALC_MODES = {
 };
 const INPUT_PANELS = ['expressionInputs', 'quadraticInputs', 'numbersInputs', 'percentInputs', 'proportionInputs', 'ageInputs', 'acdcInputs', 'matrixInputs', 'gpaInputs', 'degreeInputs', 'weightInputs', 'steelInputs', 'pipeInputs', 'autoloanInputs', 'bacInputs'];
 const EXPRESSION_MODES = ['expression', 'induction'];
+// topic calculators (derivative, integral, ...): the maths box with the topic's heading and examples
+Object.entries(routesApi().TOPICS || {}).forEach(([k, t]) => {
+  CALC_MODES[k] = { panel: 'expressionInputs', h1: t.h1, sub: t.sub, pill: `<i class="fa-solid ${t.icon}"></i> ${t.name}`, placeholder: t.placeholder };
+  EXPRESSION_MODES.push(k);
+});
 
 function switchCalculatorMode(mode) {
   if (!CALC_MODES[mode]) mode = 'expression';
@@ -989,11 +1002,49 @@ function updatePercentLabels() {
 function applyPrefill(mode, query) {
   if (query == null) return;
   if (EXPRESSION_MODES.includes(mode)) { const mf = document.getElementById('mainExprInput'); if (mf) mf.value = query; }
-  else if (mode === 'acdc') { const v = document.getElementById('acdcVoltage'); if (v) v.value = query; }
+  else if (mode === 'acdc') {
+    const [v, conv, rect] = String(query).split('|');
+    [['acdcVoltage', v], ['acdcConversion', conv], ['acdcRectifier', rect]].forEach(([id, val]) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; });
+  } else if (mode === 'percentage') {
+    const [m, x, y] = String(query).split('|');
+    [['percentMode', m], ['percentX', x], ['percentY', y]].forEach(([id, val]) => { const el = document.getElementById(id); if (el && val !== undefined) el.value = val; });
+    updatePercentLabels();
+  } else if (mode === 'proportion') {
+    String(query).split('|').forEach((val, i) => { const el = document.getElementById(['propA', 'propB', 'propC', 'propD'][i]); if (el) el.value = val; });
+  } else if (mode === 'age') { const el = document.getElementById('dobInput'); if (el) el.value = query; }
+  else if (mode === 'matrix') {
+    const [op, a, b] = String(query).split('|');
+    const sel = document.getElementById('matrixOp');
+    if (!sel) return;
+    const rows = (t) => t.split(';').map(r => r.split(','));
+    sel.value = op;
+    mxUpdateOp(false);
+    [['a', a], ['b', b]].forEach(([which, t]) => { if (t) { const m = rows(t); mxBuild(which, m.length, m[0].length, m); } });
+  }
   else if (mode === 'quadratic') {
     const [a, b, c] = String(query).split(',');
     [['quadA', a], ['quadB', b], ['quadC', c]].forEach(([id, v]) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v.trim(); });
   } else if (mode === 'lcm' || mode === 'gcf') { const el = document.getElementById('numbersInput'); if (el) el.value = query; }
+}
+
+// "Try this example" under a worked example: fill the calculator with it and solve it
+function setupTryExamples() {
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest && e.target.closest('.try-example');
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    try {
+      if (EXPRESSION_MODES.includes(currentMode) && window.customElements && !customElements.get('math-field')) {
+        // the maths box loads on demand: wait for it, so the example shows as maths
+        if (window.loadMathLive) window.loadMathLive();
+        await Promise.race([customElements.whenDefined('math-field'), new Promise(r => setTimeout(r, 8000))]);
+      }
+      applyPrefill(currentMode, btn.dataset.try);
+      if (EXPRESSION_MODES.includes(currentMode)) syncMfPlaceholder();
+      document.getElementById('solverCardAnchor')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      await handleCalculate();
+    } finally { btn.disabled = false; }
+  });
 }
 
 // Dropdown Logic
@@ -1496,6 +1547,10 @@ function setupSymbols() {
 function markKbTab(sec) {
   document.querySelectorAll('#kbTabs .sym-tab').forEach(t => t.classList.toggle('active', t.dataset.sec === sec));
 }
+
+Object.entries(routesApi().TOPICS || {}).forEach(([k, t]) => {
+  KEYBOARDS[k] = { title: 'Math Keyboard', btn: 'f(x)', sections: t.kb.map(id => KB_MATH[id]) };
+});
 
 function renderKeyboard(mode) {
   const cfg = KEYBOARDS[mode] || KEYBOARDS.expression;
@@ -2420,7 +2475,8 @@ function getMathInputValue() {
   if (!val) {
     val = mf.innerText || mf.textContent || '';
   }
-  return (val || '').trim();
+  // "pi" typed as the last word (nothing after it turned it into the symbol yet)
+  return (val || '').trim().replace(/(^|[^a-zA-Z\\])pi(?![a-zA-Z])/g, '$1\\pi ').trim();
 }
 
 async function handleCalculate() {

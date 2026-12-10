@@ -8,13 +8,15 @@ const path = require('path');
 const SITE = require('../../public/js/site-routes.js');
 const { CALC_CONTENT, REVIEWED } = require('./content');
 const { GUIDES } = require('./guides');
+const { TOPIC_CONTENT } = require('./topics');
+const { MORE, RELATED } = require('./more');
 
 const PUBLIC_DIR = path.join(__dirname, '../../public');
 // sitemap <lastmod>: the date the page text last changed (newest of the files it is built from),
 // not the date the server was restarted, so Google can trust it
 const BUILD_DATE = (() => {
   let t = 0;
-  for (const f of ['public/index.html', 'public/js/site-routes.js', 'src/seo/content.js', 'src/seo/guides.js']) {
+  for (const f of ['public/index.html', 'public/js/site-routes.js', 'src/seo/content.js', 'src/seo/guides.js', 'src/seo/topics.js', 'src/seo/more.js']) {
     try { t = Math.max(t, fs.statSync(path.join(__dirname, '../..', f)).mtimeMs); } catch (e) { /* missing */ }
   }
   return new Date(t || Date.now()).toISOString().slice(0, 10);
@@ -76,6 +78,9 @@ const CALC_TEXT = {
   acdc: { h1: 'AC to DC Voltage Calculator', sub: 'Calculate rectified DC output voltage from AC peak or RMS waveforms with diode formulas.', pill: '<i class="fa-solid fa-bolt"></i> AC to DC Calculator', panel: 'acdcInputs' }
 };
 
+// topic calculators (derivative, integral, ...): the main solver, opened for one topic
+for (const [k, t] of Object.entries(SITE.TOPICS)) CALC_TEXT[k] = { h1: t.h1, sub: t.sub, pill: `<i class="fa-solid ${t.icon}"></i> ${t.name}`, panel: 'expressionInputs' };
+
 // everyday tools that are not maths solvers: listed in their own group
 const OTHER_CALCS = ['gpa', 'degree', 'weight', 'steel', 'pipe', 'autoloan', 'bac', 'age', 'acdc'];
 
@@ -116,18 +121,38 @@ function getElement(html, id, tag = 'div') {
   return r ? html.slice(r[0], r[1]) : '';
 }
 
+// The text of one calculator page: content.js (or topics.js) plus the extra sections in more.js
+function contentOf(calc) {
+  const c = CALC_CONTENT[calc] || TOPIC_CONTENT[calc];
+  if (!c) return null;
+  const m = MORE[calc];
+  if (!m) return { ...c, reviewed: c.reviewed || REVIEWED };
+  const old = (c.examples || []).map((e, i) => (m.tries && m.tries[i] ? { ...e, try: m.tries[i] } : e));
+  return { ...c, reviewed: m.reviewed, intro: m.intro || c.intro, examples: old.concat(m.examples || []), mistakes: m.mistakes, faqs: c.faqs.concat(m.faqs || []) };
+}
+// our own text with <strong>, <em> or <code>; any other "<" is a less-than sign (often inside a formula)
+const rich = (t) => String(t).replace(/<(?!\/?(?:strong|em|code)>)/g, '&lt;');
+const plain = (t) => String(t).replace(/<\/?(?:strong|em|code)>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const CALC_NAMES = { expression: 'Math Solver', induction: 'Mathematical Induction Solver', gcf: 'GCF / HCF Calculator', proportion: 'Proportion Calculator', weight: 'Kg to Lbs Converter', bac: 'BAC Calculator', gpa: 'GPA Calculator', degree: 'UK Degree Classification Calculator' };
+const calcName = (k) => CALC_NAMES[k] || CALC_TEXT[k].h1;
+
 // Calculator page text: its own description card, how-to, example and FAQs
 function calculatorContentHtml(calc, tpl) {
-  const c = CALC_CONTENT[calc];
+  const c = contentOf(calc);
   if (!c) return '';
-  const card = getElement(tpl, c.descCard);
-  const reviewed = new Date(REVIEWED + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const card = c.descCard ? getElement(tpl, c.descCard) : '';
+  const intro = c.intro ? `
+          <div class="calc-desc-card calc-intro-card">
+            <h2 class="desc-card-title">${esc(c.intro.title)}</h2>
+            ${c.intro.paras.map(t => `<p class="desc-paragraph">${rich(t)}</p>`).join('\n            ')}
+          </div>` : '';
+  const reviewed = new Date(c.reviewed + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   // a direct answer first (what people and AI assistants look for), with who checked it and when
   const answer = c.answer ? `
           <div class="calc-desc-card calc-answer-card">
             <h2 class="desc-card-title">${esc(c.answer.q)}</h2>
             <p class="desc-paragraph answer-text">${esc(c.answer.a)}</p>
-            <p class="review-line"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Checked by the All Math Solver team · Last reviewed <time datetime="${REVIEWED}">${reviewed}</time> · <a href="/about#accuracy">How we check our answers</a></p>
+            <p class="review-line"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Checked by the All Math Solver team · Last reviewed <time datetime="${c.reviewed}">${reviewed}</time> · <a href="/about#accuracy">How we check our answers</a></p>
           </div>` : '';
   const how = `
           <div class="calc-desc-card calc-howto-card">
@@ -135,9 +160,31 @@ function calculatorContentHtml(calc, tpl) {
             <${c.list === 'ul' || calc === 'expression' ? 'ul' : 'ol'} class="desc-list">
               ${c.how.map(h => `<li>${h}</li>`).join('\n              ')}
             </${c.list === 'ul' || calc === 'expression' ? 'ul' : 'ol'}>
-            <p class="desc-paragraph"><strong>Example:</strong> ${esc(c.example.q)} → ${esc(c.example.a)}</p>
-            ${c.related ? `<p class="desc-paragraph related-links"><strong>Related:</strong> ${c.related.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join(' · ')}</p>` : ''}
+            ${c.example ? `<p class="desc-paragraph"><strong>Example:</strong> ${esc(c.example.q)} → ${esc(c.example.a)}</p>` : ''}
           </div>`;
+  const rules = c.rules ? `
+          <div class="calc-desc-card calc-rules-card">
+            <h2 class="desc-card-title">${esc(c.rules.title)}</h2>
+            <ul class="desc-list">
+              ${c.rules.items.map(t => `<li>${rich(t)}</li>`).join('\n              ')}
+            </ul>
+          </div>` : '';
+  const mistakes = c.mistakes && c.mistakes.length ? `
+          <div class="calc-desc-card calc-mistakes-card">
+            <h2 class="desc-card-title">Common mistakes to avoid</h2>
+            <ul class="desc-list">
+              ${c.mistakes.map(t => `<li>${rich(t)}</li>`).join('\n              ')}
+            </ul>
+          </div>` : '';
+  const rel = RELATED[calc];
+  const related = rel ? `
+          <nav class="calc-desc-card calc-related-card" aria-label="Related calculators">
+            <h2 class="desc-card-title">Related calculators</h2>
+            <ul class="related-calcs">
+              ${rel.map(k => `<li><a href="${SITE.CALC_PATHS[k]}">${esc(calcName(k))}</a></li>`).join('\n              ')}
+            </ul>
+            <p class="desc-paragraph">More help: <a href="/blog">maths guides on our blog</a> · <a href="/site-map">all calculators</a></p>
+          </nav>` : '';
   const faq = `
           <div class="calc-desc-card calc-faq-card">
             <h2 class="desc-card-title">Frequently asked questions</h2>
@@ -152,7 +199,8 @@ function calculatorContentHtml(calc, tpl) {
               <h3 class="worked-example-title">${esc(e.title)}</h3>
               <p class="desc-paragraph"><strong>Question:</strong> ${esc(e.q)}</p>
               <ol class="desc-list">${e.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol>
-              <p class="desc-paragraph"><strong>Answer:</strong> ${esc(e.a)}</p>
+              <p class="desc-paragraph worked-answer"><strong>Answer:</strong> ${e.a ? esc(e.a) : `\\(${esc(e.tex)}\\)`}</p>
+              ${e.try ? `<button type="button" class="try-example" data-try="${esc(e.try)}"><i class="fa-solid fa-calculator" aria-hidden="true"></i> Try this example</button>` : ''}
             </div>`).join('\n            ')}
           </div>` : '';
   // a longer guide in full paragraphs (src/seo/guides.js)
@@ -162,7 +210,7 @@ function calculatorContentHtml(calc, tpl) {
             <h2 class="desc-card-title">${esc(g.title)}</h2>
             ${g.paras.map(t => `<p class="desc-paragraph">${esc(t)}</p>`).join('\n            ')}
           </div>` : '';
-  return answer + card + how + guide + examples + faq;
+  return answer + card + intro + how + rules + guide + examples + mistakes + faq + related;
 }
 
 const MATH_SOLVER_TYPES = [
@@ -204,11 +252,11 @@ function structuredData(route, url, base) {
   // who publishes every page (the same entity as the home page Organization)
   const org = { '@type': 'Organization', '@id': base + '/#organization', name: SITE.SITE_NAME, url: base + '/', logo: base + '/icons/icon-512.png', email: 'allmathsolver@gmail.com' };
   if (route.calc) {
-    const c = CALC_CONTENT[route.calc];
+    const c = contentOf(route.calc);
     data.push({
       '@context': 'https://schema.org', '@type': 'WebApplication', name: CALC_TEXT[route.calc].h1,
       url, description: route.description, applicationCategory: 'EducationalApplication', operatingSystem: 'Any',
-      inLanguage: 'en', isAccessibleForFree: true, dateModified: REVIEWED,
+      inLanguage: 'en', isAccessibleForFree: true, dateModified: (c && c.reviewed) || REVIEWED,
       publisher: org, creator: org,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
     });
@@ -216,7 +264,7 @@ function structuredData(route, url, base) {
     if (c && c.how) {
       data.push({
         '@context': 'https://schema.org', '@type': 'HowTo', name: c.howTitle.replace(/^How to use the /, 'How to use the '),
-        step: c.how.map((h, i) => ({ '@type': 'HowToStep', position: i + 1, text: h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&') })),
+        step: c.how.map((h, i) => ({ '@type': 'HowToStep', position: i + 1, text: plain(h) })),
         tool: [{ '@type': 'HowToTool', name: CALC_TEXT[route.calc].h1 }]
       });
     }
@@ -316,6 +364,8 @@ function renderPage(req, route, opts = {}) {
       html = id === t.panel ? setHidden(html, id, false) : removeElement(html, id);
     });
     if (route.calc === 'induction') html = html.replace(/(<span class="mf-placeholder" id="mfPlaceholder"[^>]*>)[^<]*/, '$1e.g. 1+3+5+...+(2n-1)=n^2 or 4^n-1 is divisible by 3');
+    const topic = SITE.TOPICS[route.calc];
+    if (topic) html = html.replace(/(<span class="mf-placeholder" id="mfPlaceholder"[^>]*>)[^<]*/, (m, tag) => tag + esc(topic.placeholder));
     if (route.calc === 'gcf') html = html.replace('<span id="numbersLabelText">Numbers to find the LCM of:</span>', '<span id="numbersLabelText">Numbers to find the GCF (HCF) of:</span>');
     // only this calculator's description + how-to + FAQs (no text from the other calculators)
     const wr = elementRange(html, 'calcDescriptions');
@@ -380,12 +430,16 @@ function robotsTxt(req) {
     'Allow: /',
     'Disallow: /api/',
     'Disallow: /admin/',
+    'Disallow: /blog/wp-admin/',
+    'Allow: /blog/wp-admin/admin-ajax.php',
     '',
     '# AI assistants and answer engines: welcome. A summary of the site for them is at /llms.txt',
     ...AI_BOTS.map(b => `User-agent: ${b}`),
     'Allow: /',
     'Disallow: /api/',
     'Disallow: /admin/',
+    'Disallow: /blog/wp-admin/',
+    'Allow: /blog/wp-admin/admin-ajax.php',
     '',
     `Sitemap: ${baseUrl(req)}/sitemap.xml`,
     `Sitemap: ${baseUrl(req)}/blog/sitemap_index.xml`,
@@ -464,7 +518,7 @@ function llmsTxt(req) {
   const base = baseUrl(req);
   const calcs = SITE.ROUTES.filter(r => r.calc);
   const line = (r) => `- [${r.title.split(' | ')[0]}](${base}${r.path}): ${r.description}`;
-  const qa = calcs.map(r => CALC_CONTENT[r.calc] && CALC_CONTENT[r.calc].answer).filter(Boolean)
+  const qa = calcs.map(r => (contentOf(r.calc) || {}).answer).filter(Boolean)
     .map(a => `### ${a.q}\n${a.a}`);
   return [
     `# ${SITE.SITE_NAME}`,
@@ -500,4 +554,4 @@ function llmsTxt(req) {
   ].join('\n');
 }
 
-module.exports = { pageHandler, solveHandler, robotsTxt, sitemapXml, llmsTxt, renderPage, baseUrl };
+module.exports = { pageHandler, solveHandler, robotsTxt, sitemapXml, llmsTxt, renderPage, baseUrl, contentOf };

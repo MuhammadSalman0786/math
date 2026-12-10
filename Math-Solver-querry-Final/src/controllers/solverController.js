@@ -813,6 +813,8 @@ function oneStepOf(type, result) {
   return { label: pick ? pick[1] : chosen[0].label, katex };
 }
 
+const { topicQuery } = require('../math/topicquery');
+
 // Works out one request from the website or the app: no database, no HTTP. The Android app runs
 // this same function offline (bundled by scripts/build-offline-engine.js).
 function solveRequest(type, payload) {
@@ -906,7 +908,8 @@ function solveRequest(type, payload) {
     if (rawQuery.length > MAX_QUERY_LENGTH) {
       return { error: `The question is too long. Please keep it under ${MAX_QUERY_LENGTH} characters (yours has ${rawQuery.length}).`, status: 400 };
     }
-    result = solveExpression(rawQuery);
+    // a topic page (derivative, integral, ...) adds its own operation to a bare expression
+    result = solveExpression(topicQuery(type, rawQuery));
     title = rawQuery.substring(0, 35);
     query = rawQuery;
   }

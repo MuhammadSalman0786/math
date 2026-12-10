@@ -3341,7 +3341,7 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
 .worked-example-title { font-size: 16px; font-weight: 700; color: var(--text-main); margin: 0 0 8px; }
 .dropdown-group-label { grid-column: 1 / -1; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); padding: 8px 10px 2px; }
 .footer-subheading { margin-top: 22px; }
-.footer-col[aria-label="Calculators"] .footer-links { grid-template-rows: repeat(4, auto); }
+.footer-col[aria-label="Calculators"] .footer-links { grid-template-rows: repeat(10, auto); }
 .footer-col[aria-label="Calculators"] .footer-links.footer-links-other { grid-template-rows: repeat(5, auto); }
 
 /* contact email (footer and contact page) */
@@ -3413,3 +3413,15 @@ math-field.main-mathfield:not(:defined) { cursor: text; font-family: inherit; wh
   .bac-row { grid-template-columns: 1fr 1fr; padding: 8px; border: 1px solid var(--border-color); border-radius: 8px; }
   .bac-row .bac-del { grid-column: 2; justify-self: end; }
 }
+
+/* Topic pages: "Try this example" buttons and the "Related calculators" block */
+.try-example { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; padding: 9px 16px; min-height: 40px; border: 1px solid var(--brand-green); border-radius: 8px; background: transparent; color: var(--brand-green); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.try-example:hover { background: rgba(122, 141, 211, 0.12); }
+.try-example:focus-visible { outline: 2px solid var(--brand-green); outline-offset: 2px; }
+.try-example:disabled { opacity: .6; cursor: progress; }
+.worked-answer, .calc-rules-card li, .worked-example li { overflow-wrap: anywhere; }
+.calc-intro-card .desc-card-title, .calc-rules-card .desc-card-title, .calc-examples-card .desc-card-title, .calc-mistakes-card .desc-card-title, .calc-related-card .desc-card-title, .calc-answer-card .desc-card-title { margin-bottom: 10px; }
+.related-calcs { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.related-calcs a { display: flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--border-color); border-radius: 8px; color: var(--brand-green); font-weight: 600; font-size: 14.5px; text-decoration: none; }
+.related-calcs a:hover { border-color: var(--brand-green); background: rgba(122, 141, 211, 0.08); }
+.calc-related-card .desc-paragraph a { color: var(--brand-green); font-weight: 600; }
