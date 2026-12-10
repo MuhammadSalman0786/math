@@ -50,6 +50,9 @@ android {
     buildTypes {
         release {
             signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // R8 removed WorkManager's database class (used by AdMob) and the app crashed on startup
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
