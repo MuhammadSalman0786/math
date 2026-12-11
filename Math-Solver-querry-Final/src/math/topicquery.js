@@ -59,11 +59,7 @@ function topicQuery(type, query) {
     }
     case 'fraction':
       if (/^-?\d*\.\d+$/.test(q)) return `${q} as a fraction`; // a decimal on its own
-      // 2\frac{1}{3} is a mixed number here (2 + 1/3), not 2 × 1/3
-      // (the digit may follow a command such as \div, but not a letter, a power or an index)
-      // the app sends plain text: 5 - 2 1/3
-      if (!q.includes('\\')) return q.replace(/(^|[^\w.^)\s]\s*)(\d+)\s+(\d+)\s*\/\s*(\d+)(?!\d)/g, (m, pre, w, n, d) => (Number(n) < Number(d) ? `${pre}(${w}+${n}/${d})` : m));
-      return q.replace(/(\\[a-zA-Z]+\s*|[A-Za-z_.}^]?)(\d+)\s*\\frac\s*\{\s*(\d+)\s*\}\s*\{\s*(\d+)\s*\}/g, (m, pre, w, n, d) => (Number(n) < Number(d) && !/^[A-Za-z_.}^]$/.test(pre) ? `${pre}\\left(${w}+\\frac{${n}}{${d}}\\right)` : m));
+      return q; // mixed numbers are read by the solver itself (mixed.js)
     case 'trigonometry':
       if (q.includes('\\') && !/(^|[^\\a-z])(?:sin|cos|tan|sec|csc|cot)\s*\(/.test(q)) return q;
       return q.replace(/(^|[^\\a-zA-Z])(sin|cos|tan|sec|csc|cot)(?=\s*[(^])/g, '$1\\$2').replace(new RegExp(BARE_PI, 'g'), '$1\\pi ').replace(/<=/g, '\\le ').replace(/>=/g, '\\ge ');

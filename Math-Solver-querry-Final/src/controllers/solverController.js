@@ -460,7 +460,27 @@ function googleMathForms(q) {
   return t;
 }
 
+// mixed numbers (2 1/3) are written as improper fractions first, then the question is solved as usual
 function solveExpression(rawQueryIn) {
+  const mixed = safe(() => rewriteMixed(tidyWhitespace(rawQueryIn)));
+  if (mixed && mixed.list.length) {
+    const steps = [{ label: 'Write each mixed number as an improper fraction:', katex: mixed.list.join(',\\quad ') }];
+    if (mixed.convert) return { answer: mixed.convert, steps: [...steps, ...mixed.convertSteps] };
+    // worded questions ("mean of ...", "12 1/2 % of 80") may need the value without brackets or as a decimal
+    for (const query of mixed.queries) {
+      const r = safe(() => solveQuestion(query));
+      if (failed(r) || /Try writing/.test(r.answer)) continue;
+      const form = mixedForm(r.answer);
+      const answer = /^(?:true|false)$/.test(r.answer) ? `\\text{${r.answer === 'true' ? 'True' : 'False'}}` : r.answer;
+      return { ...r, answer: form ? `${answer} = ${form}` : answer, steps: [...steps, ...(r.steps || [])] };
+    }
+    // never fall back to reading 2 1/3 as 2 × 1/3: a wrong answer is worse than none
+    return { answer: '\\text{Try writing the question a little differently}', steps };
+  }
+  return solveQuestion(rawQueryIn);
+}
+
+function solveQuestion(rawQueryIn) {
   const raw = dropUnmatchedClose(tidyWhitespace(googleMathForms(tidyWhitespace(rawQueryIn))));
   // gcd(84, 126) / lcm(12, 18, 30): the full working of the LCM / GCF calculator (prime factors + Euclid)
   const gl = raw.replace(/\\left|\\right|\\operatorname\{(\w+)\}/g, '$1').match(/^\s*\\?(gcd|lcm|hcf|gcf)\s*\(\s*(\d+(?:\s*,\s*\d+)+)\s*\)\s*$/i);
@@ -814,6 +834,7 @@ function oneStepOf(type, result) {
 }
 
 const { topicQuery } = require('../math/topicquery');
+const { rewriteMixed, mixedForm } = require('../math/mixed');
 
 // Works out one request from the website or the app: no database, no HTTP. The Android app runs
 // this same function offline (bundled by scripts/build-offline-engine.js).
