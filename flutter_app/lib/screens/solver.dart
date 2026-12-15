@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../ads.dart';
 import '../api.dart';
+import '../photo.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets/keyboard.dart';
@@ -114,6 +115,7 @@ class _SolverScreenState extends State<SolverScreen> {
   final _scroll = ScrollController();
   bool _ourKeyboard = true;
   bool _busy = false;
+  bool _photoOk = false; // the server can read photos
   SolveResult? _result;
   String? _resultQuery;
 
@@ -126,6 +128,7 @@ class _SolverScreenState extends State<SolverScreen> {
     super.initState();
     if (widget.initialQuery != null) _c.text = widget.initialQuery!;
     _focus.addListener(() => setState(() {}));
+    Api.photoAvailable().then((ok) { if (mounted && ok) setState(() => _photoOk = true); });
   }
 
   @override
@@ -181,6 +184,14 @@ class _SolverScreenState extends State<SolverScreen> {
     }
   }
 
+  Future<void> _fromPhoto() async {
+    _focus.unfocus();
+    final q = await PhotoReader.pickAndRead(context);
+    if (q == null || !mounted) return;
+    setState(() { _c.text = q; _c.selection = TextSelection.collapsed(offset: q.length); _result = null; _resultQuery = null; });
+    _snack('Check the question read from your photo, fix anything wrong, then press Calculate.');
+  }
+
   void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
 
   @override
@@ -234,6 +245,14 @@ class _SolverScreenState extends State<SolverScreen> {
                     icon: Icon(_ourKeyboard ? Icons.abc : Icons.functions, size: 20),
                     label: Text(_ourKeyboard ? 'ABC' : 'f(x)'),
                   ),
+                  if (_photoOk) ...[
+                    const SizedBox(width: 8),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _fromPhoto,
+                      icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                      label: const Text('Photo'),
+                    ),
+                  ],
                   const Spacer(),
                   FilledButton.icon(
                     onPressed: _busy ? null : _solve,

@@ -95,6 +95,25 @@ class Api {
     return SolveResult((data['answer'] ?? '').toString(), steps, (data['title'] ?? '').toString(), offline: offline);
   }
 
+  /// Is the photo reader set up on the server? (asked once per app start; the button shows only when it is)
+  static Future<bool>? _photo;
+  static Future<bool> photoAvailable() => _photo ??= () async {
+        try {
+          final r = await http.get(Uri.parse('$kApiBase/api/ocr'), headers: _headers()).timeout(const Duration(seconds: 10));
+          return r.statusCode == 200 && (jsonDecode(r.body) as Map)['available'] == true;
+        } catch (_) {
+          _photo = null; // ask again next time (no internet now)
+          return false;
+        }
+      }();
+
+  /// Reads the maths question in a photo (a JPEG data URL); returns it as LaTeX/text.
+  static Future<String> readPhoto(String dataUrl) async {
+    final d = await _send(http.post(Uri.parse('$kApiBase/api/ocr'), headers: _headers(), body: jsonEncode({'image': dataUrl})),
+        timeout: const Duration(seconds: 45));
+    return (d['text'] ?? '').toString();
+  }
+
   static Future<User> login(String email, String password) async {
     final d = await _send(http.post(Uri.parse('$kApiBase/api/auth/login'), headers: _headers(), body: jsonEncode({'email': email, 'password': password})));
     await Store.setSession(d['token'].toString(), User.fromJson(Map<String, dynamic>.from(d['user'] as Map)));

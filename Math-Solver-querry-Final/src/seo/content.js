@@ -52,11 +52,11 @@ const CALC_CONTENT = {
     ],
     example: { q: 'Find dy/dx if y = x² sin(3x)', a: 'Product rule: dy/dx = 2x sin(3x) + 3x² cos(3x)' },
     faqs: [
-      { q: 'Is All Math Solver free to use?', a: 'Yes. Every math and maths solver and calculator on the site is free, and you can use it without an account. Signing in only adds history that syncs across your devices.' },
+      { q: 'Is All Math Solver free to use?', a: 'Yes. Every maths solver and calculator on the site is free, and you can use it without an account. Signing in only adds history that syncs across your devices.' },
       { q: 'Does it show the steps or only the answer?', a: 'It shows the full working: each step is written out with the rule used (for example BODMAS, the quadratic formula, the product rule or L\'Hôpital\'s rule), followed by the final answer.' },
       { q: 'How do I type powers, fractions and square roots?', a: 'Type ^ for powers (x^2), / for fractions (1/2), and use the fx button for symbols like √, π, ∫ and ∑. You can also paste a question copied from a worksheet or PDF.' },
       { q: 'Which topics are supported?', a: 'Arithmetic, algebra, linear and quadratic equations, exponential equations, derivatives, integrals, limits, eigenvalues, sequences and series, linear differential equations, and several advanced calculus topics, as listed above.' },
-      { q: 'Which courses and exams is it useful for?', a: 'High school, A-level and college math and maths in any country: for example GCSE and A-level maths in the UK, Common Core, SAT and AP Calculus in the US and Canada, CBSE and JEE maths in India, and first-year university calculus and linear algebra.' },
+      { q: 'Which courses and exams is it useful for?', a: 'High school, A-level and college maths in any country: for example GCSE and A-level maths in the UK, Common Core, SAT and AP Calculus in the US and Canada, CBSE and JEE maths in India, and first-year university calculus and linear algebra.' },
       { q: 'Is it an integral step by step calculator too?', a: 'Yes. Type an integral such as "integrate x*e^x dx" or "integrate x^2 from 0 to 3" and press Calculate. It works as an integral step by step calculator: it names the method used at each step (power rule, substitution or integration by parts) and adds + C for indefinite integrals, or works out the value of a definite integral between its limits.' }
     ],
     examples: [

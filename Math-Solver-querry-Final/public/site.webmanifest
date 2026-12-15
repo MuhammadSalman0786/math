@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "All Math Solver: Step-by-Step Math & Maths",
+  "name": "All Math Solver: Step-by-Step Maths",
   "short_name": "All Math Solver",
-  "description": "Free step-by-step math and maths solver: algebra, calculus, proofs, quadratic equations, LCM, GCF, percentages and more.",
+  "description": "Free step-by-step maths solver: algebra, calculus, proofs, quadratic equations, LCM, GCF, percentages and more.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/?source=app",

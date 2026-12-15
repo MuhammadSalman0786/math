@@ -82,7 +82,7 @@ canonical link, Open Graph tags and structured data:
 Do **not** set `SITE_URL` before the domain works, or visitors will be redirected to a domain that doesn't load yet.
 
 ### Audience: India, UK, US and Canada
-- Wording is international (high school, A-level, college); titles say "Math & Maths" so both US and UK searches match.
+- Wording is international (high school, A-level, college); titles say "Maths" so both US and UK searches match.
 - Pages declare English for all regions (`hreflang="en"` + `x-default`, `og:locale` en_US with en_GB/en_IN/en_CA).
 - AC/DC examples use 230 V (UK, India) and 120 V (US, Canada).
 - Server region: `render.yaml` uses **ohio**. Render cannot move an existing service to another region: create a new

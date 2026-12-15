@@ -923,7 +923,7 @@ function showSection(target) {
 
 // Heading, sub-heading, pill and input panel of every calculator page
 const CALC_MODES = {
-  expression: { panel: 'expressionInputs', h1: 'Free Step-by-Step Math Solver', sub: 'Solve math and maths problems instantly with a clear step-by-step breakdown.', pill: '<i class="fa-solid fa-calculator"></i> Math Solver' },
+  expression: { panel: 'expressionInputs', h1: 'Free Step-by-Step Math Solver', sub: 'Solve maths problems instantly with a clear step-by-step breakdown.', pill: '<i class="fa-solid fa-calculator"></i> Math Solver' },
   induction: { panel: 'expressionInputs', h1: 'Mathematical Induction Solver', sub: 'Prove sum formulas and divisibility statements by induction: base case, hypothesis and inductive step.', pill: '<i class="fa-solid fa-stairs"></i> Induction Solver', placeholder: 'e.g. 1+3+5+...+(2n-1)=n^2 or 4^n-1 is divisible by 3' },
   quadratic: { panel: 'quadraticInputs', h1: 'Quadratic Equation Calculator', sub: 'Solve ax² + bx + c = 0 with the quadratic formula, discriminant, factorising and the vertex.', pill: '<i class="fa-solid fa-superscript"></i> Quadratic Calculator' },
   lcm: { panel: 'numbersInputs', h1: 'LCM Calculator', sub: 'Find the least common multiple of two or more numbers using prime factorisation, step by step.', pill: '<i class="fa-solid fa-layer-group"></i> LCM Calculator' },

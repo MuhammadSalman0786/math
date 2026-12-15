@@ -59,7 +59,7 @@ function baseUrl(req) {
 const SECTION_IDS = { home: 'sectionHome', about: 'sectionAbout', contact: 'sectionContact', privacy: 'sectionPrivacy', terms: 'sectionTerms', disclaimer: 'sectionDisclaimer', cookies: 'sectionCookies', sitemap: 'sectionSitemap' };
 
 const CALC_TEXT = {
-  expression: { h1: 'Free Step-by-Step Math Solver', sub: 'Solve math and maths problems instantly with a clear step-by-step breakdown.', pill: '<i class="fa-solid fa-calculator"></i> Math Solver', panel: 'expressionInputs' },
+  expression: { h1: 'Free Step-by-Step Math Solver', sub: 'Solve maths problems instantly with a clear step-by-step breakdown.', pill: '<i class="fa-solid fa-calculator"></i> Math Solver', panel: 'expressionInputs' },
   induction: { h1: 'Mathematical Induction Solver', sub: 'Prove sum formulas and divisibility statements by induction: base case, hypothesis and inductive step.', pill: '<i class="fa-solid fa-stairs"></i> Induction Solver', panel: 'expressionInputs' },
   quadratic: { h1: 'Quadratic Equation Calculator', sub: 'Solve ax² + bx + c = 0 with the quadratic formula, discriminant, factorising and the vertex.', pill: '<i class="fa-solid fa-superscript"></i> Quadratic Calculator', panel: 'quadraticInputs' },
   lcm: { h1: 'LCM Calculator', sub: 'Find the least common multiple of two or more numbers using prime factorisation, step by step.', pill: '<i class="fa-solid fa-layer-group"></i> LCM Calculator', panel: 'numbersInputs' },
@@ -523,7 +523,7 @@ function llmsTxt(req) {
   return [
     `# ${SITE.SITE_NAME}`,
     '',
-    '> Free step-by-step math and maths solver. Type a question and get the full working, with the rule used at every step: arithmetic, fractions, algebra, equations, inequalities, calculus (derivatives, integrals, limits, series), matrices and linear algebra, differential equations, statistics, complex numbers and proofs by induction. Free, no sign-up, on the web and as an Android app.',
+    '> Free step-by-step maths solver. Type a question and get the full working, with the rule used at every step: arithmetic, fractions, algebra, equations, inequalities, calculus (derivatives, integrals, limits, series), matrices and linear algebra, differential equations, statistics, complex numbers and proofs by induction. Free, no sign-up, on the web and as an Android app.',
     '',
     `- Website: ${base}/`,
     `- Solve any question by URL: ${base}/solve?q=<question> (for example ${base}/solve?q=x%5E2-5x%2B6%3D0)`,

@@ -174,7 +174,7 @@
     },
     {
       path: '/about', section: 'about',
-      title: 'About Us: Free Math & Maths Help | All Math Solver',
+      title: 'About Us: Free Maths Help | All Math Solver',
       description: 'All Math Solver is a free maths solver that shows every step with the rule used, for school, GCSE, A-level, SAT, CBSE, JEE and university students.',
       priority: '0.5', changefreq: 'yearly'
     },
@@ -211,7 +211,7 @@
     {
       path: '/site-map', section: 'sitemap',
       title: 'Site Map: All Calculators & Guides | All Math Solver',
-      description: 'A list of every page on All Math Solver: math and maths calculators, step-by-step solvers, guides and help pages.',
+      description: 'A list of every page on All Math Solver: maths calculators, step-by-step solvers, guides and help pages.',
       priority: '0.4', changefreq: 'monthly'
     }
   ];
