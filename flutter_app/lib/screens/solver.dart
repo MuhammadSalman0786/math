@@ -115,7 +115,7 @@ class _SolverScreenState extends State<SolverScreen> {
   final _scroll = ScrollController();
   bool _ourKeyboard = true;
   bool _busy = false;
-  bool _photoOk = false; // the server can read photos
+  final bool _photoOk = true; // photos are read on the phone (ML Kit) or by the server's reader
   SolveResult? _result;
   String? _resultQuery;
 
@@ -128,7 +128,6 @@ class _SolverScreenState extends State<SolverScreen> {
     super.initState();
     if (widget.initialQuery != null) _c.text = widget.initialQuery!;
     _focus.addListener(() => setState(() {}));
-    Api.photoAvailable().then((ok) { if (mounted && ok) setState(() => _photoOk = true); });
   }
 
   @override
@@ -189,7 +188,7 @@ class _SolverScreenState extends State<SolverScreen> {
     final q = await PhotoReader.pickAndRead(context);
     if (q == null || !mounted) return;
     setState(() { _c.text = q; _c.selection = TextSelection.collapsed(offset: q.length); _result = null; _resultQuery = null; });
-    _snack('Check the question read from your photo, fix anything wrong, then press Calculate.');
+    _snack('Check the question read from your photo against the photo, fix anything wrong, then press Calculate.');
   }
 
   void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
@@ -235,30 +234,23 @@ class _SolverScreenState extends State<SolverScreen> {
                   decoration: InputDecoration(hintText: widget.topic?.hint ?? (widget.induction ? 'e.g. 1+3+5+...+(2n-1)=n^2' : 'e.g. x^2-5x+6=0 or integrate x*sin(x) dx')),
                 ),
                 const SizedBox(height: 12),
+                // keyboard, photo and Calculate on one line (Calculate takes the space that is left)
                 Row(children: [
-                  OutlinedButton.icon(
-                    onPressed: () {
+                  _PillButton(
+                    icon: _ourKeyboard ? Icons.abc : Icons.functions,
+                    label: _ourKeyboard ? 'ABC' : 'f(x)',
+                    onTap: () {
                       setState(() => _ourKeyboard = !_ourKeyboard);
                       _focus.unfocus();
                       Future.delayed(const Duration(milliseconds: 60), () => _focus.requestFocus());
                     },
-                    icon: Icon(_ourKeyboard ? Icons.abc : Icons.functions, size: 20),
-                    label: Text(_ourKeyboard ? 'ABC' : 'f(x)'),
                   ),
                   if (_photoOk) ...[
                     const SizedBox(width: 8),
-                    OutlinedButton.icon(
-                      onPressed: _busy ? null : _fromPhoto,
-                      icon: const Icon(Icons.photo_camera_outlined, size: 20),
-                      label: const Text('Photo'),
-                    ),
+                    _PillButton(icon: Icons.photo_camera_rounded, label: 'Photo', onTap: _busy ? null : _fromPhoto),
                   ],
-                  const Spacer(),
-                  FilledButton.icon(
-                    onPressed: _busy ? null : _solve,
-                    icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.send_rounded, size: 18),
-                    label: Text(_busy ? 'Solving…' : 'Calculate'),
-                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: _CalculateButton(busy: _busy, onTap: _solve)),
                 ]),
               ]),
             ),
@@ -294,5 +286,81 @@ class _SolverScreenState extends State<SolverScreen> {
     ]);
     if (!widget.standalone) return body;
     return Scaffold(appBar: AppBar(title: Text(widget.topic?.title ?? (widget.induction ? 'Induction Solver' : 'Math Solver'))), body: body);
+  }
+}
+
+/// Outlined pill (keyboard switch, photo)
+class _PillButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  const _PillButton({required this.icon, required this.label, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return Material(
+      color: p.card,
+      shape: StadiumBorder(side: BorderSide(color: p.border, width: 1.5)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          height: 44,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width >= 350 ? 13 : 11),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              // very narrow phones: text only, so Calculate keeps a readable size
+              if (MediaQuery.sizeOf(context).width >= 350) ...[Icon(icon, size: 21, color: AppColors.brand), const SizedBox(width: 5)],
+              Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: p.text)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The main button: brand gradient, soft shadow, label shrinks on narrow phones instead of wrapping
+class _CalculateButton extends StatelessWidget {
+  final bool busy;
+  final VoidCallback onTap;
+  const _CalculateButton({required this.busy, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        gradient: LinearGradient(colors: busy ? [AppColors.brand.withValues(alpha: 0.6), const Color(0xFF6366F1).withValues(alpha: 0.6)] : const [AppColors.brand, Color(0xFF6366F1)]),
+        boxShadow: busy ? null : [BoxShadow(color: const Color(0xFF6366F1).withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 4))],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: busy ? null : onTap,
+          child: SizedBox(
+            height: 44,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    busy
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Icon(Icons.send_rounded, size: 19, color: Colors.white),
+                    const SizedBox(width: 7),
+                    Text(busy ? 'Solving…' : 'Calculate', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15.5, letterSpacing: 0.2)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

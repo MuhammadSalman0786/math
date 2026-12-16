@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
+import 'ocr_layout.dart';
 import 'api.dart';
 import 'theme.dart';
 
-/// Solve from a photo: the user takes or picks a photo of one question, the server reads it
-/// (Mathpix) and the question comes back as text to check before pressing Calculate.
+/// Solve from a photo: the user takes or picks a photo of one question; it is read on the phone
+/// (Google ML Kit, free and offline), or by the server's maths reader when one is set up, and the
+/// question comes back as text to check before pressing Calculate.
 class PhotoReader {
   static final _picker = ImagePicker();
 
@@ -70,10 +73,22 @@ class PhotoReader {
     );
     String? text;
     String? error;
-    try {
-      text = await Api.readPhoto('data:image/jpeg;base64,${base64Encode(bytes)}');
-    } on ApiException catch (e) {
-      error = e.message;
+    // the server's maths reader (Mathpix) reads fractions, roots and handwriting far better; it is
+    // used when it is set up and there is internet, otherwise the phone reads the photo itself
+    if (await Api.photoAvailable()) {
+      try {
+        text = plainMath(await Api.readPhoto('data:image/jpeg;base64,${base64Encode(bytes)}'));
+      } on ApiException catch (e) {
+        if (!e.network) error = e.message;
+      }
+    }
+    if (text == null && error == null) {
+      try {
+        text = await readOnPhone(file.path);
+        if (text.isEmpty) error = 'No maths question was found in the photo. Try a closer, clearer photo.';
+      } catch (_) {
+        error = 'The photo could not be read on this phone. Please type the question.';
+      }
     }
     if (!context.mounted) return null;
     Navigator.of(context, rootNavigator: true).pop();
@@ -81,7 +96,30 @@ class PhotoReader {
       _snack(context, error);
       return null;
     }
-    return plainMath(text!);
+    return text;
+  }
+
+  /// Google ML Kit text recognition, on the phone (no internet needed)
+  static Future<String> readOnPhone(String path) async {
+    final recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+    try {
+      final r = await recognizer.processImage(InputImage.fromFilePath(path));
+      final lines = <({double top, String text})>[];
+      for (final b in r.blocks) {
+        for (final l in b.lines) {
+          final syms = <OcrSym>[
+            for (final e in l.elements)
+              for (final s in e.symbols) OcrSym(s.text, s.boundingBox.left, s.boundingBox.top, s.boundingBox.right, s.boundingBox.bottom),
+          ];
+          final t = syms.isEmpty ? l.text : lineToMath(syms);
+          if (t.trim().isNotEmpty) lines.add((top: l.boundingBox.top, text: t));
+        }
+      }
+      lines.sort((a, b) => a.top.compareTo(b.top));
+      return linesToQuestion([for (final l in lines) l.text]);
+    } finally {
+      await recognizer.close();
+    }
   }
 
   static void _snack(BuildContext context, String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
