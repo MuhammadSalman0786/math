@@ -2591,6 +2591,13 @@ async function handleCalculate() {
         const h1 = document.getElementById('dynamicCalcHeading'), sub = document.getElementById('dynamicCalcSubheading');
         if (h1 && h1.textContent === 'Step-by-Step Solution' && sub) sub.textContent = 'Question: ' + payload.query;
       }
+      // a question read from a photo that the solver cannot use: leave it in the box to edit, no error
+      const viaPhoto = !!(window.PhotoSolve && window.PhotoSolve.takeFromPhoto && window.PhotoSolve.takeFromPhoto());
+      if (viaPhoto && /Try writing|could not|Unable to solve|Please type/i.test(String(data.answer || ''))) {
+        showToast('Check the question', 'Edit anything that looks different from your photo, then press Calculate.', 'info');
+        try { document.getElementById('mainExprInput')?.focus(); } catch (e) {}
+        return;
+      }
       // a question read from a photo keeps its photo (shown with the solution and in Recents)
       const photo = (EXPRESSION_MODES.includes(currentMode) && window.PhotoSolve) ? window.PhotoSolve.current() : null;
       renderResult(data.answer, data.steps, photo);
@@ -2605,6 +2612,8 @@ async function handleCalculate() {
         created_at: new Date().toISOString()
       });
       loadHistory();
+    } else if (window.PhotoSolve && window.PhotoSolve.takeFromPhoto && window.PhotoSolve.takeFromPhoto()) {
+      showToast('Check the question', 'Edit anything that looks different from your photo, then press Calculate.', 'info');
     } else {
       if (data.offline) showToast("You're Offline", data.error, "warning");
       else showToast("Solver Error", data.error || "Unable to solve this expression.", "error");

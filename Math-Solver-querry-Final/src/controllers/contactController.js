@@ -101,3 +101,4 @@ exports.remove = async (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ success: false, error: 'Wrong admin password.' });
   res.json({ success: await db.deleteMessage(req.params.id) });
 };
+exports.isAdmin = isAdmin;

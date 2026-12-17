@@ -15,7 +15,7 @@
 
   // The styles live here (not in style.css) so the photo tool always looks right, even when
   // the browser still has an older cached style.css right after an update
-  const CSS = ".logo { height: 60px; } .logo img.custom-logo { pointer-events: none; } .btn-new-chat { position: relative; z-index: 2; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .btn-new-chat:active { transform: scale(0.98); background: rgba(122, 141, 211, 0.18); } .solver-card.flash-new { animation: amsFlashNew 0.7s ease; } @keyframes amsFlashNew { 0% { box-shadow: 0 0 0 0 rgba(122, 141, 211, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(122, 141, 211, 0); } } .bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .photo-btn-open { font-weight: 600; } .photo-btn-open i { color: var(--brand-green); } body.dark-theme .photo-btn-open i { color: #a5b4fc; } .photo-preview { display: flex; align-items: center; gap: 12px; position: relative; padding: 10px 36px 10px 10px; margin-bottom: 10px; border: 1px dashed var(--brand-green); border-radius: 10px; background: var(--bg-secondary); } .photo-preview.hidden { display: none; } .photo-preview img { width: 96px; height: 64px; object-fit: contain; border-radius: 6px; flex-shrink: 0; background: #fff; border: 1px solid var(--border-color); cursor: zoom-in; } .photo-preview-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .photo-preview-title { font-weight: 600; font-size: 13.5px; color: var(--text-main); } .photo-preview-title i { color: var(--brand-green); } .photo-preview-sub { font-size: 12px; color: var(--text-muted); } .photo-preview-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; } .photo-preview-btns button, .photo-preview-x { border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); border-radius: 6px; padding: 4px 9px; font-size: 12px; cursor: pointer; } .photo-preview-btns button:hover { border-color: var(--brand-green); } .photo-preview-x { position: absolute; top: 6px; right: 6px; padding: 2px 7px; border: none; background: transparent; color: var(--text-muted); font-size: 15px; } .result-photo { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin: 0 0 14px; padding: 8px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); color: var(--text-main); font-size: 13px; cursor: zoom-in; font-family: inherit; } .result-photo.hidden { display: none; } .result-photo img { max-width: 160px; max-height: 90px; border-radius: 6px; background: #fff; border: 1px solid var(--border-color); } .result-photo i { color: var(--brand-green); } .result-photo small { color: var(--text-muted); } body.photo-open { overflow: hidden; } .photo-modal { position: fixed; inset: 0; z-index: 5000; background: rgba(15, 23, 42, 0.72); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); } .photo-modal.hidden { display: none; } .photo-dialog { width: min(640px, 100%); max-height: 100%; overflow: auto; background: var(--bg-card); color: var(--text-main); border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); padding: 16px; display: flex; flex-direction: column; } .photo-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; } .photo-head h3 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; } .photo-head h3 i { color: var(--brand-green); } .photo-x { border: none; background: transparent; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 4px 8px; } .photo-stage.hidden { display: none; } .photo-hint { margin: 0 0 12px; color: var(--text-muted); font-size: 13.5px; } .photo-tip { margin: 14px 0 0; font-size: 12.5px; color: var(--text-muted); } .photo-center { text-align: center; } .photo-review-img { display: block; max-width: 100%; max-height: 28vh; margin: 0 auto 10px; border-radius: 8px; background: #fff; border: 1px solid var(--border-color); } .photo-review-hint { margin: 0 0 8px; } .photo-review-hint i { color: var(--brand-green); } .photo-review-text { width: 100%; box-sizing: border-box; min-height: 72px; resize: vertical; padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--brand-green); background: var(--input-bg, #fff); color: var(--text-main); font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .photo-review-preview { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: var(--bg-secondary); overflow-x: auto; min-height: 20px; } .photo-review-preview[hidden] { display: none; } .photo-crop-wrap .cropper-point { width: 22px; height: 22px; border-radius: 50%; background: #3399ff; opacity: 0.95; border: 2px solid #fff; box-sizing: border-box; } .photo-crop-wrap .cropper-point.point-e { right: -11px; top: 50%; margin-top: -11px; } .photo-crop-wrap .cropper-point.point-w { left: -11px; top: 50%; margin-top: -11px; } .photo-crop-wrap .cropper-point.point-n { top: -11px; left: 50%; margin-left: -11px; } .photo-crop-wrap .cropper-point.point-s { bottom: -11px; left: 50%; margin-left: -11px; } .photo-crop-wrap .cropper-point.point-ne { right: -11px; top: -11px; } .photo-crop-wrap .cropper-point.point-nw { left: -11px; top: -11px; } .photo-crop-wrap .cropper-point.point-sw { left: -11px; bottom: -11px; } .photo-crop-wrap .cropper-point.point-se { right: -11px; bottom: -11px; width: 22px; height: 22px; } .photo-crop-wrap .cropper-line.line-e, .photo-crop-wrap .cropper-line.line-w { width: 18px; } .photo-crop-wrap .cropper-line.line-e { right: -9px; } .photo-crop-wrap .cropper-line.line-w { left: -9px; } .photo-crop-wrap .cropper-line.line-n, .photo-crop-wrap .cropper-line.line-s { height: 18px; } .photo-crop-wrap .cropper-line.line-n { top: -9px; } .photo-crop-wrap .cropper-line.line-s { bottom: -9px; } .photo-crop-wrap .cropper-view-box { outline: 2px solid #3399ff; } .photo-link { background: none; border: none; color: var(--brand-green); text-decoration: underline; cursor: pointer; font: inherit; padding: 4px; } .photo-choose { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .photo-big-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 26px 10px; border-radius: 12px; border: 2px solid var(--brand-green); background: var(--brand-green); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; } .photo-big-btn i { font-size: 30px; } .photo-big-btn.alt { background: transparent; color: var(--text-main); } .photo-big-btn.alt i { color: var(--brand-green); } .photo-video-wrap { background: #000; border-radius: 10px; overflow: hidden; display: flex; justify-content: center; } .photo-video-wrap video { width: 100%; max-height: 60vh; object-fit: contain; } .photo-crop-wrap { height: min(58vh, 460px); background: #111; border-radius: 10px; overflow: visible; margin: 0 4px; } .photo-crop-wrap img { display: block; max-width: 100%; } .photo-tools { display: flex; justify-content: center; gap: 8px; margin-top: 10px; } .photo-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; } .photo-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-main); } .photo-btn.primary { background: var(--brand-green); border-color: var(--brand-green); color: #fff; margin-left: auto; } .photo-shutter { width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--brand-green); background: #fff; box-shadow: inset 0 0 0 4px var(--bg-card); cursor: pointer; } .photo-shutter:active { transform: scale(0.94); } .photo-work-img, .photo-view-img { display: block; max-width: 100%; max-height: 50vh; margin: 0 auto; border-radius: 8px; background: #fff; border: 1px solid var(--border-color); } .photo-progress { height: 8px; border-radius: 4px; background: var(--bg-tertiary); overflow: hidden; margin-top: 14px; } .photo-progress-bar { height: 100%; width: 0; background: var(--brand-green); transition: width 0.3s ease; } .photo-status { text-align: center; margin: 10px 0 0; color: var(--text-muted); font-size: 13.5px; } @media (max-width: 480px) { .photo-choose { grid-template-columns: 1fr; } .photo-big-btn { flex-direction: row; padding: 18px; } .photo-big-btn i { font-size: 24px; } .photo-preview img { width: 72px; height: 54px; } }";
+  const CSS = ".logo { height: 60px; } .logo img.custom-logo { pointer-events: none; } .btn-new-chat { position: relative; z-index: 2; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .btn-new-chat:active { transform: scale(0.98); background: rgba(122, 141, 211, 0.18); } .solver-card.flash-new { animation: amsFlashNew 0.7s ease; } @keyframes amsFlashNew { 0% { box-shadow: 0 0 0 0 rgba(122, 141, 211, 0.55); } 100% { box-shadow: 0 0 0 14px rgba(122, 141, 211, 0); } } .bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .photo-btn-open { font-weight: 600; } .photo-btn-open i { color: var(--brand-green); } body.dark-theme .photo-btn-open i { color: #a5b4fc; } .photo-preview { display: flex; align-items: center; gap: 12px; position: relative; padding: 10px 36px 10px 10px; margin-bottom: 10px; border: 1px dashed var(--brand-green); border-radius: 10px; background: var(--bg-secondary); } .photo-preview.hidden { display: none; } .photo-preview img { width: 96px; height: 64px; object-fit: contain; border-radius: 6px; flex-shrink: 0; background: #fff; border: 1px solid var(--border-color); cursor: zoom-in; } .photo-preview-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .photo-preview-title { font-weight: 600; font-size: 13.5px; color: var(--text-main); } .photo-preview-title i { color: var(--brand-green); } .photo-preview-sub { font-size: 12px; color: var(--text-muted); } .photo-preview-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; } .photo-preview-btns button, .photo-preview-x { border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-main); border-radius: 6px; padding: 4px 9px; font-size: 12px; cursor: pointer; } .photo-preview-btns button:hover { border-color: var(--brand-green); } .photo-preview-x { position: absolute; top: 6px; right: 6px; padding: 2px 7px; border: none; background: transparent; color: var(--text-muted); font-size: 15px; } .result-photo { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; margin: 0 0 14px; padding: 8px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); color: var(--text-main); font-size: 13px; cursor: zoom-in; font-family: inherit; } .result-photo.hidden { display: none; } .result-photo img { max-width: 160px; max-height: 90px; border-radius: 6px; background: #fff; border: 1px solid var(--border-color); } .result-photo i { color: var(--brand-green); } .result-photo small { color: var(--text-muted); } body.photo-open { overflow: hidden; } .photo-modal { position: fixed; inset: 0; z-index: 5000; background: rgba(15, 23, 42, 0.72); display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); } .photo-modal.hidden { display: none; } .photo-dialog { width: min(640px, 100%); max-height: 100%; overflow: auto; background: var(--bg-card); color: var(--text-main); border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); padding: 16px; display: flex; flex-direction: column; } .photo-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; } .photo-head h3 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; } .photo-head h3 i { color: var(--brand-green); } .photo-x { border: none; background: transparent; color: var(--text-muted); font-size: 20px; cursor: pointer; padding: 4px 8px; } .photo-stage.hidden { display: none; } .photo-hint { margin: 0 0 12px; color: var(--text-muted); font-size: 13.5px; } .photo-tip { margin: 14px 0 0; font-size: 12.5px; color: var(--text-muted); } .photo-center { text-align: center; } .photo-review-img { display: block; max-width: 100%; max-height: 28vh; margin: 0 auto 10px; border-radius: 8px; background: #fff; border: 1px solid var(--border-color); } .photo-review-hint { margin: 0 0 8px; } .photo-review-hint i { color: var(--brand-green); } .photo-review-text { width: 100%; box-sizing: border-box; min-height: 72px; resize: vertical; padding: 10px 12px; border-radius: 8px; border: 1.5px solid var(--brand-green); background: var(--input-bg, #fff); color: var(--text-main); font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } .photo-review-preview { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: var(--bg-secondary); overflow-x: auto; min-height: 20px; } .photo-review-preview[hidden] { display: none; } .photo-review-preview { font-size: 1.15em; padding: 10px 12px; } .photo-hq { margin: 8px 0 0; text-align: center; font-size: 13.5px; } .photo-hq[hidden] { display: none; } .photo-review-actions { justify-content: flex-end; } .photo-review-actions .photo-btn { padding: 8px 12px; } .photo-review-actions .photo-btn[hidden] { display: none; } .photo-review-hint i.fa-lightbulb { color: #d97706; } @media (max-width: 480px) { .photo-review-actions .photo-btn { flex: 1 1 40%; justify-content: center; } } .photo-crop-wrap .cropper-point { width: 22px; height: 22px; border-radius: 50%; background: #3399ff; opacity: 0.95; border: 2px solid #fff; box-sizing: border-box; } .photo-crop-wrap .cropper-point.point-e { right: -11px; top: 50%; margin-top: -11px; } .photo-crop-wrap .cropper-point.point-w { left: -11px; top: 50%; margin-top: -11px; } .photo-crop-wrap .cropper-point.point-n { top: -11px; left: 50%; margin-left: -11px; } .photo-crop-wrap .cropper-point.point-s { bottom: -11px; left: 50%; margin-left: -11px; } .photo-crop-wrap .cropper-point.point-ne { right: -11px; top: -11px; } .photo-crop-wrap .cropper-point.point-nw { left: -11px; top: -11px; } .photo-crop-wrap .cropper-point.point-sw { left: -11px; bottom: -11px; } .photo-crop-wrap .cropper-point.point-se { right: -11px; bottom: -11px; width: 22px; height: 22px; } .photo-crop-wrap .cropper-line.line-e, .photo-crop-wrap .cropper-line.line-w { width: 18px; } .photo-crop-wrap .cropper-line.line-e { right: -9px; } .photo-crop-wrap .cropper-line.line-w { left: -9px; } .photo-crop-wrap .cropper-line.line-n, .photo-crop-wrap .cropper-line.line-s { height: 18px; } .photo-crop-wrap .cropper-line.line-n { top: -9px; } .photo-crop-wrap .cropper-line.line-s { bottom: -9px; } .photo-crop-wrap .cropper-view-box { outline: 2px solid #3399ff; } .photo-link { background: none; border: none; color: var(--brand-green); text-decoration: underline; cursor: pointer; font: inherit; padding: 4px; } .photo-choose { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .photo-big-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 26px 10px; border-radius: 12px; border: 2px solid var(--brand-green); background: var(--brand-green); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; font-family: inherit; } .photo-big-btn i { font-size: 30px; } .photo-big-btn.alt { background: transparent; color: var(--text-main); } .photo-big-btn.alt i { color: var(--brand-green); } .photo-video-wrap { background: #000; border-radius: 10px; overflow: hidden; display: flex; justify-content: center; } .photo-video-wrap video { width: 100%; max-height: 60vh; object-fit: contain; } .photo-crop-wrap { height: min(58vh, 460px); background: #111; border-radius: 10px; overflow: visible; margin: 0 4px; } .photo-crop-wrap img { display: block; max-width: 100%; } .photo-tools { display: flex; justify-content: center; gap: 8px; margin-top: 10px; } .photo-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; } .photo-btn { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-main); } .photo-btn.primary { background: var(--brand-green); border-color: var(--brand-green); color: #fff; margin-left: auto; } .photo-shutter { width: 64px; height: 64px; border-radius: 50%; border: 4px solid var(--brand-green); background: #fff; box-shadow: inset 0 0 0 4px var(--bg-card); cursor: pointer; } .photo-shutter:active { transform: scale(0.94); } .photo-work-img, .photo-view-img { display: block; max-width: 100%; max-height: 50vh; margin: 0 auto; border-radius: 8px; background: #fff; border: 1px solid var(--border-color); } .photo-progress { height: 8px; border-radius: 4px; background: var(--bg-tertiary); overflow: hidden; margin-top: 14px; } .photo-progress-bar { height: 100%; width: 0; background: var(--brand-green); transition: width 0.3s ease; } .photo-status { text-align: center; margin: 10px 0 0; color: var(--text-muted); font-size: 13.5px; } @media (max-width: 480px) { .photo-choose { grid-template-columns: 1fr; } .photo-big-btn { flex-direction: row; padding: 18px; } .photo-big-btn i { font-size: 24px; } .photo-preview img { width: 72px; height: 54px; } }";
   (function addStyles() {
     if (document.getElementById('photoSolveCss')) return;
     const st = document.createElement('style');
@@ -303,6 +303,9 @@
   /* ---------------- UI ---------------- */
   let modal, els = {}, cropper = null, stream = null, facing = 'environment';
   let currentPhoto = null; // { full: dataURL, thumb: dataURL }
+  let lastSource = null;    // the whole photo before cropping ("Crop again")
+  let lastCanvas = null;    // the cropped photo ("Read again with high accuracy")
+  let fromPhoto = false;    // the next solve is a question read from a photo
 
   const isTouch = () => window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
   const toast = (t, m, k) => (typeof window.showToast === 'function' ? window.showToast(t, m, k) : console.log(t, m));
@@ -363,11 +366,14 @@
 
         <div class="photo-stage hidden" data-stage="review">
           <img class="photo-review-img" alt="Your cropped question">
-          <p class="photo-hint photo-review-hint"><i class="fa-solid fa-pen-to-square"></i> <span data-ph="reviewnote">This is what we read. Check it against the photo and fix anything that is wrong, then press Solve.</span></p>
-          <textarea class="photo-review-text" rows="3" spellcheck="false" aria-label="Question read from the photo"></textarea>
+          <p class="photo-hint photo-review-hint"><i class="fa-solid fa-circle-check"></i> <span data-ph="reviewnote">This is what we read. Check it against the photo, then press Solve.</span></p>
           <div class="photo-review-preview" aria-live="polite"></div>
-          <div class="photo-actions">
+          <textarea class="photo-review-text" rows="3" spellcheck="false" aria-label="Question read from the photo" hidden></textarea>
+          <p class="photo-hq" hidden><button type="button" class="photo-link" data-act="highacc"><i class="fa-solid fa-wand-magic-sparkles"></i> Read again with high accuracy</button></p>
+          <div class="photo-actions photo-review-actions">
+            <button type="button" class="photo-btn ghost" data-act="recrop"><i class="fa-solid fa-crop-simple"></i> Crop again</button>
             <button type="button" class="photo-btn ghost" data-act="retake"><i class="fa-solid fa-camera"></i> New photo</button>
+            <button type="button" class="photo-btn ghost" data-act="edit"><i class="fa-solid fa-pen"></i> Edit</button>
             <button type="button" class="photo-btn primary" data-act="solvereview"><i class="fa-solid fa-paper-plane"></i> Solve</button>
           </div>
         </div>
@@ -418,6 +424,9 @@
       else if (act === 'cropdone') finishCrop();
       else if (act === 'save') savePhoto();
       else if (act === 'solvereview') solveReviewed();
+      else if (act === 'edit') editReviewed();
+      else if (act === 'recrop') { if (lastSource) startCrop(lastSource); else show('choose'); }
+      else if (act === 'highacc') readAgainAccurate();
     });
     [els.inCam, els.inGal].forEach(inp => inp.addEventListener('change', () => {
       const f = inp.files && inp.files[0];
@@ -519,6 +528,7 @@
   }
 
   async function startCrop(dataUrl) {
+    lastSource = dataUrl;
     if (modal.classList.contains('hidden')) { modal.classList.remove('hidden'); document.body.classList.add('photo-open'); }
     destroyCropper();
     show('crop');
@@ -553,27 +563,24 @@
     return c.toDataURL('image/jpeg', quality);
   }
 
-  // the server's AI reader (Claude vision) reads printed and handwritten maths far better than
-  // the in-browser reader; it is used when the server has it set up
-  let aiReader = null; // null = not asked yet
-  async function readWithServer(canvas) {
+  // The server picks the best reader (our own OCR service, Mathpix for hard photos, Tesseract) and
+  // always answers with either the question or one friendly message. With no internet, or when the
+  // server asks for it, the browser's own reader (Tesseract.js) has a go.
+  let highAccuracy = false;
+  async function readWithServer(canvas, opts = {}) {
     if (!navigator.onLine) return null;
-    if (aiReader === null) {
-      try { const r = await fetch('/api/ocr', { cache: 'no-store' }); aiReader = r.ok && (await r.json()).available === true; } catch (e) { aiReader = false; }
-    }
-    if (!aiReader) return null;
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 40000);
+    const timer = setTimeout(() => ctrl.abort(), 18000);
     try {
       const res = await fetch('/api/ocr', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
-        body: JSON.stringify({ image: scaled(canvas, 1600, 0.88) })
+        body: JSON.stringify({ image: scaled(canvas, 1600, 0.88), highAccuracy: !!opts.highAccuracy })
       });
       const data = await res.json().catch(() => ({}));
-      if (res.status === 503 && data.available === false) { aiReader = false; return null; }
-      if (res.ok && data.success && data.text) return { text: data.text, source: 'ai' };
-      if (res.status === 422) return { text: '', source: 'ai', none: true };
-      return null;
+      highAccuracy = !!data.highAccuracy;
+      if (data.success && data.text) return { text: data.text, source: 'server', engine: data.engine, check: !!data.check };
+      if (data.friendly && !data.tryBrowser) return { text: '', source: 'server', none: true, message: data.message };
+      return null; // let the browser's reader try
     } catch (e) {
       return null;
     } finally {
@@ -581,11 +588,22 @@
     }
   }
 
+  async function readAgainAccurate() {
+    if (!lastCanvas) return;
+    els.bar.style.width = '30%';
+    els.status.textContent = 'Reading the question with high accuracy…';
+    show('work');
+    const r = await readWithServer(lastCanvas, { highAccuracy: true });
+    els.bar.style.width = '100%';
+    showReview(r && r.text ? r : { text: els.reviewText.value, source: 'server' });
+  }
+
   async function finishCrop() {
     if (!cropper) return;
     const canvas = cropper.getCroppedCanvas({ maxWidth: 2400, maxHeight: 2400, fillColor: '#fff', imageSmoothingQuality: 'high' });
     if (!canvas || !canvas.width) { toast('Nothing selected', 'Drag the box around your question.', 'warning'); return; }
     destroyCropper();
+    lastCanvas = canvas;
     currentPhoto = { full: scaled(canvas, 1400, 0.88), thumb: scaled(canvas, 420, 0.72), at: Date.now() };
     showPreview(currentPhoto);
     els.workImg.src = currentPhoto.full;
@@ -595,49 +613,67 @@
     let result = null;
     try {
       result = await readWithServer(canvas);
-      if (!result || (!result.text && !result.none)) {
+      if (!result) {
         const res = await readText(canvas, (status, p) => {
           const loading = /load|initializ/i.test(status);
           els.status.textContent = loading ? 'Getting the text reader ready (first time only)…' : 'Reading the question…';
           els.bar.style.width = Math.round((loading ? 0.3 * p : 0.3 + 0.7 * p) * 100) + '%';
         });
-        result = { text: res.text, source: 'basic', confidence: res.confidence };
+        // only something that looks like maths ("Have a nice day" is not a question)
+        const ok = res.confidence >= 40 && /\d|[=+*/^<>√π∫]|\b[a-z]\s*[-+=^]/i.test(res.text || '');
+        result = { text: ok ? res.text : '', source: 'basic', confidence: res.confidence };
       }
     } catch (err) {
-      console.error('OCR', err);
       result = { text: '', source: 'basic', failed: true };
     }
     els.bar.style.width = '100%';
     showReview(result);
   }
 
+  const FRIENDLY = "We couldn't read this photo clearly. Try cropping just the question, or better light, or type it in.";
   function showReview(result) {
     els.reviewImg.src = currentPhoto ? currentPhoto.full : '';
     els.reviewText.value = (result && result.text) || '';
     const empty = !els.reviewText.value.trim();
+    modal.querySelector('.photo-review-hint i').className = empty ? 'fa-regular fa-lightbulb' : 'fa-solid fa-circle-check';
     els.reviewNote.textContent = empty
-      ? (result && result.failed && !navigator.onLine ? 'Reading a photo needs an internet connection. Type the question here instead:' : 'We could not read the question from this photo. Type it here (or take a clearer, closer photo):')
-      : result.source === 'basic' && (result.confidence || 0) < 60
-        ? 'The photo was hard to read. Check every symbol against the photo and fix anything wrong, then press Solve.'
-        : 'This is what we read. Check it against the photo and fix anything that is wrong, then press Solve.';
+      ? (result && result.failed && !navigator.onLine ? 'Reading a photo needs an internet connection. You can type the question instead.' : (result && result.message) || FRIENDLY)
+      : (result.check || result.source === 'basic')
+        ? 'Check every symbol against the photo. Press Edit to fix anything, then Solve.'
+        : 'This is what we read. Check it against the photo, then press Solve.';
+    modal.querySelector('[data-act="solvereview"]').hidden = empty;
+    const edit = modal.querySelector('[data-act="edit"]');
+    edit.innerHTML = empty ? '<i class="fa-solid fa-keyboard"></i> Type it in' : '<i class="fa-solid fa-pen"></i> Edit';
+    modal.querySelector('.photo-hq').hidden = !highAccuracy || !lastCanvas;
     renderReviewPreview();
     show('review');
-    setTimeout(() => { try { els.reviewText.focus({ preventScroll: true }); } catch (e) {} }, 50);
   }
 
   function renderReviewPreview() {
     const box = els.reviewPreview;
     const t = els.reviewText.value.trim();
-    if (!t || !window.katex) { box.textContent = ''; box.hidden = !t; return; }
+    if (!t) { box.textContent = ''; box.hidden = true; return; }
     box.hidden = false;
-    try { window.katex.render(toLatex(t), box, { throwOnError: false, displayMode: true }); } catch (e) { box.textContent = t; }
+    const tex = /\\[a-zA-Z]/.test(t) ? t : toLatex(t);
+    if (!window.katex) { box.textContent = t.replace(/\\[a-zA-Z]+|[{}]/g, ' ').replace(/\s+/g, ' ').trim(); return; }
+    try { window.katex.render(tex, box, { throwOnError: true, displayMode: true }); }
+    catch (e) { box.textContent = t.replace(/\\[a-zA-Z]+|[{}]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  }
+
+  // put the question in the maths box (shown as maths there, easy to edit) without solving
+  function editReviewed() {
+    const t = els.reviewText.value.trim();
+    close();
+    if (t) putInField(t);
+    focusField();
   }
 
   function solveReviewed() {
     const t = els.reviewText.value.trim();
-    if (!t) { toast('Type the question', 'The box is empty: type the question or take a new photo.', 'warning'); return; }
+    if (!t) { editReviewed(); return; }
     close();
     putInField(t);
+    fromPhoto = true;
     if (typeof window.handleCalculate === 'function') window.handleCalculate();
   }
 
@@ -675,7 +711,7 @@
   function putInField(text) {
     const mf = document.getElementById('mainExprInput');
     if (!mf) return;
-    try { mf.value = toLatex(text); } catch (e) { mf.value = text; }
+    try { mf.value = /\\[a-zA-Z]/.test(text) ? text : toLatex(text); } catch (e) { mf.value = text; }
     if (!String(mf.value || '').trim()) mf.value = text;
   }
 
@@ -746,6 +782,8 @@
   window.PhotoSolve = {
     open, close, clearPhoto, showInResult, viewPhoto,
     current: () => currentPhoto,
+    // true once after a photo question was sent to the solver
+    takeFromPhoto: () => { const f = fromPhoto; fromPhoto = false; return f; },
     // for tests
     _readText: readText, _cleanText: cleanText, _toLatex: toLatex
   };
