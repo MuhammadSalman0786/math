@@ -1,0 +1,26 @@
+[Unit]
+Description=All Math Solver app API (photo solving / fallback / explain) on 127.0.0.1:3010
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=appapi
+Group=appapi
+WorkingDirectory=/opt/app-api
+Environment=NODE_ENV=production
+Environment=APP_API_STATE_DIR=/var/lib/app-api
+ExecStart=/usr/bin/node /opt/app-api/server.js
+Restart=always
+RestartSec=3
+# hardening: the service can only write its own state folder
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/app-api
+StateDirectory=app-api
+StateDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

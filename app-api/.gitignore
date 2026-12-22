@@ -1,0 +1,6 @@
+# secrets and runtime data: never commit
+.env
+.env.*
+!.env.example
+state/
+node_modules/

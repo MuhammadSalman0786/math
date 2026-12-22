@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
@@ -92,6 +93,14 @@ class Store {
   static Future<void> clearSimple() => _p.remove(_simpleKey);
 
   // ---------------------------------------------------------------- misc
-  static bool get adsConsentAsked => _p.getBool('ads_consent_asked') ?? false;
-  static Future<void> setAdsConsentAsked() => _p.setBool('ads_consent_asked', true);
+  /// A random ID for this install (no personal data): counts the daily free photo solves.
+  static String get installId {
+    var id = _p.getString('install_id');
+    if (id == null || id.length < 16) {
+      final r = Random.secure();
+      id = List.generate(32, (_) => r.nextInt(16).toRadixString(16)).join();
+      _p.setString('install_id', id);
+    }
+    return id;
+  }
 }

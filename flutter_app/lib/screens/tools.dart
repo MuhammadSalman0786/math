@@ -103,3 +103,37 @@ class _Group extends StatelessWidget {
     );
   }
 }
+
+/// The app's calculator for a topic name ("quadratic equation", "definite integral", ...), if there is one.
+Tool? toolForTopic(String topic) {
+  final t = topic.toLowerCase();
+  if (t.trim().isEmpty) return null;
+  const rules = <List<String>>[
+    ['quadratic', 'Quadratic Equation'],
+    ['laplace', 'Laplace Transform'],
+    ['induction', 'Induction Solver'],
+    ['deriv|differentiat|d/dx|dy/dx', 'Derivative Calculator'],
+    ['integra|antideriv|\\\\int', 'Integral Calculator'],
+    ['\\blimit|\\blim\\b', 'Limit Calculator'],
+    ['system|simultaneous', 'System of Equations'],
+    ['inequal', 'Inequality Calculator'],
+    ['matri|determinant', 'Matrix Calculator'],
+    ['\\blcm\\b|least common multiple', 'LCM Calculator'],
+    ['\\bgcf\\b|\\bhcf\\b|\\bgcd\\b|greatest common', 'GCF / HCF Calculator'],
+    ['percent', 'Percentage Calculator'],
+    ['proportion|ratio', 'Proportion Calculator'],
+    ['logarithm|\\blog', 'Logarithm Calculator'],
+    ['trig|sine|cosine|tangent', 'Trigonometry Calculator'],
+    ['factor', 'Factoring Calculator'],
+    ['fraction', 'Fraction Calculator'],
+    ['simplif', 'Simplify Calculator'],
+  ];
+  for (final r in rules) {
+    if (RegExp(r[0]).hasMatch(t)) {
+      for (final tool in tools) {
+        if (tool.name == r[1]) return tool;
+      }
+    }
+  }
+  return null;
+}

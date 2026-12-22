@@ -1,0 +1,19 @@
+{
+  "name": "allmathsolver-app-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server for the Android app's photo solving, typed-question fallback and Explain more (Claude API). Listens on 127.0.0.1 only.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "usage": "node usage.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.24.0",
+    "express": "^4.22.3",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,11 +1,16 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart' hide Step;
+import 'package:image_picker/image_picker.dart';
 import '../ads.dart';
 import '../api.dart';
-import '../photo.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets/keyboard.dart';
 import '../widgets/math_view.dart';
+import 'tools.dart';
 
 /// Every key here was checked against the server's solver (plain-text forms it understands).
 const _numbers = KSection('123', [
@@ -115,9 +120,22 @@ class _SolverScreenState extends State<SolverScreen> {
   final _scroll = ScrollController();
   bool _ourKeyboard = true;
   bool _busy = false;
-  final bool _photoOk = true; // photos are read on the phone (ML Kit) or by the server's reader
   SolveResult? _result;
   String? _resultQuery;
+  // "Explain more"
+  SolveResult? _explained;
+  bool _explaining = false;
+  // Photo tab (main Math Solver only)
+  bool _photoTab = false;
+  Uint8List? _photo;
+  bool _reading = false;
+  PhotoQuestion? _read;
+  final _pq = TextEditingController();
+  String? _photoMsg;
+
+  bool get _hasPhotoTab => widget.topic == null && !widget.induction;
+  /// typed questions the app's solver cannot do get a second solver (main Math Solver and Induction)
+  bool get _hasFallback => widget.topic == null;
 
   List<String> get _examples => widget.topic?.examples ?? (widget.induction
       ? ['1+3+5+...+(2n-1)=n^2', 'Prove by induction that 4^n-1 is divisible by 3', '1+2+...+n=n(n+1)/2']
@@ -128,11 +146,13 @@ class _SolverScreenState extends State<SolverScreen> {
     super.initState();
     if (widget.initialQuery != null) _c.text = widget.initialQuery!;
     _focus.addListener(() => setState(() {}));
+    if (_hasFallback) AppApi.refreshStatus();
   }
 
   @override
   void dispose() {
     _c.dispose();
+    _pq.dispose();
     _focus.dispose();
     _scroll.dispose();
     super.dispose();
@@ -160,6 +180,10 @@ class _SolverScreenState extends State<SolverScreen> {
     if (!_focus.hasFocus) _focus.requestFocus();
   }
 
+  // the app's solver could not do it ("Try writing...", no steps, no answer)
+  static final _cannot = RegExp(r'Try writing|Unable to solve|could not|cannot be|Please type|Sorry|not supported|invalid', caseSensitive: false);
+  bool _weak(SolveResult r) => r.steps.isEmpty || r.answer.trim().isEmpty || _cannot.hasMatch(r.answer);
+
   Future<void> _solve() async {
     final q = _c.text.trim();
     if (q.isEmpty) {
@@ -170,28 +194,212 @@ class _SolverScreenState extends State<SolverScreen> {
     setState(() => _busy = true);
     try {
       final type = widget.topic?.type ?? (widget.induction ? 'induction' : 'expression');
-      final r = await Api.solve(type, {'query': q});
-      await Store.addRecent(type: type, query: q, result: r);
-      setState(() { _result = r; _resultQuery = q; });
-      Ads.onSolution();
-      await Future.delayed(const Duration(milliseconds: 80));
-      if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent.clamp(0, 260), duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
-    } on ApiException catch (e) {
-      _snack(e.message);
+      final r = await _solveTyped(type, q);
+      if (r == null) return;
+      await _show(type, q, r);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _fromPhoto() async {
-    _focus.unfocus();
-    final q = await PhotoReader.pickAndRead(context);
-    if (q == null || !mounted) return;
-    setState(() { _c.text = q; _c.selection = TextSelection.collapsed(offset: q.length); _result = null; _resultQuery = null; });
-    _snack('Check the question read from your photo against the photo, fix anything wrong, then press Calculate.');
+  /// The app's own solver first. If it fails in any way (an error, "Try writing...", no steps, or no
+  /// answer within 5 seconds) the question goes to the second solver; the user only sees "Solving…".
+  /// With no free solves left, or the second solver off, the app's own result shows as it always did.
+  Future<SolveResult?> _solveTyped(String type, String q) async {
+    final own = Api.solve(type, {'query': q}).then<Object>((r) => r, onError: (Object e) => e);
+    if (!_hasFallback) return _ownOrError(await own);
+    final first = await Future.any<Object?>([own, Future<Object?>.delayed(const Duration(seconds: 5))]);
+    if (first is SolveResult && (!_weak(first) || first.offline)) return first; // solved (or no internet: nothing else can run)
+    if (first is ApiException && first.network) return _ownOrError(first);
+    try {
+      final question = widget.induction && !RegExp(r'prove', caseSensitive: false).hasMatch(q) ? 'Prove by induction: $q' : q;
+      return await AppApi.solve(question);
+    } on AppApiException catch (e) {
+      if (e.limit || e.unavailable || e.network) return _ownOrError(first ?? await own); // as before: the app's own solver only
+      final o = first ?? await own;
+      if (o is SolveResult && !_weak(o)) return o;
+      _snack("We couldn't solve this one. Try rewriting it or use the Photo option.");
+      return null;
+    }
+  }
+
+  SolveResult? _ownOrError(Object? o) {
+    if (o is SolveResult) return o;
+    _snack(o is ApiException ? o.message : "We couldn't solve this one. Try rewriting it or use the Photo option.");
+    return null;
+  }
+
+  Future<void> _show(String type, String q, SolveResult r) async {
+    await Store.addRecent(type: type, query: q, result: r);
+    if (!mounted) return;
+    setState(() { _result = r; _resultQuery = q; _explained = null; });
+    Ads.onSolution();
+    await Future.delayed(const Duration(milliseconds: 80));
+    if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent.clamp(0, 260), duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+  }
+
+  // ---------------------------------------------------------------- Photo tab
+  Future<void> _pickPhoto(ImageSource source) async {
+    if (!AppApi.photoOn.value) { setState(() => _photoMsg = 'Photo solving is temporarily unavailable.'); return; }
+    if (AppApi.freeLeft.value == 0) { setState(() => _photoMsg = 'Daily limit reached, try again tomorrow.'); return; }
+    XFile? file;
+    try {
+      // resized and compressed on the phone: long side 1600 px, JPEG quality 80
+      file = await ImagePicker().pickImage(source: source, maxWidth: 1600, maxHeight: 1600, imageQuality: 80);
+    } catch (_) {
+      setState(() => _photoMsg = source == ImageSource.camera ? 'The camera could not be opened. Allow camera access, or upload a photo instead.' : 'The photo could not be opened. Please try another one.');
+      return;
+    }
+    if (file == null || !mounted) return;
+    final raw = await file.readAsBytes();
+    final up = await _uploadable(raw);
+    if (!mounted) return;
+    if (up == null) { setState(() => _photoMsg = "We couldn't read this photo, please try a clearer one."); return; }
+    setState(() { _photo = up.$1; _reading = true; _read = null; _photoMsg = null; _result = null; _explained = null; });
+    try {
+      final r = await AppApi.readPhoto('data:${up.$2};base64,${base64Encode(up.$1)}');
+      if (!mounted) return;
+      setState(() { _read = r; _pq.text = r.question; });
+    } on AppApiException catch (e) {
+      if (mounted) setState(() => _photoMsg = e.message);
+    } finally {
+      if (mounted) setState(() => _reading = false);
+    }
+  }
+
+  /// JPEG / PNG / WebP under 2 MB as they are; anything else (HEIC, very large files) is redrawn as PNG.
+  Future<(Uint8List, String)?> _uploadable(Uint8List b) async {
+    String? type;
+    if (b.length > 3 && b[0] == 0xFF && b[1] == 0xD8) {
+      type = 'image/jpeg';
+    } else if (b.length > 8 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47) {
+      type = 'image/png';
+    } else if (b.length > 12 && String.fromCharCodes(b.sublist(0, 4)) == 'RIFF' && String.fromCharCodes(b.sublist(8, 12)) == 'WEBP') {
+      type = 'image/webp';
+    }
+    if (type != null && b.length <= 2 * 1024 * 1024) return (b, type);
+    try {
+      final probe = await (await ui.instantiateImageCodec(b)).getNextFrame();
+      final w = probe.image.width, h = probe.image.height;
+      probe.image.dispose();
+      final k = 1280 / (w > h ? w : h);
+      final codec = await ui.instantiateImageCodec(b, targetWidth: k < 1 ? (w * k).round() : w);
+      final img = (await codec.getNextFrame()).image;
+      final png = await img.toByteData(format: ui.ImageByteFormat.png);
+      img.dispose();
+      if (png == null || png.lengthInBytes > 5 * 1024 * 1024) return null;
+      return (png.buffer.asUint8List(), 'image/png');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _solvePhoto() async {
+    final q = _pq.text.trim();
+    if (q.isEmpty) { _snack('Please type the question first.'); return; }
+    FocusScope.of(context).unfocus();
+    setState(() { _busy = true; _photoMsg = null; });
+    try {
+      final r = await AppApi.solve(q, ticket: _read?.ticket, difficulty: _read?.difficulty);
+      await _show('expression', q, r);
+    } on AppApiException catch (e) {
+      if (mounted) setState(() => _photoMsg = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  // ---------------------------------------------------------------- Explain more
+  Future<void> _explain() async {
+    final r = _result, q = _resultQuery;
+    if (r == null || q == null) return;
+    setState(() => _explaining = true);
+    try {
+      final ex = await AppApi.explain(q, r.answer);
+      if (!mounted) return;
+      setState(() => _explained = ex);
+      await Future.delayed(const Duration(milliseconds: 80));
+      if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
+    } on AppApiException catch (e) {
+      _snack(e.message);
+    } finally {
+      if (mounted) setState(() => _explaining = false);
+    }
   }
 
   void _snack(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+  Widget _resultView(SolveResult r) {
+    // "Open in ... Calculator" on the main solvers when the topic has its own calculator
+    final tool = widget.topic == null ? toolForTopic(r.topic.isNotEmpty ? r.topic : (_resultQuery ?? '')) : null;
+    return ResultView(
+      result: r,
+      question: _resultQuery,
+      onExplain: r.offline ? null : _explain,
+      explainBusy: _explaining,
+      calculatorName: tool?.name,
+      onOpenCalculator: tool == null ? null : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => tool.page())),
+    );
+  }
+
+  Widget _photoPanel(Palette p) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: AppApi.photoOn,
+      builder: (context, on, _) => ValueListenableBuilder<int?>(
+        valueListenable: AppApi.freeLeft,
+        builder: (context, left, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (on && left != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Text(left == 1 ? '1 free photo solve left today' : '$left free photo solves left today',
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: left == 0 ? AppColors.danger : p.muted)),
+            ),
+          Row(children: [
+            Expanded(child: _BigButton(icon: Icons.photo_camera_rounded, label: 'Take photo', onTap: _reading || _busy ? null : () => _pickPhoto(ImageSource.camera))),
+            const SizedBox(width: 10),
+            Expanded(child: _BigButton(icon: Icons.photo_library_outlined, label: 'Upload from gallery', onTap: _reading || _busy ? null : () => _pickPhoto(ImageSource.gallery))),
+          ]),
+          if (_photo != null) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: ConstrainedBox(constraints: const BoxConstraints(maxHeight: 220), child: Image.memory(_photo!, fit: BoxFit.contain)),
+            ),
+          ],
+          if (_reading) ...[
+            const SizedBox(height: 12),
+            const LinearProgressIndicator(minHeight: 3),
+            const SizedBox(height: 8),
+            Text('Reading the question…', textAlign: TextAlign.center, style: TextStyle(color: p.muted)),
+          ],
+          if (_read != null && !_reading) ...[
+            const SizedBox(height: 14),
+            Text('Check the question and fix anything that looks different from the photo:', style: TextStyle(fontSize: 13.5, color: p.muted)),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _pq,
+              minLines: 1,
+              maxLines: 5,
+              autocorrect: false,
+              enableSuggestions: false,
+              style: TextStyle(fontSize: 18, color: p.text, fontFamily: 'monospace'),
+              decoration: const InputDecoration(hintText: 'The question from your photo'),
+            ),
+            const SizedBox(height: 12),
+            _CalculateButton(busy: _busy, onTap: _solvePhoto, label: 'Solve with steps'),
+          ],
+          if (_photoMsg != null || !on) ...[
+            const SizedBox(height: 12),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.info_outline_rounded, size: 18, color: p.muted),
+              const SizedBox(width: 8),
+              Expanded(child: Text(_photoMsg ?? 'Photo solving is temporarily unavailable.', style: TextStyle(color: p.text, fontSize: 14))),
+            ]),
+          ],
+        ]),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -219,6 +427,22 @@ class _SolverScreenState extends State<SolverScreen> {
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (_hasPhotoTab) ...[
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: false, label: Text('Type it'), icon: Icon(Icons.keyboard_alt_outlined)),
+                      ButtonSegment(value: true, label: Text('Photo'), icon: Icon(Icons.photo_camera_outlined)),
+                    ],
+                    selected: {_photoTab},
+                    showSelectedIcon: false,
+                    onSelectionChanged: (v) {
+                      setState(() => _photoTab = v.first);
+                      if (_photoTab) { _focus.unfocus(); AppApi.refreshStatus(); }
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_photoTab) _photoPanel(p) else ...[
                 TextField(
                   controller: _c,
                   focusNode: _focus,
@@ -245,17 +469,14 @@ class _SolverScreenState extends State<SolverScreen> {
                       Future.delayed(const Duration(milliseconds: 60), () => _focus.requestFocus());
                     },
                   ),
-                  if (_photoOk) ...[
-                    const SizedBox(width: 8),
-                    _PillButton(icon: Icons.photo_camera_rounded, label: 'Photo', onTap: _busy ? null : _fromPhoto),
-                  ],
                   const SizedBox(width: 8),
                   Expanded(child: _CalculateButton(busy: _busy, onTap: _solve)),
                 ]),
+                ],
               ]),
             ),
           ),
-          if (_result == null) ...[
+          if (_result == null && !_photoTab) ...[
             const SizedBox(height: 16),
             Text('Try an example', style: TextStyle(color: p.muted, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -269,7 +490,10 @@ class _SolverScreenState extends State<SolverScreen> {
                 ),
             ]),
           ],
-          if (_result != null) ...[const SizedBox(height: 16), ResultView(result: _result!, question: _resultQuery)],
+          if (_result != null) ...[const SizedBox(height: 16), _resultView(_result!)],
+          if (_explained != null) ...[const SizedBox(height: 12), ResultView(result: _explained!, question: _resultQuery, heading: 'More detail')],
+          // space kept for an ad below the solution
+          if (_result != null) const SizedBox(height: 24),
         ]),
       ),
       if (showKb)
@@ -325,7 +549,8 @@ class _PillButton extends StatelessWidget {
 class _CalculateButton extends StatelessWidget {
   final bool busy;
   final VoidCallback onTap;
-  const _CalculateButton({required this.busy, required this.onTap});
+  final String label;
+  const _CalculateButton({required this.busy, required this.onTap, this.label = 'Calculate'});
 
   @override
   Widget build(BuildContext context) {
@@ -353,12 +578,41 @@ class _CalculateButton extends StatelessWidget {
                         ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                         : const Icon(Icons.send_rounded, size: 19, color: Colors.white),
                     const SizedBox(width: 7),
-                    Text(busy ? 'Solving…' : 'Calculate', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15.5, letterSpacing: 0.2)),
+                    Text(busy ? 'Solving…' : label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15.5, letterSpacing: 0.2)),
                   ]),
                 ),
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Large outlined button of the Photo tab (camera / gallery)
+class _BigButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  const _BigButton({required this.icon, required this.label, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    return Material(
+      color: p.card,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: AppColors.brand.withValues(alpha: 0.5), width: 1.5)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+          child: Column(children: [
+            Icon(icon, size: 28, color: onTap == null ? p.muted : AppColors.brand),
+            const SizedBox(height: 6),
+            Text(label, textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: p.text)),
+          ]),
         ),
       ),
     );
