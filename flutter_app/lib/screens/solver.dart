@@ -348,12 +348,6 @@ class _SolverScreenState extends State<SolverScreen> {
       builder: (context, on, _) => ValueListenableBuilder<int?>(
         valueListenable: AppApi.freeLeft,
         builder: (context, left, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (on && left != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(left == 1 ? '1 free photo solve left today' : '$left free photo solves left today',
-                  textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: left == 0 ? AppColors.danger : p.muted)),
-            ),
           Row(children: [
             Expanded(child: _BigButton(icon: Icons.photo_camera_rounded, label: 'Take photo', onTap: _reading || _busy ? null : () => _pickPhoto(ImageSource.camera))),
             const SizedBox(width: 10),

@@ -170,7 +170,7 @@ class ResultView extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(color: AppColors.brand.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(8)),
-                child: const Icon(Icons.auto_awesome, size: 18, color: AppColors.brand),
+                child: const Icon(Icons.task_alt_rounded, size: 18, color: AppColors.brand),
               ),
               const SizedBox(width: 10),
               Expanded(child: Text(heading, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: p.text))),
