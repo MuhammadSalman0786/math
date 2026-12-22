@@ -115,6 +115,8 @@ function classify(err) {
   if (err instanceof Anthropic.APIError && err.status === undefined) return 'network'; // no connection / timeout
   if (err instanceof Anthropic.APIError) {
     if (err.status === 402 || err.errorCode === 'enforced_spend_limit_reached') return 'billing';
+    // no credits comes back as a plain 400 invalid_request_error with no code of its own
+    if (err.status === 400 && /credit balance/i.test(String(err.error?.error?.message || err.message))) return 'billing';
     if (err.status === 401 || err.status === 403) return 'key';
     if (err.status === 429) return 'rate';
     if (err.status === 400) return 'bad_request';
