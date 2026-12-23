@@ -200,9 +200,8 @@ class _SteelState extends CalcState<SteelScreen> {
       ];
   @override
   List<KSection> get sections => const [
+        KSection('Numbers', [...seqDigitKeys, KKey.t('.')]),
         KSection('Shape', [KKey.a('Round', 'sh:round', wide: true), KKey.a('Square', 'sh:square', wide: true), KKey.a('Flat', 'sh:flat', wide: true), KKey.a('Hex', 'sh:hex', wide: true), KKey.a('Plate', 'sh:plate', wide: true), KKey.a('Pipe', 'sh:pipe', wide: true), KKey.a('Sq. tube', 'sh:sqtube', wide: true), KKey.a('Rect. tube', 'sh:recttube', wide: true), KKey.a('Angle', 'sh:angle', wide: true), KKey.a('Channel', 'sh:channel', wide: true), KKey.a('I-beam', 'sh:beam', wide: true), KKey.a('T-bar', 'sh:tbar', wide: true)]),
-        KSection('Unit of this size', [KKey.a('mm', 'u:mm'), KKey.a('cm', 'u:cm'), KKey.a('m', 'u:m'), KKey.a('in', 'u:in'), KKey.a('ft', 'u:ft'), KKey.a('yd', 'u:yd')]),
-        KSection('Numbers', [...digitKeys, KKey.t('.')]),
         KSection('Material', [KKey.a('Mild steel', 'mat:mild', wide: true), KKey.a('SS 304', 'mat:ss304', wide: true), KKey.a('SS 316', 'mat:ss316', wide: true), KKey.a('Cast iron', 'mat:castiron', wide: true), KKey.a('Aluminium', 'mat:aluminium', wide: true), KKey.a('Copper', 'mat:copper', wide: true), KKey.a('Brass', 'mat:brass', wide: true)]),
         KSection('Edit', editKeys),
       ];
@@ -332,9 +331,8 @@ class _PipeState extends CalcState<PipeScreen> {
       ];
   @override
   List<KSection> get sections => const [
+        KSection('Numbers', [...seqDigitKeys, KKey.t('.')]),
         KSection('Size given as', [KKey.a('OD + wall', 'mode:wall', wide: true), KKey.a('OD + ID', 'mode:id', wide: true), KKey.a('NPS / Schedule', 'mode:nps', wide: true)]),
-        KSection('Unit of this size', [KKey.a('mm', 'u:mm'), KKey.a('cm', 'u:cm'), KKey.a('m', 'u:m'), KKey.a('in', 'u:in'), KKey.a('ft', 'u:ft'), KKey.a('yd', 'u:yd')]),
-        KSection('Numbers', [...digitKeys, KKey.t('.')]),
         KSection('Material', [KKey.a('Mild steel', 'mat:mild', wide: true), KKey.a('SS 304', 'mat:ss304', wide: true), KKey.a('SS 316', 'mat:ss316', wide: true), KKey.a('Copper', 'mat:copper', wide: true), KKey.a('Aluminium', 'mat:aluminium', wide: true), KKey.a('Brass', 'mat:brass', wide: true)]),
         KSection('Edit', editKeys),
       ];

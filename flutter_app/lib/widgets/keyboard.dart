@@ -45,6 +45,8 @@ void backspace(TextEditingController c) {
 }
 
 const digitKeys = [KKey.t('7'), KKey.t('8'), KKey.t('9'), KKey.t('4'), KKey.t('5'), KKey.t('6'), KKey.t('1'), KKey.t('2'), KKey.t('3'), KKey.t('0')];
+/// 1 2 3 … 9 0 in one line, for keyboards where the phone-pad order would wrap out of order
+const seqDigitKeys = [KKey.t('1'), KKey.t('2'), KKey.t('3'), KKey.t('4'), KKey.t('5'), KKey.t('6'), KKey.t('7'), KKey.t('8'), KKey.t('9'), KKey.t('0')];
 const editKeys = [KKey.a('⌫', 'back', hint: 'Delete'), KKey.a('Clear', 'clear', wide: true), KKey.a('◂', 'prev', hint: 'Previous box'), KKey.a('▸', 'next', hint: 'Next box')];
 
 /// The keyboard panel: section tabs on top (tap = jump), every section below in one scroll.

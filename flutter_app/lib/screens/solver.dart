@@ -9,6 +9,7 @@ import '../api.dart';
 import '../store.dart';
 import '../theme.dart';
 import '../widgets/keyboard.dart';
+import '../widgets/crop_page.dart';
 import '../widgets/math_view.dart';
 import 'tools.dart';
 
@@ -251,7 +252,13 @@ class _SolverScreenState extends State<SolverScreen> {
     }
     if (file == null || !mounted) return;
     final raw = await file.readAsBytes();
-    final up = await _uploadable(raw);
+    final whole = await _uploadable(raw); // JPEG / PNG / WebP the crop step can open
+    if (!mounted) return;
+    if (whole == null) { setState(() => _photoMsg = "We couldn't read this photo, please try a clearer one."); return; }
+    // the user cuts out just the question they want solved
+    final cut = await cropPhoto(context, whole.$1);
+    if (cut == null || !mounted) return; // cancelled: keep the screen as it was
+    final up = await _uploadable(cut); // check the type of the cut image again (and its size)
     if (!mounted) return;
     if (up == null) { setState(() => _photoMsg = "We couldn't read this photo, please try a clearer one."); return; }
     setState(() { _photo = up.$1; _reading = true; _read = null; _photoMsg = null; _result = null; _explained = null; });

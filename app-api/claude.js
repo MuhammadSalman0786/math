@@ -47,7 +47,7 @@ const NO_SELF = 'Never mention artificial intelligence, a model, an assistant or
 const PROMPTS = {
   read: `You read the maths question in a photo for a maths solver app.
 Return:
-- question: the question exactly as it is written, the way a student would type it on a keyboard (x^2, sqrt(x), (a)/(b), sin(x), integrate ... dx from 0 to 3). Use LaTeX only for things plain text cannot show (matrices, systems of equations as "eq1, eq2"). Keep any words of a word problem. If there are several questions, take the main or first one. Do not solve it. If there is no maths question in the photo, return an empty string.
+- question: the question exactly as it is written, the way a student would type it on a keyboard (x^2, sqrt(x), (a)/(b), sin(x), integrate ... dx from 0 to 3). Use LaTeX only for things plain text cannot show (matrices, systems of equations as "eq1, eq2"). Copy every number, sign, letter and power exactly as written: do not simplify, rearrange, correct or add anything. Keep any words of a word problem. Leave out question numbers ("Q3.", "2(b)"), marks, headings and any text cut off at the edges of the photo. If there are several whole questions, take the main or first one. Do not solve it. If there is no maths question in the photo, return an empty string.
 - topic: a short topic name, e.g. "quadratic equation", "definite integral", "speed word problem".
 - difficulty: "hard" for calculus, limits, Laplace transforms, proofs, induction, matrices, word problems, or anything needing more than 3 steps; otherwise "easy".`,
   solve: `You write the step-by-step solution to one maths question for a student.
