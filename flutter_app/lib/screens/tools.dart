@@ -54,7 +54,7 @@ class ToolsScreen extends StatelessWidget {
       const SizedBox(height: 4),
       Text('Math calculators show every step; other calculators give the answer in one step.', style: TextStyle(color: p.muted)),
       const SizedBox(height: 14),
-      _Group(title: 'Math calculators', icon: Icons.calculate_outlined, tools: [for (final t in tools) if (!t.other) t], initiallyExpanded: true),
+      _Group(title: 'Math calculators', icon: Icons.calculate_outlined, tools: [for (final t in tools) if (!t.other) t]),
       const SizedBox(height: 10),
       _Group(title: 'Other calculators', icon: Icons.category_outlined, tools: [for (final t in tools) if (t.other) t]),
     ]);
@@ -66,8 +66,7 @@ class _Group extends StatelessWidget {
   final String title;
   final IconData icon;
   final List<Tool> tools;
-  final bool initiallyExpanded;
-  const _Group({required this.title, required this.icon, required this.tools, this.initiallyExpanded = false});
+  const _Group({required this.title, required this.icon, required this.tools});
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
@@ -76,7 +75,7 @@ class _Group extends StatelessWidget {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          initiallyExpanded: initiallyExpanded,
+          initiallyExpanded: false, // both lists start closed; tap to open
           leading: Icon(icon, color: AppColors.brand),
           title: Text(title, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: p.text)),
           subtitle: Text('${tools.length} calculators', style: TextStyle(color: p.muted, fontSize: 12.5)),

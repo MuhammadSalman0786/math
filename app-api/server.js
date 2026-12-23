@@ -18,6 +18,8 @@ const claude = require('./claude');
 
 const MSG = {
   unavailable: 'Photo solving is temporarily unavailable.',
+  explainOff: 'More explanation is not available right now. Please try again later.',
+  solveOff: "We couldn't solve this one right now. Please try again later.",
   limit: 'Daily limit reached, try again tomorrow.',
   busy: 'Too many requests. Please wait a minute and try again.',
   badPhoto: 'Please choose a photo (JPG, PNG, WebP or HEIC) under 5 MB.',
@@ -61,6 +63,13 @@ async function whoIs(req) {
 }
 
 const freeLeft = (who) => limits.left(who);
+// the "temporarily unavailable" message for the feature that was used
+function offMsg(req) {
+  if (req.path.endsWith('/explain')) return MSG.explainOff;
+  if (req.path.endsWith('/solve') && !(req.body && req.body.ticket)) return MSG.solveOff; // typed question (photo questions carry a ticket)
+  return MSG.unavailable;
+}
+
 function guard(handler) {
   return async (req, res) => {
     try {
@@ -68,7 +77,7 @@ function guard(handler) {
       if (!limits.perMinuteOk(who.ip)) return res.json({ success: false, message: MSG.busy });
       await handler(req, res, who);
     } catch (e) {
-      if (e && e.unavailable) return res.json({ success: false, unavailable: true, message: MSG.unavailable });
+      if (e && e.unavailable) return res.json({ success: false, unavailable: true, message: offMsg(req) });
       console.error('[app-api] unexpected:', e && e.message);
       if (!res.headersSent) res.json({ success: false, message: MSG.unsolved });
     }
@@ -99,7 +108,7 @@ r.get('/status', async (req, res) => {
 });
 
 r.post('/photo/read', guard(async (req, res, who) => {
-  if (!claude.available()) return res.json({ success: false, unavailable: true, message: MSG.unavailable });
+  if (!claude.available()) return res.json({ success: false, unavailable: true, message: offMsg(req) });
   const photo = photoFrom(req.body && req.body.image);
   if (!photo) return res.json({ success: false, message: MSG.badPhoto, freeLeft: freeLeft(who) });
   if (!limits.take(who)) return res.json({ success: false, limit: true, message: MSG.limit, freeLeft: 0 });
@@ -116,7 +125,7 @@ r.post('/photo/read', guard(async (req, res, who) => {
 r.post('/solve', guard(async (req, res, who) => {
   const q = String((req.body && req.body.question) || '').trim().slice(0, 1000);
   if (!q) return res.json({ success: false, message: MSG.noQuestion });
-  if (!claude.available()) return res.json({ success: false, unavailable: true, message: MSG.unavailable });
+  if (!claude.available()) return res.json({ success: false, unavailable: true, message: offMsg(req) });
   const paidByPhoto = limits.useTicket(req.body.ticket);
   if (!paidByPhoto && !limits.take(who)) return res.json({ success: false, limit: true, message: MSG.limit, freeLeft: 0 });
   const difficulty = paidByPhoto && ['easy', 'hard'].includes(req.body.difficulty) ? req.body.difficulty : claude.difficultyOf(q);
@@ -130,7 +139,7 @@ r.post('/explain', guard(async (req, res, who) => {
   const q = String((req.body && req.body.question) || '').trim().slice(0, 1000);
   const a = String((req.body && req.body.answer) || '').trim().slice(0, 500);
   if (!q) return res.json({ success: false, message: MSG.noQuestion });
-  if (!claude.available()) return res.json({ success: false, unavailable: true, message: MSG.unavailable });
+  if (!claude.available()) return res.json({ success: false, unavailable: true, message: offMsg(req) });
   if (!limits.take(who)) return res.json({ success: false, limit: true, message: MSG.limit, freeLeft: 0 });
   let out = null;
   try { out = await claude.explain(q, a); } catch (e) { limits.giveBack(who); throw e; }

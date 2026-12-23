@@ -118,7 +118,6 @@ class _SolverScreenState extends State<SolverScreen> {
   final _c = TextEditingController();
   final _focus = FocusNode();
   final _scroll = ScrollController();
-  bool _ourKeyboard = true;
   bool _busy = false;
   SolveResult? _result;
   String? _resultQuery;
@@ -398,7 +397,7 @@ class _SolverScreenState extends State<SolverScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final showKb = _focus.hasFocus && _ourKeyboard;
+    final showKb = _focus.hasFocus; // always the app's own f(x) keyboard
     final body = Column(children: [
       Expanded(
         child: ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(16, 4, 16, 20), children: [
@@ -424,8 +423,8 @@ class _SolverScreenState extends State<SolverScreen> {
                 if (_hasPhotoTab) ...[
                   SegmentedButton<bool>(
                     segments: const [
-                      ButtonSegment(value: false, label: Text('Type it'), icon: Icon(Icons.keyboard_alt_outlined)),
-                      ButtonSegment(value: true, label: Text('Photo'), icon: Icon(Icons.photo_camera_outlined)),
+                      ButtonSegment(value: false, label: Text('Type Here'), icon: Icon(Icons.keyboard_alt_outlined)),
+                      ButtonSegment(value: true, label: Text('Take Photo'), icon: Icon(Icons.photo_camera_outlined)),
                     ],
                     selected: {_photoTab},
                     showSelectedIcon: false,
@@ -442,35 +441,22 @@ class _SolverScreenState extends State<SolverScreen> {
                   focusNode: _focus,
                   minLines: 2,
                   maxLines: 5,
-                  keyboardType: _ourKeyboard ? TextInputType.none : TextInputType.text,
+                  keyboardType: TextInputType.none,
                   showCursor: true,
                   autocorrect: false,
                   enableSuggestions: false,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _solve(),
                   style: TextStyle(fontSize: 19, color: p.text, fontFamily: 'monospace'),
-                  decoration: InputDecoration(hintText: widget.topic?.hint ?? (widget.induction ? 'e.g. 1+3+5+...+(2n-1)=n^2' : 'e.g. x^2-5x+6=0 or integrate x*sin(x) dx')),
+                  decoration: InputDecoration(hintText: widget.topic?.hint ?? (widget.induction ? 'e.g. 1+3+5+...+(2n-1)=n^2' : 'Type Any Question on Your Math Solver')),
                 ),
                 const SizedBox(height: 12),
-                // keyboard, photo and Calculate on one line (Calculate takes the space that is left)
-                Row(children: [
-                  _PillButton(
-                    icon: _ourKeyboard ? Icons.abc : Icons.functions,
-                    label: _ourKeyboard ? 'ABC' : 'f(x)',
-                    onTap: () {
-                      setState(() => _ourKeyboard = !_ourKeyboard);
-                      _focus.unfocus();
-                      Future.delayed(const Duration(milliseconds: 60), () => _focus.requestFocus());
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(child: _CalculateButton(busy: _busy, onTap: _solve)),
-                ]),
+                _CalculateButton(busy: _busy, onTap: _solve),
                 ],
               ]),
             ),
           ),
-          if (_result == null && !_photoTab) ...[
+          if (_result == null && !_photoTab && !_hasPhotoTab) ...[ // examples only on the topic solvers, not on the main Math Solver
             const SizedBox(height: 16),
             Text('Try an example', style: TextStyle(color: p.muted, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
@@ -508,37 +494,6 @@ class _SolverScreenState extends State<SolverScreen> {
 }
 
 /// Outlined pill (keyboard switch, photo)
-class _PillButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  const _PillButton({required this.icon, required this.label, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    return Material(
-      color: p.card,
-      shape: StadiumBorder(side: BorderSide(color: p.border, width: 1.5)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: 44,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width >= 350 ? 13 : 11),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              // very narrow phones: text only, so Calculate keeps a readable size
-              if (MediaQuery.sizeOf(context).width >= 350) ...[Icon(icon, size: 21, color: AppColors.brand), const SizedBox(width: 5)],
-              Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: p.text)),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The main button: brand gradient, soft shadow, label shrinks on narrow phones instead of wrapping
 class _CalculateButton extends StatelessWidget {
   final bool busy;
